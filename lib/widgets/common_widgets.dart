@@ -62,7 +62,7 @@ class StatCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: (accentColor ?? AppColors.accent).withOpacity(0.12),
+                      color: (accentColor ?? AppColors.accent).withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -246,7 +246,7 @@ class AvatarBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: avatar.badgeColor.withOpacity(0.18),
+        color: avatar.badgeColor.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(size * 0.35),
         border: Border.all(color: borderCol, width: 1.2),
       ),
@@ -280,3 +280,227 @@ class AvatarBadge extends StatelessWidget {
     );
   }
 }
+
+class OverallProgressBadge extends StatelessWidget {
+  final String progress; // 'improved', 'stable', 'needs_attention'
+  final bool compact;
+
+  const OverallProgressBadge({
+    super.key,
+    required this.progress,
+    this.compact = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Color bg;
+    Color fg;
+    String label;
+    IconData icon;
+
+    switch (progress.toLowerCase()) {
+      case 'improved':
+        bg = const Color(0xFFDCFCE7);
+        fg = const Color(0xFF15803D);
+        label = 'Making good progress';
+        icon = Icons.trending_up;
+        break;
+      case 'stable':
+        bg = const Color(0xFFE0F2FE);
+        fg = const Color(0xFF0369A1);
+        label = 'Steady progress';
+        icon = Icons.trending_flat;
+        break;
+      case 'needs_attention':
+      default:
+        bg = const Color(0xFFFFEDD5);
+        fg = const Color(0xFFC2410C);
+        label = 'Needs extra support';
+        icon = Icons.priority_high;
+        break;
+    }
+
+    if (compact) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 12, color: fg),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: fg,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: fg.withValues(alpha: 0.08),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: fg),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class DisciplineBadge extends StatelessWidget {
+  final String discipline;
+
+  const DisciplineBadge({super.key, required this.discipline});
+
+  @override
+  Widget build(BuildContext context) {
+    Color bg;
+    Color fg;
+    IconData icon;
+
+    if (discipline.toLowerCase().contains('speech')) {
+      bg = const Color(0xFFFEF3C7);
+      fg = const Color(0xFFB45309);
+      icon = Icons.record_voice_over_outlined;
+    } else if (discipline.toLowerCase().contains('behavioral') || discipline.toLowerCase().contains('aba')) {
+      bg = const Color(0xFFE0F2FE);
+      fg = const Color(0xFF0369A1);
+      icon = Icons.psychology_outlined;
+    } else if (discipline.toLowerCase().contains('occupational') || discipline.toLowerCase().contains('maintenance')) {
+      bg = const Color(0xFFD1FAE5);
+      fg = const Color(0xFF047857);
+      icon = Icons.accessibility_new_outlined;
+    } else {
+      bg = const Color(0xFFEDE9FE);
+      fg = const Color(0xFF6D28D9);
+      icon = Icons.school_outlined;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: fg),
+          const SizedBox(width: 4),
+          Text(
+            discipline,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class LiveStatusBadge extends StatelessWidget {
+  final String status;
+
+  const LiveStatusBadge({super.key, required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    Color bg;
+    Color fg;
+    String label;
+    bool pulsing = false;
+
+    switch (status.toLowerCase()) {
+      case 'in_progress':
+      case 'in therapy':
+        bg = const Color(0xFFDCFCE7);
+        fg = const Color(0xFF15803D);
+        label = 'In Therapy (Live)';
+        pulsing = true;
+        break;
+      case 'checked_in':
+      case 'arrived':
+        bg = const Color(0xFFE0F2FE);
+        fg = const Color(0xFF0284C7);
+        label = 'Checked In';
+        break;
+      case 'completed':
+        bg = const Color(0xFFF1F5F9);
+        fg = const Color(0xFF64748B);
+        label = 'Completed';
+        break;
+      case 'scheduled':
+      default:
+        bg = const Color(0xFFFEF3C7);
+        fg = const Color(0xFFD97706);
+        label = 'Scheduled';
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (pulsing) ...[
+            Container(
+              width: 7,
+              height: 7,
+              decoration: const BoxDecoration(
+                color: Color(0xFF15803D),
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

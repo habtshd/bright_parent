@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:fl_chart/fl_chart.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/common_widgets.dart';
 import '../avatar_picker_dialog.dart';
-import '../welcome/parent_slideshow_view.dart';
+import 'session_note_detail_view.dart';
+import 'ask_question_modal.dart';
 
 class ParentHomeView extends StatelessWidget {
   const ParentHomeView({super.key});
@@ -24,45 +24,27 @@ class ParentHomeView extends StatelessWidget {
 
     final child = appState.selectedStudent;
     final breakdown = child.therapyBreakdown;
-
-    // Distinct Colors for the 4 Therapy Categories
-    const colorSpeech = AppColors.accent; // 🟡 Warm Amber
-    const colorBehavioral = Color(0xFF0284C7); // 🔵 Sky Blue
-    const colorAcademic = Color(0xFF7C3AED); // 🟣 Indigo / Purple
-    const colorMaintenance = Color(0xFF10B981); // 🟢 Emerald Green
+    final latestNote = appState.latestApprovedNote;
 
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
-        title: Row(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GestureDetector(
-              onTap: () => AvatarPickerDialog.show(context, child),
-              child: AvatarBadge(avatar: child.avatar, size: 40),
+            Text(
+              'Brightside Family',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+              ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    child.name,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    '${child.therapistName} • ${child.programName}',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      color: textMuted,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+            Text(
+              'Eleanor Davies • Parent Portal',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11.5,
+                color: textMuted,
               ),
             ),
           ],
@@ -99,215 +81,254 @@ class ParentHomeView extends StatelessWidget {
               isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
               color: textMuted,
             ),
-            tooltip: 'Toggle Theme',
             onPressed: () => appState.toggleTheme(),
           ),
-          IconButton(
-            icon: const Icon(Icons.info_outline),
-            tooltip: 'About Brightside',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ParentSlideshowView()),
-              );
-            },
-          ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         children: [
-          // ==========================================
-          // SECTION 1: 4-CATEGORY THERAPY CHARTS
-          // ==========================================
-          CleanSectionHeader(
-            title: appState.t('therapy_breakdown'),
-            subtitle: appState.t('therapy_breakdown_sub'),
-          ),
-          const SizedBox(height: 12),
+          // 1. Multi-Child Selector Chips (If multiple children linked to parent)
+          if (appState.students.length > 1) ...[
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: appState.students.map((st) {
+                  final isSelected = st.id == child.id;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: InkWell(
+                      onTap: () => appState.selectStudent(st),
+                      borderRadius: BorderRadius.circular(24),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.accent.withOpacity(0.18)
+                              : surfaceCol,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: isSelected ? AppColors.accentDark : borderCol,
+                            width: isSelected ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            AvatarBadge(avatar: st.avatar, size: 26),
+                            const SizedBox(width: 8),
+                            Text(
+                              st.name,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13,
+                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                color: isSelected ? AppColors.accentDark : textPrim,
+                              ),
+                            ),
+                            if (isSelected) ...[
+                              const SizedBox(width: 6),
+                              const Icon(Icons.check_circle, size: 14, color: AppColors.accentDark),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
 
-          // Grouped Color-Coded Bar Chart Card
+          // 2. Child Hero Card
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: surfaceCol,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: borderCol, width: 1),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: borderCol, width: 1.2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Chart Title & Max Indicator
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      'Score by Therapy Domain',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: textMuted,
+                    GestureDetector(
+                      onTap: () => AvatarPickerDialog.show(context, child),
+                      child: Stack(
+                        children: [
+                          AvatarBadge(avatar: child.avatar, size: 54),
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: const BoxDecoration(
+                                color: AppColors.accent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.edit, size: 10, color: Colors.black),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      'Scale: 0 - 100',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        color: textMuted,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            child.name,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: textPrim,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${child.age} • ${child.gender} • ${child.primaryDiagnosis}',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              color: textMuted,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent.withOpacity(0.14),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              child.programName,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.accentDark,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+                const Divider(height: 1),
+                const SizedBox(height: 14),
 
-                // Bar Chart Visualizing the 4 Domains in Color
-                SizedBox(
-                  height: 170,
-                  child: BarChart(
-                    BarChartData(
-                      maxY: 100,
-                      barTouchData: BarTouchData(enabled: true),
-                      titlesData: FlTitlesData(
-                        show: true,
-                        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        leftTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            interval: 25,
-                            reservedSize: 28,
-                            getTitlesWidget: (val, meta) => Text(
-                              '${val.toInt()}',
-                              style: GoogleFonts.plusJakartaSans(fontSize: 10, color: textMuted),
-                            ),
+                // Quick stats row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildHeroStat('Enrollment', child.code, textMuted, textPrim),
+                    _buildHeroStat('Lead Clinician', child.therapistName, textMuted, textPrim),
+                    _buildHeroStat('Overall Mastery', '${(child.progressPercent * 100).toInt()}%', textMuted, AppColors.accentDark),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // 3. Upcoming Session Card with Live Status Badge
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: surfaceCol,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: borderCol),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.event_available, color: AppColors.accentDark, size: 18),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Upcoming Session',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: textPrim,
                           ),
-                        ),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            getTitlesWidget: (val, meta) {
-                              switch (val.toInt()) {
-                                case 0:
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Text('Speech', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700, color: colorSpeech)),
-                                  );
-                                case 1:
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Text('Behavioral', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700, color: colorBehavioral)),
-                                  );
-                                case 2:
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Text('Academic', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700, color: colorAcademic)),
-                                  );
-                                case 3:
-                                  return Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Text('Maintenance', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700, color: colorMaintenance)),
-                                  );
-                                default:
-                                  return const SizedBox.shrink();
-                              }
-                            },
-                          ),
-                        ),
-                      ),
-                      gridData: FlGridData(
-                        show: true,
-                        drawVerticalLine: false,
-                        horizontalInterval: 25,
-                        getDrawingHorizontalLine: (val) => FlLine(color: borderCol, strokeWidth: 1),
-                      ),
-                      borderData: FlBorderData(show: false),
-                      barGroups: [
-                        BarChartGroupData(
-                          x: 0,
-                          barRods: [
-                            BarChartRodData(
-                              toY: breakdown.speech,
-                              color: colorSpeech,
-                              width: 32,
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                            ),
-                          ],
-                        ),
-                        BarChartGroupData(
-                          x: 1,
-                          barRods: [
-                            BarChartRodData(
-                              toY: breakdown.behavioral,
-                              color: colorBehavioral,
-                              width: 32,
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                            ),
-                          ],
-                        ),
-                        BarChartGroupData(
-                          x: 2,
-                          barRods: [
-                            BarChartRodData(
-                              toY: breakdown.academic,
-                              color: colorAcademic,
-                              width: 32,
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                            ),
-                          ],
-                        ),
-                        BarChartGroupData(
-                          x: 3,
-                          barRods: [
-                            BarChartRodData(
-                              toY: breakdown.maintenance,
-                              color: colorMaintenance,
-                              width: 32,
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                            ),
-                          ],
                         ),
                       ],
                     ),
-                  ),
+                    const LiveStatusBadge(status: 'scheduled'),
+                  ],
                 ),
-
-                const SizedBox(height: 20),
-                Divider(color: borderCol, height: 1),
-                const SizedBox(height: 14),
-
-                // 4 Color Pill Breakdown Cards
+                const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(
-                      child: _CategoryPill(
-                        label: 'Speech',
-                        score: '${breakdown.speech.toInt()}%',
-                        color: colorSpeech,
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: surfaceSubtle,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: borderCol),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            'OCT',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.accentDark,
+                            ),
+                          ),
+                          Text(
+                            '18',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: textPrim,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 14),
                     Expanded(
-                      child: _CategoryPill(
-                        label: 'Behavioral',
-                        score: '${breakdown.behavioral.toInt()}%',
-                        color: colorBehavioral,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _CategoryPill(
-                        label: 'Academic',
-                        score: '${breakdown.academic.toInt()}%',
-                        color: colorAcademic,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _CategoryPill(
-                        label: 'Maint.',
-                        score: '${breakdown.maintenance.toInt()}%',
-                        color: colorMaintenance,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            child.nextSession,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: textPrim,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${child.therapistName} • Therapy Suite 3',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              color: textMuted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -315,104 +336,291 @@ class ParentHomeView extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 16),
 
-          const SizedBox(height: 28),
-
-          // ==========================================
-          // SECTION 2: CHILD MILESTONES
-          // ==========================================
-          CleanSectionHeader(
-            title: appState.t('milestones'),
-            subtitle: appState.t('milestones_sub'),
+          // 4. Quick Student Progress Snapshot Card
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: surfaceCol,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: borderCol),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.insights, color: Color(0xFF10B981), size: 18),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Student Progress Snapshot',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: textPrim,
+                          ),
+                        ),
+                      ],
+                    ),
+                    OverallProgressBadge(progress: 'improved', compact: true),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    ProgressRing(
+                      percent: child.progressPercent,
+                      size: 58,
+                      strokeWidth: 6,
+                      activeColor: AppColors.accent,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${(child.progressPercent * 100).toInt()}% Target Goals Mastered',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: textPrim,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            'Across Speech, Behavioral, and Occupational domains',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              color: textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                // 4 mini domain pills
+                Row(
+                  children: [
+                    _buildMiniPill('Speech', '${breakdown.speech.toInt()}%', AppColors.accent),
+                    const SizedBox(width: 8),
+                    _buildMiniPill('ABA', '${breakdown.behavioral.toInt()}%', const Color(0xFF0284C7)),
+                    const SizedBox(width: 8),
+                    _buildMiniPill('Acad', '${breakdown.academic.toInt()}%', const Color(0xFF7C3AED)),
+                    const SizedBox(width: 8),
+                    _buildMiniPill('OT', '${breakdown.maintenance.toInt()}%', const Color(0xFF10B981)),
+                  ],
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
 
-          ...child.milestones.map((milestone) {
-            final isDone = milestone.isCompleted;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 12),
+          // 5. Latest Session Note Card (Replaces Session Report)
+          if (latestNote != null) ...[
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: surfaceCol,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: borderCol),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.article_outlined, color: AppColors.accentDark, size: 18),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Latest Session Note',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: textPrim,
+                            ),
+                          ),
+                        ],
+                      ),
+                      DisciplineBadge(discipline: latestNote.discipline),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '${latestNote.date} • Filed by ${latestNote.therapistName}',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    latestNote.summary,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      height: 1.45,
+                      color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Home Practice Snippet ⭐️
+                  if (latestNote.parentRecommendations.isNotEmpty) ...[
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF261E10)
+                            : const Color(0xFFFFFBEB),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: AppColors.accent.withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.star_rounded, size: 18, color: AppColors.accentDark),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Home Practice Highlight ⭐️',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.accentDark,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  latestNote.parentRecommendations.first,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 12,
+                                    color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () => AskQuestionModal.show(context, latestNote),
+                        icon: const Icon(Icons.chat_bubble_outline, size: 14),
+                        label: const Text('Ask a Question'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.accentDark,
+                          visualDensity: VisualDensity.compact,
+                          textStyle: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => SessionNoteDetailView(noteId: latestNote.id),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.accent,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          'Read Note ➔',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+
+          // 6. Clinic Announcements
+          if (appState.announcements.isNotEmpty) ...[
+            Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: surfaceCol,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: isDone
-                      ? AppColors.success.withValues(alpha: 0.4)
-                      : borderCol,
-                  width: 1,
-                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: borderCol),
               ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    margin: const EdgeInsets.only(top: 2),
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: isDone
-                          ? AppColors.success.withValues(alpha: 0.15)
-                          : surfaceSubtle,
+                      color: AppColors.accent.withOpacity(0.14),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      isDone ? Icons.check : Icons.hourglass_top,
-                      size: 16,
-                      color: isDone ? AppColors.success : textMuted,
-                    ),
+                    child: const Icon(Icons.campaign_outlined, color: AppColors.accentDark, size: 20),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                milestone.title,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: textPrim,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: isDone
-                                    ? AppColors.success.withValues(alpha: 0.15)
-                                    : AppColors.accent.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                isDone ? appState.t('completed') : appState.t('in_progress'),
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: isDone ? AppColors.success : AppColors.accentDark,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
                         Text(
-                          milestone.description,
+                          appState.announcements.first.title,
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            color: textMuted,
-                            height: 1.35,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: textPrim,
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 2),
                         Text(
-                          milestone.date,
+                          appState.announcements.first.content,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: isDone ? AppColors.success : textMuted,
+                            fontSize: 11.5,
+                            color: textMuted,
                           ),
                         ),
                       ],
@@ -420,174 +628,66 @@ class ParentHomeView extends StatelessWidget {
                   ),
                 ],
               ),
-            );
-          }),
-
-          const SizedBox(height: 28),
-
-          // ==========================================
-          // SECTION 3: THERAPIST NOTES & COMMENTS
-          // ==========================================
-          CleanSectionHeader(
-            title: appState.t('notes'),
-            subtitle: appState.t('notes_sub'),
-          ),
-          const SizedBox(height: 12),
-
-          if (child.notes.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: surfaceCol,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: borderCol, width: 1),
-              ),
-              child: Center(
-                child: Text(
-                  'No comments logged yet.',
-                  style: GoogleFonts.plusJakartaSans(fontSize: 13, color: textMuted),
-                ),
-              ),
-            )
-          else
-            ...child.notes.map((note) {
-              Color tagColor = colorSpeech;
-              if (note.category.toLowerCase().contains('behavioral')) {
-                tagColor = colorBehavioral;
-              } else if (note.category.toLowerCase().contains('academic')) {
-                tagColor = colorAcademic;
-              } else if (note.category.toLowerCase().contains('maint')) {
-                tagColor = colorMaintenance;
-              }
-
-              return Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: surfaceCol,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: borderCol, width: 1),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 12,
-                              backgroundColor: tagColor.withValues(alpha: 0.2),
-                              child: Text(
-                                note.author[0],
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: tagColor,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              note.author,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: textPrim,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: tagColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            note.category,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: tagColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      note.content,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        color: textPrim,
-                        height: 1.45,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      note.date,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        color: textMuted,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-
-          const SizedBox(height: 24),
+            ),
+            const SizedBox(height: 20),
+          ],
         ],
       ),
     );
   }
-}
 
-class _CategoryPill extends StatelessWidget {
-  final String label;
-  final String score;
-  final Color color;
-
-  const _CategoryPill({
-    required this.label,
-    required this.score,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
-      ),
-      child: Column(
-        children: [
-          Text(
-            score,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: color,
-            ),
+  Widget _buildHeroStat(String title, String value, Color titleColor, Color valColor) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: GoogleFonts.plusJakartaSans(fontSize: 11, color: titleColor),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: valColor,
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: color,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMiniPill(String label, String value, Color color) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: color.withOpacity(0.25)),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: color,
+              ),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+            Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

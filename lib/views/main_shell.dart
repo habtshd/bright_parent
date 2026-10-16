@@ -3,9 +3,10 @@ import 'package:provider/provider.dart';
 import '../core/theme/app_colors.dart';
 import '../providers/app_state.dart';
 import 'parent/parent_home_view.dart';
-import 'parent/child_milestones_view.dart';
+import 'parent/session_notes_view.dart';
+import 'parent/student_progress_view.dart';
+import 'parent/student_profile_view.dart';
 import 'schedule/schedule_view.dart';
-import 'settings/settings_view.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -19,9 +20,10 @@ class _MainShellState extends State<MainShell> {
 
   final List<Widget> _pages = const [
     ParentHomeView(),
-    ChildMilestonesView(),
+    SessionNotesView(),
+    StudentProgressView(),
+    StudentProfileView(),
     ScheduleView(),
-    SettingsView(),
   ];
 
   @override
@@ -43,6 +45,10 @@ class _MainShellState extends State<MainShell> {
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: surfaceCol,
+          selectedItemColor: AppColors.accentDark,
+          unselectedItemColor: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
           onTap: (index) {
             setState(() {
               _currentIndex = index;
@@ -55,19 +61,24 @@ class _MainShellState extends State<MainShell> {
               label: appState.t('nav_home'),
             ),
             BottomNavigationBarItem(
-              icon: const Icon(Icons.track_changes_outlined),
-              activeIcon: const Icon(Icons.track_changes),
-              label: appState.t('nav_milestones'),
+              icon: const Icon(Icons.description_outlined),
+              activeIcon: const Icon(Icons.description),
+              label: appState.t('nav_notes'),
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.insights_outlined),
+              activeIcon: const Icon(Icons.insights),
+              label: appState.t('nav_progress'),
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.badge_outlined),
+              activeIcon: const Icon(Icons.badge),
+              label: appState.t('nav_student'),
             ),
             BottomNavigationBarItem(
               icon: const Icon(Icons.calendar_today_outlined),
               activeIcon: const Icon(Icons.calendar_today),
               label: appState.t('nav_schedule'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.settings_outlined),
-              activeIcon: const Icon(Icons.settings),
-              label: appState.t('nav_settings'),
             ),
           ],
         ),
