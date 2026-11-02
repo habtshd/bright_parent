@@ -369,157 +369,159 @@ class ParentHomeView extends StatelessWidget {
           const SizedBox(height: 16),
         ],
 
-        // 3. Child Hero Card matching ChildHeroCard.tsx
-        Container(
-          decoration: BoxDecoration(
-            color: surfaceCol,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: borderCol, width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
-                blurRadius: 18,
-                offset: const Offset(0, 5),
+        // 3. Child Hero Card
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const StudentProgressView()),
+            );
+          },
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: isDark
+                    ? [const Color(0xFF222222), const Color(0xFF171717)]
+                    : [Colors.white, const Color(0xFFF8FAFC)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              // Ambient gold blur glow in corner
-              Positioned(
-                top: -30,
-                right: -30,
-                child: Container(
-                  width: 130,
-                  height: 130,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.10),
-                    shape: BoxShape.circle,
-                  ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: borderCol, width: 1.2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
+                  blurRadius: 18,
+                  offset: const Offset(0, 5),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Avatar & Child Identity Row
+                Row(
                   children: [
-                    // Avatar & Child Identity
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.accent.withValues(alpha: 0.6), width: 2),
-                              ),
-                              child: AvatarBadge(avatar: child.avatar, size: 48),
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.accent.withValues(alpha: 0.6), width: 2),
+                      ),
+                      child: AvatarBadge(avatar: child.avatar, size: 48),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            child.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: textPrim,
+                              letterSpacing: -0.2,
                             ),
-                            const SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  child.name,
+                          ),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Text(
+                                child.age.isNotEmpty ? child.age : 'Age 4',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: textMuted,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Text('•', style: TextStyle(color: Colors.grey, fontSize: 10)),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981).withValues(alpha: 0.16),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  'Active',
                                   style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 17,
+                                    fontSize: 10.5,
                                     fontWeight: FontWeight.w800,
-                                    color: textPrim,
+                                    color: const Color(0xFF10B981),
                                   ),
                                 ),
-                                const SizedBox(height: 2),
-                                Row(
-                                  children: [
-                                    Text(
-                                      child.age.isNotEmpty ? child.age : 'Age 4',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: textMuted,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    const Text('•', style: TextStyle(color: Colors.grey, fontSize: 10)),
-                                    const SizedBox(width: 6),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF10B981).withValues(alpha: 0.16),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        'Active',
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: const Color(0xFF10B981),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: surfaceSubtle,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: borderCol),
+                              ),
+                            ],
                           ),
-                          child: const Icon(Icons.chevron_right, size: 18, color: AppColors.accent),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 14),
-
-                    // Clean Tags & Progress Pill
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Wrap(
-                          spacing: 6,
-                          children: [
-                            'Speech',
-                            'ABA',
-                            'Sensory',
-                          ].map((tag) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: surfaceSubtle,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: borderCol),
-                              ),
-                              child: Text(
-                                tag,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: textPrim,
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                        Text(
-                          'Steady progress 🌱',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.accent,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: surfaceSubtle,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: borderCol),
+                      ),
+                      child: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.accent),
                     ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 14),
+
+                // Clean Focus & Progress Pill Container
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF121212) : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: borderCol),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                              color: AppColors.accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Speech • ABA • Sensory',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: textPrim,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        'Steady progress 🌱',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -594,52 +596,53 @@ class ParentHomeView extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: surfaceCol,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: borderCol),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.accent.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(Icons.calendar_today_rounded, size: 18, color: AppColors.accent),
-                      ),
-                      const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'NEXT SESSION',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.1,
-                              color: AppColors.accent,
-                            ),
-                          ),
-                          Text(
-                            upcoming?.serviceName ?? child.programName,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: textPrim,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: AppColors.accent.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.calendar_today_rounded, size: 18, color: AppColors.accent),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'NEXT SESSION',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.1,
+                            color: AppColors.accent,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          upcoming?.serviceName ?? child.programName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: textPrim,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: AppColors.accent,
                       borderRadius: BorderRadius.circular(10),
@@ -657,7 +660,7 @@ class ParentHomeView extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF141414) : const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(14),
@@ -670,6 +673,8 @@ class ParentHomeView extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'with ${upcoming?.therapistName ?? child.therapistName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -677,14 +682,20 @@ class ParentHomeView extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Icon(Icons.location_on_outlined, size: 15, color: Colors.grey),
-                    const SizedBox(width: 4),
-                    Text(
-                      upcoming?.location ?? 'Therapy Suite 3',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        color: textMuted,
-                      ),
+                    const SizedBox(width: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.location_on_outlined, size: 14, color: Colors.grey),
+                        const SizedBox(width: 4),
+                        Text(
+                          upcoming?.location ?? 'Suite 3',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            color: textMuted,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -1085,31 +1096,34 @@ class ParentHomeView extends StatelessWidget {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(18),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 8),
         decoration: BoxDecoration(
           color: surfaceCol,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderCol),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: borderCol, width: 1.1),
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: AppColors.accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.accent.withValues(alpha: 0.25)),
+                border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
               ),
-              child: Icon(icon, size: 22, color: AppColors.accent),
+              child: Icon(icon, size: 20, color: AppColors.accent),
             ),
             const SizedBox(height: 8),
             Text(
               title,
               textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.plusJakartaSans(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: textPrim,
               ),
