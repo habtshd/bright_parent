@@ -261,6 +261,24 @@ class AppState extends ChangeNotifier {
   List<InvoiceItem> get invoicesForSelectedChild =>
       _invoices.where((inv) => inv.studentId == _selectedStudent.id).toList();
 
+  // --- Notifications State ---
+  late List<ParentNotificationItem> _notifications;
+  List<ParentNotificationItem> get notifications => _notifications;
+  int get unreadNotificationCount => _notifications.where((n) => !n.isRead).length;
+
+  void markNotificationAsRead(String id) {
+    final idx = _notifications.indexWhere((n) => n.id == id);
+    if (idx != -1) {
+      _notifications[idx] = _notifications[idx].copyWith(isRead: true);
+      notifyListeners();
+    }
+  }
+
+  void markAllNotificationsAsRead() {
+    _notifications = _notifications.map((n) => n.copyWith(isRead: true)).toList();
+    notifyListeners();
+  }
+
   void payInvoice(String invoiceId) {
     final idx = _invoices.indexWhere((i) => i.id == invoiceId);
     if (idx != -1) {
@@ -1336,6 +1354,54 @@ class AppState extends ChangeNotifier {
         amountETB: 8500.0,
         status: 'PENDING',
         dueDate: 'Nov 05, 2026',
+      ),
+    ];
+
+    // Initialize Parent Notifications
+    _notifications = [
+      const ParentNotificationItem(
+        id: 'notif_1',
+        title: 'New Session Note Published',
+        message: 'Dr. Sarah Mitchell posted today\'s Speech & Language therapy note for Liam.',
+        timeAgo: '2h ago',
+        category: 'note',
+        isRead: false,
+        targetId: 'sn_1',
+      ),
+      const ParentNotificationItem(
+        id: 'notif_2',
+        title: 'Schedule Notice: Session Postponed',
+        message: 'Wednesday Occupational Therapy session with Daniel Hayes rescheduled to Friday 03:00 PM.',
+        timeAgo: '5h ago',
+        category: 'schedule',
+        isRead: false,
+        targetId: 'sess_postponed',
+      ),
+      const ParentNotificationItem(
+        id: 'notif_3',
+        title: 'Weekly Award Celebrated! 🏆',
+        message: 'Liam was awarded the "Star Communicator Badge" with a personal note from his therapist.',
+        timeAgo: '1d ago',
+        category: 'award',
+        isRead: false,
+      ),
+      const ParentNotificationItem(
+        id: 'notif_4',
+        title: 'Care Team Question Answered',
+        message: 'Dr. Sarah Mitchell replied to your inquiry regarding home hourglass timer routines.',
+        timeAgo: '2d ago',
+        category: 'message',
+        isRead: true,
+        targetId: 'sn_1',
+      ),
+      const ParentNotificationItem(
+        id: 'notif_5',
+        title: 'Tuition Payment Receipt Ready',
+        message: 'Settlement receipt #RCT-2026-8941 for October 2026 tuition is available to download.',
+        timeAgo: '3d ago',
+        category: 'billing',
+        isRead: true,
+        targetId: 'inv_1',
       ),
     ];
   }

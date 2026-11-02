@@ -787,3 +787,43 @@ class InvoiceItem {
     this.chapaReference,
   });
 }
+
+class ParentNotificationItem {
+  final String id;
+  final String title;
+  final String message;
+  final String timeAgo;
+  final String category; // 'note', 'schedule', 'award', 'billing', 'message'
+  final bool isRead;
+  final String? targetId;
+
+  const ParentNotificationItem({
+    required this.id,
+    required this.title,
+    required this.message,
+    required this.timeAgo,
+    required this.category,
+    this.isRead = false,
+    this.targetId,
+  });
+
+  ParentNotificationItem copyWith({
+    String? id,
+    String? title,
+    String? message,
+    String? timeAgo,
+    String? category,
+    bool? isRead,
+    String? targetId,
+  }) {
+    return ParentNotificationItem(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      message: message ?? this.message,
+      timeAgo: timeAgo ?? this.timeAgo,
+      category: category ?? this.category,
+      isRead: isRead ?? this.isRead,
+      targetId: targetId ?? this.targetId,
+    );
+  }
+}

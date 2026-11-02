@@ -13,6 +13,7 @@ import 'parent_badge_celebration_widget.dart';
 import 'parent_care_team_card.dart';
 import 'parent_advice_feed_card.dart';
 import 'parent_billing_view.dart';
+import 'parent_notifications_modal.dart';
 
 class ParentHomeView extends StatelessWidget {
   const ParentHomeView({super.key});
@@ -90,6 +91,38 @@ class ParentHomeView extends StatelessWidget {
               color: textMuted,
             ),
             onPressed: () => appState.toggleTheme(),
+          ),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.notifications_outlined),
+                tooltip: 'Notifications',
+                onPressed: () => ParentNotificationsModal.show(context),
+              ),
+              if (appState.unreadNotificationCount > 0)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFE11D48),
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                    child: Text(
+                      '${appState.unreadNotificationCount}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(width: 8),
         ],
