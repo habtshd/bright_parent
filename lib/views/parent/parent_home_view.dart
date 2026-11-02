@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/common_widgets.dart';
 import '../avatar_picker_dialog.dart';
