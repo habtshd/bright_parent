@@ -149,28 +149,13 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              appState.translate('Video Modeling Guides', 'የቪዲዮ ማሳያ መመሪያዎች'),
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: textPrim,
-              ),
-            ),
-            Text(
-              appState.translate(
-                'Clinician-demonstrated routines for home practice',
-                'ለቤት ልምምድ በባለሙያዎች የተዘጋጁ የቪዲዮ መመሪያዎች',
-              ),
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                color: textMuted,
-              ),
-            ),
-          ],
+        title: Text(
+          appState.translate('Video Guides', 'የቪዲዮ መመሪያዎች'),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: textPrim,
+          ),
         ),
       ),
       body: ListView(

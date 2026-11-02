@@ -99,24 +99,12 @@ class _ScheduleViewState extends State<ScheduleView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Weekly Schedule',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            Text(
-              '${currentChild.name} • Clinical Appointments',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                color: textMuted,
-              ),
-            ),
-          ],
+        title: Text(
+          'Weekly Schedule',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         actions: [
           IconButton(

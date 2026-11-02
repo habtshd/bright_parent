@@ -34,47 +34,33 @@ class ParentHomeView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: AppColors.accent,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'BrightSide',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.3,
-                    color: textPrim,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  'Parent',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.accent,
-                  ),
-                ),
-              ],
+            Container(
+              width: 9,
+              height: 9,
+              decoration: const BoxDecoration(
+                color: AppColors.accent,
+                shape: BoxShape.circle,
+              ),
             ),
+            const SizedBox(width: 8),
             Text(
-              appState.hasChild
-                  ? '${appState.selectedStudent.registrationInfo.primaryParentName} • Companion Portal'
-                  : 'Guardian Portal',
+              'BrightSide',
               style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                color: textMuted,
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.3,
+                color: textPrim,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              'Parent',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+                color: AppColors.accent,
               ),
             ),
           ],
@@ -327,7 +313,7 @@ class ParentHomeView extends StatelessWidget {
                 ],
               ),
               child: CircleAvatar(
-                radius: 20,
+                radius: 19,
                 backgroundColor: surfaceSubtle,
                 child: Text(
                   parentName.isNotEmpty ? parentName[0].toUpperCase() : 'G',
@@ -340,32 +326,19 @@ class ParentHomeView extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Welcome, $parentName',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: textPrim,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  Text(
-                    'Here is $childFirstName\'s therapy progress today.',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      color: textMuted,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+              child: Text(
+                'Welcome, ${parentName.split(" ").first}',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: textPrim,
+                  letterSpacing: -0.2,
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
 
         // 2. Multi-Child Selector Chips (if multiple linked children exist)
         if (appState.students.length > 1) ...[
@@ -400,13 +373,13 @@ class ParentHomeView extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             color: surfaceCol,
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(color: borderCol, width: 1.2),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
               ),
             ],
           ),
@@ -417,16 +390,16 @@ class ParentHomeView extends StatelessWidget {
                 top: -30,
                 right: -30,
                 child: Container(
-                  width: 140,
-                  height: 140,
+                  width: 130,
+                  height: 130,
                   decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.12),
+                    color: AppColors.accent.withValues(alpha: 0.10),
                     shape: BoxShape.circle,
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -442,21 +415,21 @@ class ParentHomeView extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 border: Border.all(color: AppColors.accent.withValues(alpha: 0.6), width: 2),
                               ),
-                              child: AvatarBadge(avatar: child.avatar, size: 50),
+                              child: AvatarBadge(avatar: child.avatar, size: 48),
                             ),
-                            const SizedBox(width: 14),
+                            const SizedBox(width: 12),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   child.name,
                                   style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 18,
+                                    fontSize: 17,
                                     fontWeight: FontWeight.w800,
                                     color: textPrim,
                                   ),
                                 ),
-                                const SizedBox(height: 3),
+                                const SizedBox(height: 2),
                                 Row(
                                   children: [
                                     Text(
@@ -468,30 +441,21 @@ class ParentHomeView extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    const Text('•', style: TextStyle(color: Colors.grey)),
+                                    const Text('•', style: TextStyle(color: Colors.grey, fontSize: 10)),
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFF10B981).withValues(alpha: 0.16),
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: const Color(0xFF10B981).withValues(alpha: 0.3),
-                                        ),
+                                        borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: Row(
-                                        children: [
-                                          const Icon(Icons.verified_user, size: 11, color: Color(0xFF10B981)),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            'Active Therapy',
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.w800,
-                                              color: const Color(0xFF10B981),
-                                            ),
-                                          ),
-                                        ],
+                                      child: Text(
+                                        'Active',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: const Color(0xFF10B981),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -501,85 +465,56 @@ class ParentHomeView extends StatelessWidget {
                           ],
                         ),
                         Container(
-                          padding: const EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
                             color: surfaceSubtle,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: borderCol),
                           ),
-                          child: const Icon(Icons.chevron_right, size: 20, color: AppColors.accent),
+                          child: const Icon(Icons.chevron_right, size: 18, color: AppColors.accent),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-
-                    // Supportive Progress Message Banner
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF121212) : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: borderCol),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Therapy Journey Status',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: textMuted,
-                            ),
-                          ),
-                          Text(
-                            'Making steady progress 🌱',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.accent,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     const SizedBox(height: 14),
 
-                    // Currently working on focus tags
-                    Text(
-                      '$childFirstName is currently working on:',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: textMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
+                    // Clean Tags & Progress Pill
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        'Speech Therapy',
-                        'ABA Support',
-                        'Sensory Integration',
-                      ].map((tag) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: surfaceSubtle,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: borderCol),
+                        Wrap(
+                          spacing: 6,
+                          children: [
+                            'Speech',
+                            'ABA',
+                            'Sensory',
+                          ].map((tag) {
+                            return Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: surfaceSubtle,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: borderCol),
+                              ),
+                              child: Text(
+                                tag,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: textPrim,
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        Text(
+                          'Steady progress 🌱',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.accent,
                           ),
-                          child: Text(
-                            tag,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: textPrim,
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -587,87 +522,72 @@ class ParentHomeView extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
 
-        // 4. Quick Actions matching QuickActions.tsx
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        // 4. Quick Actions
+        Row(
           children: [
-            Text(
-              'COMPANION ACTIONS',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.1,
-                color: textMuted,
+            Expanded(
+              child: _buildQuickActionTile(
+                title: 'Journey',
+                icon: Icons.auto_graph_rounded,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const StudentProgressView()),
+                  );
+                },
+                surfaceCol: surfaceCol,
+                borderCol: borderCol,
+                textPrim: textPrim,
               ),
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildQuickActionTile(
-                    title: 'View Journey',
-                    icon: Icons.auto_graph_rounded,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const StudentProgressView()),
-                      );
-                    },
-                    surfaceCol: surfaceCol,
-                    borderCol: borderCol,
-                    textPrim: textPrim,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildQuickActionTile(
-                    title: 'View Reports',
-                    icon: Icons.description_outlined,
-                    onTap: () {
-                      if (latestReport != null) {
-                        final noteId = latestReport is SessionNote
-                            ? (latestReport as SessionNote).id
-                            : (latestReport as ParentReportPreview).id;
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => SessionNoteDetailView(noteId: noteId)),
-                        );
-                      }
-                    },
-                    surfaceCol: surfaceCol,
-                    borderCol: borderCol,
-                    textPrim: textPrim,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildQuickActionTile(
-                    title: 'Message Team',
-                    icon: Icons.chat_bubble_outline_rounded,
-                    onTap: () {
-                      if (appState.latestApprovedNote != null) {
-                        AskQuestionModal.show(context, appState.latestApprovedNote!);
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Direct inquiry active once initial session report is published.'),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      }
-                    },
-                    surfaceCol: surfaceCol,
-                    borderCol: borderCol,
-                    textPrim: textPrim,
-                  ),
-                ),
-              ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildQuickActionTile(
+                title: 'Reports',
+                icon: Icons.description_outlined,
+                onTap: () {
+                  if (latestReport != null) {
+                    final noteId = latestReport is SessionNote
+                        ? (latestReport as SessionNote).id
+                        : (latestReport as ParentReportPreview).id;
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => SessionNoteDetailView(noteId: noteId)),
+                    );
+                  }
+                },
+                surfaceCol: surfaceCol,
+                borderCol: borderCol,
+                textPrim: textPrim,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _buildQuickActionTile(
+                title: 'Message',
+                icon: Icons.chat_bubble_outline_rounded,
+                onTap: () {
+                  if (appState.latestApprovedNote != null) {
+                    AskQuestionModal.show(context, appState.latestApprovedNote!);
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Direct inquiry active once initial session report is published.'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  }
+                },
+                surfaceCol: surfaceCol,
+                borderCol: borderCol,
+                textPrim: textPrim,
+              ),
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
 
         // 5. Upcoming Session Card matching UpcomingSessionCard.tsx
         Container(
@@ -780,7 +700,7 @@ class ParentHomeView extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: surfaceCol,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: borderCol),
             ),
             child: Column(
@@ -791,10 +711,10 @@ class ParentHomeView extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.feed_outlined, size: 16, color: AppColors.accent),
+                        const Icon(Icons.description_outlined, size: 16, color: AppColors.accent),
                         const SizedBox(width: 6),
                         Text(
-                          'Latest Update from Therapist',
+                          'Latest Clinical Report',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,
@@ -823,22 +743,17 @@ class ParentHomeView extends StatelessWidget {
                     color: textPrim,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF141414) : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: borderCol),
-                  ),
-                  child: Text(
-                    '"${latestReport is SessionNote ? (latestReport as SessionNote).summary : (latestReport as ParentReportPreview).summary}"',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12.5,
-                      fontStyle: FontStyle.italic,
-                      color: textPrim,
-                      height: 1.4,
-                    ),
+                const SizedBox(height: 6),
+                Text(
+                  latestReport is SessionNote
+                      ? (latestReport as SessionNote).summary
+                      : (latestReport as ParentReportPreview).summary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12.5,
+                    color: textPrim.withValues(alpha: 0.85),
+                    height: 1.4,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -846,10 +761,13 @@ class ParentHomeView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Prepared by: ${latestReport is SessionNote ? (latestReport as SessionNote).therapistName : (latestReport as ParentReportPreview).authorName}',
+                      latestReport is SessionNote
+                          ? (latestReport as SessionNote).therapistName
+                          : (latestReport as ParentReportPreview).authorName,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5,
                         color: textMuted,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     InkWell(
@@ -867,7 +785,7 @@ class ParentHomeView extends StatelessWidget {
                           Text(
                             'View Report',
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w800,
                               color: AppColors.accent,
                             ),
@@ -885,7 +803,7 @@ class ParentHomeView extends StatelessWidget {
           const SizedBox(height: 16),
         ],
 
-        // 7. Recent Progress Card matching RecentProgressCard.tsx
+        // 7. Recent Progress Highlights
         if (recentProgress.isNotEmpty) ...[
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -893,19 +811,13 @@ class ParentHomeView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.auto_awesome, size: 15, color: AppColors.accent),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Recent Progress 🌱',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                          color: textPrim,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    'Recent Progress 🌱',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: textPrim,
+                    ),
                   ),
                   Text(
                     'This Week',
@@ -920,65 +832,58 @@ class ParentHomeView extends StatelessWidget {
               const SizedBox(height: 10),
               ...recentProgress.map((p) {
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
                     color: surfaceCol,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: borderCol),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.favorite_rounded, size: 15, color: AppColors.accent),
-                              const SizedBox(width: 6),
-                              Text(
-                                p.domainTitle,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: textPrim,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            p.dateStr,
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11, color: textMuted),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
                       Container(
-                        padding: const EdgeInsets.only(left: 10),
-                        decoration: const BoxDecoration(
-                          border: Border(left: BorderSide(color: AppColors.accent, width: 2.5)),
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(
+                          color: AppColors.accent.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(
-                          '"${p.achievementText}"',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: textPrim,
-                            height: 1.35,
-                          ),
+                        child: const Icon(Icons.check_circle_outline, size: 16, color: AppColors.accent),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p.domainTitle,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: textPrim,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              p.achievementText,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11.5,
+                                color: textMuted,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      if (p.therapistName != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Therapist note • ${p.therapistName}',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            color: textMuted,
-                          ),
+                      const SizedBox(width: 8),
+                      Text(
+                        p.dateStr,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: textMuted,
                         ),
-                      ],
+                      ),
                     ],
                   ),
                 );
@@ -988,180 +893,123 @@ class ParentHomeView extends StatelessWidget {
           const SizedBox(height: 16),
         ],
 
-        // 8. Clinical Home Tools (AAC Cards & Video Modeling)
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: surfaceCol,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: borderCol),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: AppColors.accent.withValues(alpha: 0.16),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.psychology_outlined, size: 18, color: AppColors.accent),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        appState.translate('Clinical Home Tools', 'የቤት ውስጥ ክሊኒካል መርጃዎች'),
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                          color: textPrim,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.accent.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      'Interactive',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.accent,
-                      ),
-                    ),
-                  ),
-                ],
+        // 8. Clinical Home Tools (Compact 2-Column Grid)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Home Tools',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: textPrim,
               ),
-              const SizedBox(height: 12),
-
-              // Tool 1: Speech AAC Cards
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ParentSpeechPracticeView()),
-                  );
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: surfaceSubtle,
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ParentSpeechPracticeView()),
+                      );
+                    },
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: borderCol),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.accent.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(Icons.record_voice_over, color: AppColors.accent, size: 22),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: surfaceCol,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: borderCol),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              appState.translate('AAC Speech & Manding Cards', 'የንግግር እና የጥያቄ ካርዶች'),
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: textPrim,
-                              ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              appState.translate(
-                                'Vocabulary flashcards with Amharic & prompt hierarchy',
-                                'የቃላት ፍላሽ ካርዶች ከአማርኛ እና የባለሙያ መመሪያ ጋር',
-                              ),
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11.5,
-                                color: textMuted,
-                              ),
+                            child: const Icon(Icons.record_voice_over, color: AppColors.accent, size: 20),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'AAC Cards',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: textPrim,
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Speech Practice',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              color: textMuted,
+                            ),
+                          ),
+                        ],
                       ),
-                      const Icon(Icons.chevron_right, size: 20, color: AppColors.accent),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-
-              // Tool 2: Video Modeling
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ParentVideoModelingView()),
-                  );
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: surfaceSubtle,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ParentVideoModelingView()),
+                      );
+                    },
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: borderCol),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(Icons.video_library_rounded, color: Color(0xFF3B82F6), size: 22),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: surfaceCol,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: borderCol),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              appState.translate('Video Modeling Guides', 'የቪዲዮ ማሳያ መመሪያዎች'),
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: textPrim,
-                              ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              appState.translate(
-                                'Clinician-demonstrated sensory and behavior routines',
-                                'በባለሙያዎች የተዘጋጁ የስሜት ማረጋጋት እና የባህሪ ልምምዶች',
-                              ),
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11.5,
-                                color: textMuted,
-                              ),
+                            child: const Icon(Icons.video_library_rounded, color: Color(0xFF3B82F6), size: 20),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Video Guides',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: textPrim,
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Modeling Routines',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              color: textMuted,
+                            ),
+                          ),
+                        ],
                       ),
-                      const Icon(Icons.chevron_right, size: 20, color: Color(0xFF3B82F6)),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ),
         const SizedBox(height: 16),
 
@@ -1173,49 +1021,52 @@ class ParentHomeView extends StatelessWidget {
               MaterialPageRoute(builder: (_) => const ParentBillingView()),
             );
           },
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(18),
           child: Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
               color: surfaceCol,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: borderCol),
             ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.receipt_long, color: Color(0xFF10B981), size: 22),
+                  child: const Icon(Icons.receipt_long, color: Color(0xFF10B981), size: 20),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Tuition & Fee Statements',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: textPrim,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'View institutional receipts & pay via Telebirr',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          color: textMuted,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    'Tuition & Fees',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: textPrim,
+                    ),
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.accent),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'Current',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF10B981),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Icon(Icons.chevron_right, size: 18, color: AppColors.accent),
               ],
             ),
           ),

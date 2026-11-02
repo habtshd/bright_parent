@@ -52,24 +52,12 @@ class _StudentProgressViewState extends State<StudentProgressView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              appState.t('student_progress'),
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            Text(
-              '${child.name} • Clinical Analytics & Goal Mastery',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                color: textMuted,
-              ),
-            ),
-          ],
+        title: Text(
+          'Journey & Progress',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         actions: [
           IconButton(
@@ -170,25 +158,13 @@ class _StudentProgressViewState extends State<StudentProgressView> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Session Progress Trend',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: textPrim,
-                          ),
-                        ),
-                        Text(
-                          'Evaluated scores across consecutive visits',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.5,
-                            color: textMuted,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      'Progress Trend',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: textPrim,
+                      ),
                     ),
                     // Timeframe pills
                     Container(
@@ -332,19 +308,11 @@ class _StudentProgressViewState extends State<StudentProgressView> {
 
           // 3. Therapy Performance Breakdown by Domain
           Text(
-            'Domain Performance Breakdown',
+            'Domain Breakdown',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: textPrim,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Target mastery distributed across clinical disciplines',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 12,
-              color: textMuted,
             ),
           ),
           const SizedBox(height: 12),
@@ -405,25 +373,13 @@ class _StudentProgressViewState extends State<StudentProgressView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Care Plan & IEP Objectives',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: textPrim,
-                    ),
-                  ),
-                  Text(
-                    'Multi-disciplinary clinical objectives for current semester',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      color: textMuted,
-                    ),
-                  ),
-                ],
+              Text(
+                'Care Plan Objectives',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: textPrim,
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

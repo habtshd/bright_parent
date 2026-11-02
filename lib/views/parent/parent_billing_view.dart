@@ -30,24 +30,12 @@ class ParentBillingView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Tuition & Billing Statements',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            Text(
-              '${child.name} • Institutional Receipts & Invoices',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11.5,
-                color: textMuted,
-              ),
-            ),
-          ],
+        title: Text(
+          'Tuition & Billing',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
       body: ListView(

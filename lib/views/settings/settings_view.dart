@@ -103,10 +103,7 @@ class SettingsView extends StatelessWidget {
           const SizedBox(height: 24),
 
           // Family & Child Settings
-          const CleanSectionHeader(
-            title: 'Child & Family Care',
-            subtitle: 'Linked profile and welcoming experience',
-          ),
+          const CleanSectionHeader(title: 'Child & Family'),
           const SizedBox(height: 8),
 
           Material(
@@ -127,10 +124,6 @@ class SettingsView extends StatelessWidget {
                       color: textPrim,
                     ),
                   ),
-                  subtitle: Text(
-                    'Badge: ${child.avatar.code} • Color: ${child.avatar.label}',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
-                  ),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.accentDark),
                   onTap: () => AvatarPickerDialog.show(context, child),
                 ),
@@ -138,16 +131,12 @@ class SettingsView extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.celebration_outlined, color: AppColors.accentDark),
                   title: Text(
-                    'View Welcoming Screen',
+                    'Welcoming Screen',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: textPrim,
                     ),
-                  ),
-                  subtitle: Text(
-                    'Revisit child snapshot and milestone intro',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.accentDark),
                   onTap: () {
@@ -161,16 +150,12 @@ class SettingsView extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.receipt_long_outlined, color: Color(0xFF10B981)),
                   title: Text(
-                    'Tuition & Billing Statements',
+                    'Tuition & Billing',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: textPrim,
                     ),
-                  ),
-                  subtitle: Text(
-                    'View institutional receipts, fee statements & Telebirr payments',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.accentDark),
                   onTap: () {
@@ -187,10 +172,7 @@ class SettingsView extends StatelessWidget {
           const SizedBox(height: 24),
 
           // Preferences & Theme
-          const CleanSectionHeader(
-            title: 'Appearance & System',
-            subtitle: 'Language, theme and display configuration',
-          ),
+          const CleanSectionHeader(title: 'Preferences'),
           const SizedBox(height: 8),
 
           Material(
@@ -204,16 +186,12 @@ class SettingsView extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.translate_outlined, color: AppColors.accentDark),
                   title: Text(
-                    'App Language',
+                    'Language',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: textPrim,
                     ),
-                  ),
-                  subtitle: Text(
-                    appState.language == AppLanguage.english ? 'English' : 'አማርኛ (Amharic)',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
                   ),
                   trailing: OutlinedButton(
                     onPressed: () {
@@ -228,7 +206,7 @@ class SettingsView extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     child: Text(
-                      appState.language == AppLanguage.english ? 'Switch to አማ' : 'Switch to EN',
+                      appState.language == AppLanguage.english ? 'አማርኛ' : 'English',
                       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.accentDark),
                     ),
                   ),
@@ -247,10 +225,6 @@ class SettingsView extends StatelessWidget {
                       color: textPrim,
                     ),
                   ),
-                  subtitle: Text(
-                    isDark ? 'Deep slate and dark card surfaces' : 'Clean porcelain canvas',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
-                  ),
                   value: isDark,
                   activeThumbColor: AppColors.accent,
                   onChanged: (val) => appState.toggleTheme(),
@@ -266,10 +240,6 @@ class SettingsView extends StatelessWidget {
                       color: textPrim,
                     ),
                   ),
-                  subtitle: Text(
-                    'Receive 1-hour pre-session notifications',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
-                  ),
                   value: true,
                   activeThumbColor: AppColors.accent,
                   onChanged: (val) {},
@@ -281,10 +251,7 @@ class SettingsView extends StatelessWidget {
           const SizedBox(height: 24),
 
           // Privacy & Support
-          const CleanSectionHeader(
-            title: 'Privacy & Safety',
-            subtitle: 'Anonymized identity compliance',
-          ),
+          const CleanSectionHeader(title: 'Support & Safety'),
           const SizedBox(height: 8),
 
           Material(
@@ -298,32 +265,32 @@ class SettingsView extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined, color: AppColors.success),
                   title: Text(
-                    'Data Privacy Compliance',
+                    'Data Privacy',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: textPrim,
                     ),
                   ),
-                  subtitle: Text(
-                    'Zero student photos stored • Anonymous identifiers active',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
+                  trailing: Text(
+                    'Protected',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF10B981),
+                    ),
                   ),
                 ),
                 Divider(color: borderCol, height: 1),
                 ListTile(
                   leading: const Icon(Icons.support_agent_outlined, color: AppColors.accentDark),
                   title: Text(
-                    'Brightside Support Desk',
+                    'Clinic Support Desk',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: textPrim,
                     ),
-                  ),
-                  subtitle: Text(
-                    'help@brightside.org • Center front desk',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
                   ),
                   trailing: const Icon(Icons.open_in_new, size: 16),
                   onTap: () {},

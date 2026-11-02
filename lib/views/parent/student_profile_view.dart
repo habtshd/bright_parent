@@ -98,21 +98,29 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
           children: [
             Text(
               child.name,
               style: GoogleFonts.plusJakartaSans(
-                fontSize: 19,
-                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
               ),
             ),
-            Text(
-              '${child.code} • ${child.registrationInfo.enrollmentStatus}',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                color: textMuted,
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Active',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF10B981),
+                ),
               ),
             ),
           ],
@@ -132,8 +140,8 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
           indicatorWeight: 3,
           labelStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 13.5),
           tabs: const [
-            Tab(text: 'Clinical Dossier', icon: Icon(Icons.medical_information_outlined, size: 18)),
-            Tab(text: 'Registration Info', icon: Icon(Icons.app_registration_outlined, size: 18)),
+            Tab(text: 'Clinical', icon: Icon(Icons.medical_information_outlined, size: 18)),
+            Tab(text: 'Registration', icon: Icon(Icons.app_registration_outlined, size: 18)),
           ],
         ),
       ),
@@ -272,15 +280,14 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
         ),
         const SizedBox(height: 16),
 
-        // Medical Precautions & Allergies ⚠️ (High Visibility Alert)
+        // Medical Precautions & Allergies (Clean Tags)
         Container(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF2B1713) : const Color(0xFFFFF1F2),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: const Color(0xFFF43F5E).withValues(alpha: 0.4),
-              width: 1.2,
+              color: const Color(0xFFF43F5E).withValues(alpha: 0.35),
             ),
           ),
           child: Column(
@@ -288,77 +295,57 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
             children: [
               Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: Color(0xFFE11D48), size: 20),
+                  const Icon(Icons.warning_amber_rounded, color: Color(0xFFE11D48), size: 18),
                   const SizedBox(width: 8),
                   Text(
-                    'Medical Precautions & Allergies ⚠️',
+                    'Allergies & Precautions',
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: isDark ? const Color(0xFFFDA4AF) : const Color(0xFF9F1239),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                'ALLERGIES:',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: isDark ? const Color(0xFFF43F5E) : const Color(0xFFBE123C),
-                ),
-              ),
-              const SizedBox(height: 4),
-              ...child.allergies.map<Widget>((allergy) => Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.fiber_manual_record, size: 8, color: Color(0xFFE11D48)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            allergy,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: isDark ? const Color(0xFFFECDD3) : const Color(0xFF881337),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )),
               const SizedBox(height: 10),
-              Text(
-                'CLINICAL PRECAUTIONS:',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: isDark ? const Color(0xFFF43F5E) : const Color(0xFFBE123C),
-                ),
-              ),
-              const SizedBox(height: 4),
-              ...child.medicalPrecautions.map<Widget>((prec) => Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.fiber_manual_record, size: 8, color: Color(0xFFE11D48)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            prec,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              color: isDark ? const Color(0xFFFECDD3) : const Color(0xFF881337),
-                            ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ...child.allergies.map<Widget>((allergy) => Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE11D48).withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFE11D48).withValues(alpha: 0.3)),
+                        ),
+                        child: Text(
+                          allergy,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? const Color(0xFFFECDD3) : const Color(0xFF881337),
                           ),
                         ),
-                      ],
-                    ),
-                  )),
+                      )),
+                  ...child.medicalPrecautions.map<Widget>((prec) => Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                        ),
+                        child: Text(
+                          prec,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
+                          ),
+                        ),
+                      )),
+                ],
+              ),
             ],
           ),
         ),

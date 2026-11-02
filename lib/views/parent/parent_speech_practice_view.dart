@@ -96,24 +96,12 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Home AAC & Speech Cards',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            Text(
-              '${appState.selectedStudent.name} • Expressive Manding Targets',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11.5,
-                color: textMuted,
-              ),
-            ),
-          ],
+        title: Text(
+          'Speech & AAC Cards',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
       body: ListView(

@@ -316,100 +316,56 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                                     color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
                                   ),
                                 ),
-                                const SizedBox(height: 14),
+                                const SizedBox(height: 12),
 
-                                // Home Practice Highlight Card ⭐️
-                                if (note.parentRecommendations.isNotEmpty) ...[
-                                  Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: isDark
-                                          ? const Color(0xFF261E10)
-                                          : const Color(0xFFFFFBEB),
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color: AppColors.accent.withValues(alpha: 0.3),
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                const Icon(Icons.star_rounded, size: 18, color: AppColors.accentDark),
-                                                const SizedBox(width: 8),
-                                                Text(
-                                                  'Home Practice Highlight ⭐️',
-                                                  style: GoogleFonts.plusJakartaSans(
-                                                    fontSize: 11.5,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: AppColors.accentDark,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            if (completedCount > 0)
-                                              Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                                decoration: BoxDecoration(
-                                                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                ),
-                                                child: Text(
-                                                  '$completedCount/${note.parentRecommendations.length} Practiced',
-                                                  style: GoogleFonts.plusJakartaSans(
-                                                    fontSize: 10.5,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: const Color(0xFF047857),
-                                                  ),
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 5),
-                                        Text(
-                                          note.parentRecommendations.first,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.plusJakartaSans(
-                                            fontSize: 12,
-                                            height: 1.35,
-                                            color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                ],
-
-                                // Bottom Footer
+                                // Bottom Footer: Compact Badges & Action
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      '${note.skillsTargets.length} Skills Practiced',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: textMuted,
-                                      ),
-                                    ),
-                                    TextButton.icon(
-                                      onPressed: () => AskQuestionModal.show(context, note),
-                                      icon: const Icon(Icons.chat_bubble_outline, size: 14),
-                                      label: const Text('Ask Question'),
-                                      style: TextButton.styleFrom(
-                                        foregroundColor: AppColors.accentDark,
-                                        visualDensity: VisualDensity.compact,
-                                        textStyle: GoogleFonts.plusJakartaSans(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: surfaceSubtle,
+                                            borderRadius: BorderRadius.circular(8),
+                                            border: Border.all(color: borderCol),
+                                          ),
+                                          child: Text(
+                                            '${note.skillsTargets.length} Skills',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: textMuted,
+                                            ),
+                                          ),
                                         ),
+                                        if (note.parentRecommendations.isNotEmpty) ...[
+                                          const SizedBox(width: 6),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.accent.withValues(alpha: 0.12),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              '${note.parentRecommendations.length} Practice',
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.accent,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    Text(
+                                      'View Details →',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.accent,
                                       ),
                                     ),
                                   ],
