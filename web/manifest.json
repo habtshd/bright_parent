@@ -1,11 +1,11 @@
 {
-    "name": "bright_parent",
-    "short_name": "bright_parent",
+    "name": "Brightside Parent Portal",
+    "short_name": "Brightside",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#F59E0B",
+    "description": "Brightside Pediatric Therapy & Special Education Parent Portal",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
