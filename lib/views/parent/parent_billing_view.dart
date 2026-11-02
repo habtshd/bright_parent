@@ -13,7 +13,6 @@ class ParentBillingView extends StatelessWidget {
     final appState = Provider.of<AppState>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final surfaceSubtle = isDark ? AppColors.darkSurfaceSubtle : AppColors.lightSurfaceSubtle;
     final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
@@ -513,7 +512,7 @@ class ParentBillingView extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_formatAmountInWords(inv.amountETB.toInt())}',
+                  _formatAmountInWords(inv.amountETB.toInt()),
                   style: GoogleFonts.plusJakartaSans(fontSize: 11, fontStyle: FontStyle.italic, color: Colors.grey),
                 ),
                 const SizedBox(height: 12),

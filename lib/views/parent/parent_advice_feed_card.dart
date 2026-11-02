@@ -280,7 +280,6 @@ class ParentAdviceFeedCard extends StatelessWidget {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
         final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
         final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-        final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
         return Container(
           padding: const EdgeInsets.fromLTRB(22, 16, 22, 28),

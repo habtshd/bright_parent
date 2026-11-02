@@ -266,7 +266,7 @@ class AppState extends ChangeNotifier {
   List<CarePlanGoal> get carePlanGoalsForSelectedChild => goalsForSelectedStudent;
 
   // --- Badges ---
-  List<BadgeDefinition> _badgeDefinitions = [];
+  final List<BadgeDefinition> _badgeDefinitions = [];
   List<BadgeDefinition> get badgeDefinitions => _badgeDefinitions;
 
   List<StudentBadgeAward> _badgeAwards = [];
@@ -302,7 +302,7 @@ class AppState extends ChangeNotifier {
   }
 
   // --- Announcements ---
-  List<CenterAnnouncement> _announcements = [];
+  final List<CenterAnnouncement> _announcements = [];
   List<CenterAnnouncement> get announcements => _announcements;
 
   // --- Tuition & Billing Statements ---

@@ -5,7 +5,6 @@ import '../../core/theme/app_colors.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/common_widgets.dart';
 import 'session_note_detail_view.dart';
-import 'ask_question_modal.dart';
 
 class SessionNotesView extends StatefulWidget {
   const SessionNotesView({super.key});
@@ -226,10 +225,6 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                     itemCount: notes.length,
                     itemBuilder: (context, index) {
                       final note = notes[index];
-                      final completedCount = appState.getCompletedHomePracticeCount(
-                        note.id,
-                        note.parentRecommendations,
-                      );
                       return Container(
                         margin: const EdgeInsets.only(bottom: 18),
                         decoration: BoxDecoration(

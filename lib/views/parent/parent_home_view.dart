@@ -5,13 +5,8 @@ import '../../core/theme/app_colors.dart';
 import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/common_widgets.dart';
-import '../avatar_picker_dialog.dart';
 import 'session_note_detail_view.dart';
 import 'ask_question_modal.dart';
-import 'child_journey_timeline_widget.dart';
-import 'parent_badge_celebration_widget.dart';
-import 'parent_care_team_card.dart';
-import 'parent_advice_feed_card.dart';
 import 'parent_billing_view.dart';
 import 'parent_notifications_modal.dart';
 import 'parent_speech_practice_view.dart';
@@ -263,7 +258,6 @@ class ParentHomeView extends StatelessWidget {
     final parentName = child.registrationInfo.primaryParentName.isNotEmpty
         ? child.registrationInfo.primaryParentName
         : 'Guardian';
-    final childFirstName = child.name.split(' ').first;
     final upcoming = appState.dashboardData?.upcomingSession;
     final latestReport = appState.dashboardData?.latestReport ?? appState.latestApprovedNote;
     final recentProgress = appState.dashboardData?.recentProgress ?? const [];
@@ -526,7 +520,7 @@ class ParentHomeView extends StatelessWidget {
                 onTap: () {
                   if (latestReport != null) {
                     final noteId = latestReport is SessionNote
-                        ? (latestReport as SessionNote).id
+                        ? latestReport.id
                         : (latestReport as ParentReportPreview).id;
                     Navigator.push(
                       context,
@@ -709,7 +703,7 @@ class ParentHomeView extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      latestReport is SessionNote ? (latestReport as SessionNote).date : 'Recent',
+                      latestReport is SessionNote ? latestReport.date : 'Recent',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         color: textMuted,
@@ -720,7 +714,7 @@ class ParentHomeView extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   latestReport is SessionNote
-                      ? (latestReport as SessionNote).discipline
+                      ? latestReport.discipline
                       : (latestReport as ParentReportPreview).title,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 15,
@@ -731,7 +725,7 @@ class ParentHomeView extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   latestReport is SessionNote
-                      ? (latestReport as SessionNote).summary
+                      ? latestReport.summary
                       : (latestReport as ParentReportPreview).summary,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -747,7 +741,7 @@ class ParentHomeView extends StatelessWidget {
                   children: [
                     Text(
                       latestReport is SessionNote
-                          ? (latestReport as SessionNote).therapistName
+                          ? latestReport.therapistName
                           : (latestReport as ParentReportPreview).authorName,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5,
@@ -758,7 +752,7 @@ class ParentHomeView extends StatelessWidget {
                     InkWell(
                       onTap: () {
                         final noteId = latestReport is SessionNote
-                            ? (latestReport as SessionNote).id
+                            ? latestReport.id
                             : (latestReport as ParentReportPreview).id;
                         Navigator.push(
                           context,

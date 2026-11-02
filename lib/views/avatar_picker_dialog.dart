@@ -128,7 +128,7 @@ class _AvatarPickerDialogState extends State<AvatarPickerDialog> {
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: avatar.badgeColor.withOpacity(0.18),
+                          color: avatar.badgeColor.withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         alignment: Alignment.center,
