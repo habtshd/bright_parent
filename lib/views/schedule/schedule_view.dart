@@ -28,6 +28,62 @@ class _ScheduleViewState extends State<ScheduleView> {
     final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
+    if (!appState.hasChild) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+            'Weekly Schedule',
+            style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+                  ),
+                  child: const Icon(Icons.calendar_today_rounded, color: AppColors.accent, size: 36),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  appState.translate('No Schedule Found', 'ምንም ቀጠሮ አልተገኘም'),
+                  style: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w800, color: textPrim),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  appState.translate(
+                    'Upcoming clinical therapy sessions will appear here.',
+                    'ቀጣይ የቴራፒ ቀጠሮዎች እዚህ ይታያሉ።',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.plusJakartaSans(fontSize: 13, color: textMuted),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => appState.loadParentData(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.black,
+                  ),
+                  child: Text(
+                    appState.translate('Refresh', 'አድስ'),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final currentChild = appState.selectedStudent;
 
     final filteredSessions = appState.sessions.where((s) {

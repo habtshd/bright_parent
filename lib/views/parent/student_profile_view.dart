@@ -38,6 +38,62 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
     final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
+    if (!appState.hasChild) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+            'Child Overview',
+            style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+                  ),
+                  child: const Icon(Icons.favorite_rounded, color: AppColors.accent, size: 36),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  appState.translate('No Active Therapy Record', 'ምንም ንቁ የቴራፒ መረጃ አልተገኘም'),
+                  style: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w800, color: textPrim),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  appState.translate(
+                    'Contact BrightSide reception to connect your child\'s profile.',
+                    'የልጅዎን መረጃ ለማገናኘት የብራይትሳይድ አስተናጋጆችን ያነጋግሩ።',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.plusJakartaSans(fontSize: 13, color: textMuted),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => appState.loadParentData(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.black,
+                  ),
+                  child: Text(
+                    appState.translate('Refresh Connection', 'እንደገና አድስ'),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final child = appState.selectedStudent;
 
     return Scaffold(
@@ -70,9 +126,9 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelColor: AppColors.accentDark,
+          labelColor: AppColors.accent,
           unselectedLabelColor: textMuted,
-          indicatorColor: AppColors.accentDark,
+          indicatorColor: AppColors.accent,
           indicatorWeight: 3,
           labelStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 13.5),
           tabs: const [

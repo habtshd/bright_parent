@@ -62,7 +62,7 @@ class SettingsView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Eleanor Davies',
+                        appState.dashboardData?.parentName ?? (appState.hasChild ? child.registrationInfo.primaryParentName : 'Guardian Account'),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -71,7 +71,7 @@ class SettingsView extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'eleanor.davies@brightside.org',
+                        appState.hasChild ? child.registrationInfo.parentEmail : 'Connected to BrightSide Portal',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           color: textMuted,
@@ -81,15 +81,15 @@ class SettingsView extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppColors.accent.withValues(alpha: 0.14),
+                          color: AppColors.accent.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          'Linked Child: ${child.name}',
+                          appState.hasChild ? 'Linked Child: ${child.name}' : 'No Child Profile Linked',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.accentDark,
+                            color: AppColors.accent,
                           ),
                         ),
                       ),

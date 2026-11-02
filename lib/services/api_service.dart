@@ -105,6 +105,49 @@ class ApiService {
     return null;
   }
 
+  /// Fetch Linked Children
+  Future<List<dynamic>?> getMyChildren() async {
+    if (_authToken == null) return null;
+    try {
+      final res = await http
+          .get(
+            Uri.parse('$_baseUrl/parent-portal/children'),
+            headers: _headers,
+          )
+          .timeout(const Duration(seconds: 5));
+
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data is List) return data;
+        if (data is Map && data['data'] is List) return data['data'] as List;
+        if (data is Map && data['children'] is List) return data['children'] as List;
+      }
+    } catch (e) {
+      debugPrint('[ApiService] getMyChildren error: $e');
+    }
+    return null;
+  }
+
+  /// Fetch Student Progress Metrics
+  Future<Map<String, dynamic>?> getParentProgress() async {
+    if (_authToken == null) return null;
+    try {
+      final res = await http
+          .get(
+            Uri.parse('$_baseUrl/parent-portal/progress'),
+            headers: _headers,
+          )
+          .timeout(const Duration(seconds: 5));
+
+      if (res.statusCode == 200) {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      }
+    } catch (e) {
+      debugPrint('[ApiService] getParentProgress error: $e');
+    }
+    return null;
+  }
+
   /// Fetch Sessions
   Future<List<dynamic>?> getParentSessions() async {
     if (_authToken == null) return null;
@@ -195,3 +238,4 @@ class ApiService {
     return null;
   }
 }
+

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../core/theme/app_colors.dart';
 import '../providers/app_state.dart';
 import 'parent/parent_home_view.dart';
-import 'parent/session_notes_view.dart';
-import 'parent/student_progress_view.dart';
 import 'parent/student_profile_view.dart';
+import 'parent/session_notes_view.dart';
 import 'schedule/schedule_view.dart';
+import 'settings/settings_view.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -20,18 +21,26 @@ class _MainShellState extends State<MainShell> {
 
   final List<Widget> _pages = const [
     ParentHomeView(),
-    SessionNotesView(),
-    StudentProgressView(),
     StudentProfileView(),
+    SessionNotesView(),
     ScheduleView(),
+    SettingsView(),
   ];
 
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final navBg = isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+    final borderCol = isDark ? const Color(0xFF222222) : AppColors.lightBorder;
+
+    final navItems = [
+      {'label': appState.translate('Home', 'መነሻ'), 'icon': Icons.home_filled, 'unselectedIcon': Icons.home_outlined},
+      {'label': appState.translate('Child', 'ልጅ'), 'icon': Icons.favorite_rounded, 'unselectedIcon': Icons.favorite_outline_rounded},
+      {'label': appState.translate('Reports', 'ሪፖርቶች'), 'icon': Icons.description_rounded, 'unselectedIcon': Icons.description_outlined},
+      {'label': appState.translate('Schedule', 'መርሐግብር'), 'icon': Icons.calendar_today_rounded, 'unselectedIcon': Icons.calendar_today_outlined},
+      {'label': appState.translate('More', 'ተጨማሪ'), 'icon': Icons.more_horiz_rounded, 'unselectedIcon': Icons.more_horiz_rounded},
+    ];
 
     return Scaffold(
       body: IndexedStack(
@@ -39,48 +48,73 @@ class _MainShellState extends State<MainShell> {
         children: _pages,
       ),
       bottomNavigationBar: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: surfaceCol,
-          border: Border(top: BorderSide(color: borderCol, width: 1)),
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: surfaceCol,
-          selectedItemColor: AppColors.accentDark,
-          unselectedItemColor: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-          items: [
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.home_outlined),
-              activeIcon: const Icon(Icons.home),
-              label: appState.t('nav_home'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.description_outlined),
-              activeIcon: const Icon(Icons.description),
-              label: appState.t('nav_notes'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.insights_outlined),
-              activeIcon: const Icon(Icons.insights),
-              label: appState.t('nav_progress'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.badge_outlined),
-              activeIcon: const Icon(Icons.badge),
-              label: appState.t('nav_student'),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.calendar_today_outlined),
-              activeIcon: const Icon(Icons.calendar_today),
-              label: appState.t('nav_schedule'),
+          color: navBg,
+          border: Border(top: BorderSide(color: borderCol, width: 1.2)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.6 : 0.08),
+              blurRadius: 24,
+              offset: const Offset(0, -4),
             ),
           ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: List.generate(navItems.length, (index) {
+              final item = navItems[index];
+              final isActive = _currentIndex == index;
+
+              return InkWell(
+                onTap: () {
+                  setState(() => _currentIndex = index);
+                },
+                borderRadius: BorderRadius.circular(18),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isActive ? 14 : 10,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isActive ? AppColors.accent : Colors.transparent,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: isActive
+                        ? [
+                            BoxShadow(
+                              color: AppColors.accent.withValues(alpha: 0.28),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        (isActive ? item['icon'] : item['unselectedIcon']) as IconData,
+                        size: 20,
+                        color: isActive ? Colors.black : (isDark ? const Color(0xFF888888) : const Color(0xFF64748B)),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        item['label'] as String,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10.5,
+                          fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
+                          color: isActive ? Colors.black : (isDark ? const Color(0xFF888888) : const Color(0xFF64748B)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
         ),
       ),
     );

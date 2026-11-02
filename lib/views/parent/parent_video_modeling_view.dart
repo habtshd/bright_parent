@@ -55,7 +55,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
       'therapist': 'Yonas M., Lead BCBA Clinician',
       'clinicalDiscipline': 'ABA Behavior Support',
       'icon': Icons.hourglass_top_outlined,
-      'accentColor': Color(0xFFF59E0B),
+      'accentColor': AppColors.accent,
       'summary':
           'Prevents meltdowns when transitioning away from high-preference activities like tablet play or swings.',
       'steps': [
@@ -603,7 +603,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                             color: const Color(0xFFFEF3C7).withValues(alpha: isDark ? 0.1 : 0.7),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: const Color(0xFFF59E0B).withValues(alpha: 0.3),
+                              color: AppColors.accent.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Row(
@@ -693,3 +693,4 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
     );
   }
 }
+

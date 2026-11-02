@@ -302,3 +302,4 @@ class _ParentNotificationsModalState extends State<ParentNotificationsModal> {
     }
   }
 }
+

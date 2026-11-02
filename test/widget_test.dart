@@ -24,11 +24,11 @@ void main() {
       ),
     );
 
-    // Verify bottom navigation bar items exist for Parent role
+    // Verify exact Miniapp bottom navigation bar items exist
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Notes'), findsOneWidget);
-    expect(find.text('Progress'), findsOneWidget);
-    expect(find.text('Student'), findsOneWidget);
+    expect(find.text('Child'), findsOneWidget);
+    expect(find.text('Reports'), findsOneWidget);
     expect(find.text('Schedule'), findsOneWidget);
+    expect(find.text('More'), findsOneWidget);
   });
 }

@@ -827,3 +827,206 @@ class ParentNotificationItem {
     );
   }
 }
+
+/// Exact Miniapp Domain Models matching Brightside-Miniapp types/parent.ts
+class ParentChildSummary {
+  final String id;
+  final String fullName;
+  final String firstName;
+  final String lastName;
+  final String? preferredName;
+  final int age;
+  final String? dob;
+  final String? profilePhotoUrl;
+  final String status;
+  final String progressMessage;
+  final List<String> therapyFocus;
+
+  const ParentChildSummary({
+    required this.id,
+    required this.fullName,
+    required this.firstName,
+    required this.lastName,
+    this.preferredName,
+    required this.age,
+    this.dob,
+    this.profilePhotoUrl,
+    required this.status,
+    required this.progressMessage,
+    required this.therapyFocus,
+  });
+
+  factory ParentChildSummary.fromJson(Map<String, dynamic> json) {
+    final focusList = <String>[];
+    if (json['therapyFocus'] is List) {
+      for (final item in json['therapyFocus']) {
+        if (item is Map && item['label'] != null) {
+          focusList.add(item['label'].toString());
+        } else if (item is String) {
+          focusList.add(item);
+        }
+      }
+    }
+    return ParentChildSummary(
+      id: json['id']?.toString() ?? '',
+      fullName: json['fullName']?.toString() ?? json['name']?.toString() ?? 'Child',
+      firstName: json['firstName']?.toString() ?? 'Child',
+      lastName: json['lastName']?.toString() ?? '',
+      preferredName: json['preferredName']?.toString(),
+      age: int.tryParse(json['age']?.toString() ?? '') ?? 4,
+      dob: json['dob']?.toString(),
+      profilePhotoUrl: json['profilePhotoUrl']?.toString(),
+      status: json['status']?.toString() ?? 'Active Therapy',
+      progressMessage: json['progressMessage']?.toString() ?? 'Making steady progress 🌱',
+      therapyFocus: focusList.isNotEmpty ? focusList : const ['Speech Therapy', 'ABA Support'],
+    );
+  }
+}
+
+class ParentUpcomingSession {
+  final String id;
+  final String serviceName;
+  final String sessionDate;
+  final String formattedTime;
+  final String therapistName;
+  final String? location;
+  final String status;
+
+  const ParentUpcomingSession({
+    required this.id,
+    required this.serviceName,
+    required this.sessionDate,
+    required this.formattedTime,
+    required this.therapistName,
+    this.location,
+    required this.status,
+  });
+
+  factory ParentUpcomingSession.fromJson(Map<String, dynamic> json) {
+    return ParentUpcomingSession(
+      id: json['id']?.toString() ?? '',
+      serviceName: json['serviceName']?.toString() ?? 'Therapy Session',
+      sessionDate: json['sessionDate']?.toString() ?? '',
+      formattedTime: json['formattedTime']?.toString() ?? '09:00 AM',
+      therapistName: json['therapistName']?.toString() ?? 'Clinical Therapist',
+      location: json['location']?.toString() ?? 'Therapy Suite',
+      status: json['status']?.toString() ?? 'upcoming',
+    );
+  }
+}
+
+class ParentProgressHighlight {
+  final String id;
+  final String dateStr;
+  final String domainTitle;
+  final String statusText;
+  final String achievementText;
+  final String? therapistName;
+
+  const ParentProgressHighlight({
+    required this.id,
+    required this.dateStr,
+    required this.domainTitle,
+    required this.statusText,
+    required this.achievementText,
+    this.therapistName,
+  });
+
+  factory ParentProgressHighlight.fromJson(Map<String, dynamic> json) {
+    return ParentProgressHighlight(
+      id: json['id']?.toString() ?? '',
+      dateStr: json['dateStr']?.toString() ?? 'This Week',
+      domainTitle: json['domainTitle']?.toString() ?? 'Developmental Progress',
+      statusText: json['statusText']?.toString() ?? 'Mastered',
+      achievementText: json['achievementText']?.toString() ?? 'Demonstrated spontaneous vocal requests across therapy routines.',
+      therapistName: json['therapistName']?.toString(),
+    );
+  }
+}
+
+class ParentReportPreview {
+  final String id;
+  final String title;
+  final String generatedDate;
+  final String summary;
+  final String authorName;
+
+  const ParentReportPreview({
+    required this.id,
+    required this.title,
+    required this.generatedDate,
+    required this.summary,
+    required this.authorName,
+  });
+
+  factory ParentReportPreview.fromJson(Map<String, dynamic> json) {
+    return ParentReportPreview(
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString() ?? 'Clinical Progress Report',
+      generatedDate: json['generatedDate']?.toString() ?? 'Recent',
+      summary: json['summary']?.toString() ?? 'Child showed active engagement and reached communication targets.',
+      authorName: json['authorName']?.toString() ?? 'Lead Therapist',
+    );
+  }
+}
+
+class ParentDashboardData {
+  final String parentName;
+  final String? parentAvatarUrl;
+  final ParentChildSummary? child;
+  final ParentUpcomingSession? upcomingSession;
+  final List<ParentProgressHighlight> recentProgress;
+  final ParentReportPreview? latestReport;
+
+  const ParentDashboardData({
+    required this.parentName,
+    this.parentAvatarUrl,
+    this.child,
+    this.upcomingSession,
+    this.recentProgress = const [],
+    this.latestReport,
+  });
+
+  factory ParentDashboardData.fromJson(Map<String, dynamic> json) {
+    final progressList = <ParentProgressHighlight>[];
+    if (json['recentProgress'] is List) {
+      for (final item in json['recentProgress']) {
+        if (item is Map<String, dynamic>) {
+          progressList.add(ParentProgressHighlight.fromJson(item));
+        }
+      }
+    }
+
+    return ParentDashboardData(
+      parentName: json['parentName']?.toString() ?? 'Parent Guardian',
+      parentAvatarUrl: json['parentAvatarUrl']?.toString(),
+      child: json['child'] != null && json['child'] is Map<String, dynamic>
+          ? ParentChildSummary.fromJson(json['child'] as Map<String, dynamic>)
+          : null,
+      upcomingSession: json['upcomingSession'] != null && json['upcomingSession'] is Map<String, dynamic>
+          ? ParentUpcomingSession.fromJson(json['upcomingSession'] as Map<String, dynamic>)
+          : null,
+      recentProgress: progressList,
+      latestReport: json['latestReport'] != null && json['latestReport'] is Map<String, dynamic>
+          ? ParentReportPreview.fromJson(json['latestReport'] as Map<String, dynamic>)
+          : null,
+    );
+  }
+}
+
+class ParentDocumentViewModel {
+  final String id;
+  final String fileName;
+  final String category;
+  final String dateFormatted;
+  final String? filePath;
+
+  const ParentDocumentViewModel({
+    required this.id,
+    required this.fileName,
+    required this.category,
+    required this.dateFormatted,
+    this.filePath,
+  });
+}
+

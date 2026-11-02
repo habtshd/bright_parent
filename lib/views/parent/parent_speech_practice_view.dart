@@ -24,7 +24,7 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
       'phonetic': '[traɪn] • "TRA-in"',
       'category': 'Toys & Play',
       'icon': Icons.train_outlined,
-      'color': Color(0xFFF59E0B),
+      'color': AppColors.accent,
       'tip': 'Hold preferred wooden locomotive at eye level. Wait 5s for child to vocalize "Train" before handing it over.',
     },
     {
@@ -358,3 +358,4 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
     );
   }
 }
+

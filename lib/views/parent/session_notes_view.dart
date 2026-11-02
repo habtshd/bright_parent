@@ -35,6 +35,62 @@ class _SessionNotesViewState extends State<SessionNotesView> {
     final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
+    if (!appState.hasChild) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(
+            appState.t('session_notes'),
+            style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+                  ),
+                  child: const Icon(Icons.description_outlined, color: AppColors.accent, size: 36),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  appState.translate('No Reports Available', 'ምንም ሪፖርቶች የሉም'),
+                  style: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w800, color: textPrim),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  appState.translate(
+                    'Published clinical progress reports will appear here.',
+                    'የተዘጋጁ የቴራፒ እድገት ሪፖርቶች እዚህ ይታያሉ።',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.plusJakartaSans(fontSize: 13, color: textMuted),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => appState.loadParentData(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.black,
+                  ),
+                  child: Text(
+                    appState.translate('Refresh Connection', 'እንደገና አድስ'),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final child = appState.selectedStudent;
 
     // Filter notes for the selected child that are parent visible
@@ -126,15 +182,15 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                           onSelected: (selected) {
                             if (selected) setState(() => _selectedDiscipline = disc);
                           },
-                          selectedColor: AppColors.accent.withValues(alpha: 0.18),
+                          selectedColor: AppColors.accent,
                           side: BorderSide(
-                            color: isSelected ? AppColors.accentDark : borderCol,
+                            color: isSelected ? AppColors.accent : borderCol,
                             width: 1.1,
                           ),
                           labelStyle: GoogleFonts.plusJakartaSans(
                             fontSize: 11.5,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                            color: isSelected ? AppColors.accentDark : textMuted,
+                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                            color: isSelected ? Colors.black : textMuted,
                           ),
                         ),
                       );
