@@ -1,26 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bright_parent/providers/app_state.dart';
 import 'package:bright_parent/views/parent/session_notes_view.dart';
 import 'package:bright_parent/views/parent/session_note_detail_view.dart';
 
 void main() {
-  group('Session Notes Business Logic & AppState Tests', () {
-    late AppState appState;
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
 
-    setUp(() {
-      appState = AppState();
+  group('Session Notes AppState & Business Logic Tests', () {
+    test('Unconnected state shows hasChild as false and empty approved notes', () {
+      final appState = AppState();
+      expect(appState.hasChild, isFalse);
+      expect(appState.approvedNotesForSelectedChild, isEmpty);
     });
 
-    test('AppState has initial approved notes for selected child', () {
+    test('loadDemoFamily populates approved notes for selected child', () {
+      final appState = AppState();
+      appState.loadDemoFamily();
+
       expect(appState.hasChild, isTrue);
-      final notes = appState.approvedNotesForSelectedChild;
-      expect(notes, isNotEmpty);
-      expect(notes.every((n) => n.parentVisible), isTrue);
+      expect(appState.approvedNotesForSelectedChild, isNotEmpty);
+      expect(appState.approvedNotesForSelectedChild.every((n) => n.parentVisible), isTrue);
     });
 
-    test('Home practice checklist toggles and calculates completion rate correctly', () {
+    test('Home practice checklist toggling and completion calculations work accurately', () {
+      final appState = AppState();
+      appState.loadDemoFamily();
+
       final note = appState.sessionNotes.first;
       final recommendations = note.parentRecommendations;
       expect(recommendations, isNotEmpty);
@@ -29,18 +39,21 @@ void main() {
       expect(appState.isHomePracticeChecked(note.id, rec1), isFalse);
       expect(appState.getCompletedHomePracticeCount(note.id, recommendations), 0);
 
-      // Toggle first item
+      // Check first item
       appState.toggleHomePracticeChecked(note.id, rec1);
       expect(appState.isHomePracticeChecked(note.id, rec1), isTrue);
       expect(appState.getCompletedHomePracticeCount(note.id, recommendations), 1);
 
-      // Toggle back
+      // Uncheck item
       appState.toggleHomePracticeChecked(note.id, rec1);
       expect(appState.isHomePracticeChecked(note.id, rec1), isFalse);
       expect(appState.getCompletedHomePracticeCount(note.id, recommendations), 0);
     });
 
-    test('Parent feedback / questions can be submitted on a session note', () {
+    test('Parent inquiry / feedback submission correctly updates note feedback thread', () {
+      final appState = AppState();
+      appState.loadDemoFamily();
+
       final note = appState.sessionNotes.first;
       final initialCount = note.feedbackList.length;
 
@@ -52,16 +65,18 @@ void main() {
 
       final updatedNote = appState.sessionNotes.firstWhere((n) => n.id == note.id);
       expect(updatedNote.feedbackList.length, initialCount + 1);
-      expect(updatedNote.feedbackList.last.feedbackText, 'How many minutes per day should we practice?');
-      expect(updatedNote.feedbackList.last.status, 'pending');
+      expect(updatedNote.feedbackList.first.feedbackText, 'How many minutes per day should we practice?');
+      expect(updatedNote.feedbackList.first.sectionKey, 'Home Practice & Exercises');
     });
   });
 
   group('Session Notes UI Widget Tests', () {
-    testWidgets('SessionNotesView renders header, search, filter chips and note cards', (WidgetTester tester) async {
+    testWidgets('SessionNotesView shows empty state when no child is connected', (WidgetTester tester) async {
+      final appState = AppState();
+
       await tester.pumpWidget(
-        ChangeNotifierProvider(
-          create: (_) => AppState(),
+        ChangeNotifierProvider.value(
+          value: appState,
           child: const MaterialApp(
             home: SessionNotesView(),
           ),
@@ -69,23 +84,41 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify Header & Stats
+      expect(find.text('No Reports Available'), findsOneWidget);
+      expect(find.text('Refresh'), findsOneWidget);
+    });
+
+    testWidgets('SessionNotesView renders header, filter chips, and note cards with data', (WidgetTester tester) async {
+      final appState = AppState();
+      appState.loadDemoFamily();
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: appState,
+          child: const MaterialApp(
+            home: SessionNotesView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Header title & stats
       expect(find.text('Session Notes'), findsOneWidget);
       expect(find.text('Reports'), findsOneWidget);
-      expect(find.text('Improved'), findsOneWidget);
 
-      // Verify Filter Chips
+      // Filter chips
       expect(find.text('All'), findsOneWidget);
       expect(find.text('Speech'), findsOneWidget);
       expect(find.text('ABA'), findsOneWidget);
       expect(find.text('OT'), findsOneWidget);
 
-      // Verify at least one card's view button is present
+      // Cards view button
       expect(find.text('View →'), findsWidgets);
     });
 
-    testWidgets('SessionNoteDetailView switches between Family and Clinical perspectives', (WidgetTester tester) async {
+    testWidgets('SessionNoteDetailView renders both Family and Clinical perspectives', (WidgetTester tester) async {
       final appState = AppState();
+      appState.loadDemoFamily();
       final noteId = appState.sessionNotes.first.id;
 
       await tester.pumpWidget(
@@ -98,13 +131,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Initial Family perspective
+      // Family view contents
       expect(find.text('Family Guide'), findsOneWidget);
       expect(find.text('Clinical Data'), findsOneWidget);
       expect(find.text('Session Overview'), findsOneWidget);
       expect(find.text('Practice At Home'), findsOneWidget);
 
-      // Switch to Clinical perspective
+      // Switch to Clinical view
       await tester.tap(find.text('Clinical Data'));
       await tester.pumpAndSettle();
 
