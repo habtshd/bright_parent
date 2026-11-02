@@ -7,15 +7,27 @@ import '../../providers/app_state.dart';
 
 class AskQuestionModal extends StatefulWidget {
   final SessionNote sessionNote;
+  final String? initialSectionKey;
 
-  const AskQuestionModal({super.key, required this.sessionNote});
+  const AskQuestionModal({
+    super.key,
+    required this.sessionNote,
+    this.initialSectionKey,
+  });
 
-  static Future<void> show(BuildContext context, SessionNote sessionNote) {
+  static Future<void> show(
+    BuildContext context,
+    SessionNote sessionNote, {
+    String? initialSectionKey,
+  }) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => AskQuestionModal(sessionNote: sessionNote),
+      builder: (ctx) => AskQuestionModal(
+        sessionNote: sessionNote,
+        initialSectionKey: initialSectionKey,
+      ),
     );
   }
 
@@ -25,15 +37,30 @@ class AskQuestionModal extends StatefulWidget {
 
 class _AskQuestionModalState extends State<AskQuestionModal> {
   final TextEditingController _textController = TextEditingController();
-  String _selectedTopic = 'Home Recommendations';
+  late String _selectedTopic;
   bool _isSubmitting = false;
 
   final List<String> _topics = [
-    'Home Recommendations',
-    'Skill Goals',
+    'Home Practice & Exercises',
+    'Session Overview',
+    'Skills & Progress Targets',
     'Behavioral Observations',
-    'Entire Note',
+    'Next Session Focus',
+    'General Clinical Question',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialSectionKey != null && widget.initialSectionKey!.isNotEmpty) {
+      if (!_topics.contains(widget.initialSectionKey!)) {
+        _topics.insert(0, widget.initialSectionKey!);
+      }
+      _selectedTopic = widget.initialSectionKey!;
+    } else {
+      _selectedTopic = _topics.first;
+    }
+  }
 
   @override
   void dispose() {

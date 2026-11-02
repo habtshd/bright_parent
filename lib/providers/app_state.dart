@@ -276,6 +276,27 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  // --- Home Practice Checklist Tracking ---
+  final Set<String> _checkedHomePractice = {};
+
+  bool isHomePracticeChecked(String noteId, String recommendation) {
+    return _checkedHomePractice.contains('${noteId}___$recommendation');
+  }
+
+  void toggleHomePracticeChecked(String noteId, String recommendation) {
+    final key = '${noteId}___$recommendation';
+    if (_checkedHomePractice.contains(key)) {
+      _checkedHomePractice.remove(key);
+    } else {
+      _checkedHomePractice.add(key);
+    }
+    notifyListeners();
+  }
+
+  int getCompletedHomePracticeCount(String noteId, List<String> recommendations) {
+    return recommendations.where((r) => isHomePracticeChecked(noteId, r)).length;
+  }
+
   void addSessionFeedback({
     required String sessionNoteId,
     required String sectionKey,
@@ -940,6 +961,14 @@ class AppState extends ChangeNotifier {
         parentVisible: true,
         clinicalNarrative:
             'Client engaged in structured manding trials (FR1 schedule). 8/10 trials met mastery threshold (80%). Baseline prompting faded from partial physical to independent point/verbal response.',
+        rawMetrics: const {
+          'trialsCount': 24,
+          'independentPercentage': 80,
+          'promptedPercentage': 20,
+          'latencySeconds': 3.2,
+          'reinforcerValue': 'High (Magnetic Trains)',
+          'clinicalSignOff': 'Approved by Dr. Almaz Bekele (BCBA-D, Clinical Director)',
+        },
         skillsTargets: const [
           SkillTarget(
             title: 'Expressive Manding ("More train")',
@@ -975,6 +1004,123 @@ class AppState extends ChangeNotifier {
             respondedBy: 'Dr. Sarah Mitchell',
           ),
         ],
+      ),
+      SessionNote(
+        id: 'sn_2',
+        sessionId: 'sess_prev_2',
+        studentId: 'std_1',
+        date: 'Friday, Oct 10, 2026',
+        time: '10:30 - 11:30 AM',
+        durationMinutes: 60,
+        therapistName: 'Daniel Hayes',
+        therapistSpecialization: 'MS, OTR/L (Occupational Therapist)',
+        discipline: 'Occupational Therapy',
+        room: 'Sensory Gym B',
+        summary:
+            'Liam engaged in dynamic vestibular regulation and fine motor strengthening today. He enthusiastically navigated the foam obstacle beam and practiced pincer grasp bead stringing.',
+        activitiesCompleted: const [
+          'Proprioceptive obstacle course with balance beanbags',
+          'Fine motor tweezer sorting of soft pom-poms into colored cups',
+          'Sensory swing swinging with target beanbag toss',
+          'Cool-down weighted blanket deep pressure relaxation',
+        ],
+        studentResponse:
+            'High enthusiasm! He sought vestibular movement eagerly and tolerated 12 minutes of tabletop bead threading without frustration.',
+        behaviorObservations:
+            'Great bilateral hand coordination. Self-calmed after sensory swing using rhythmic rocking before transitioning to shoes.',
+        parentRecommendations: const [
+          'Try dough squeezing or peeling clementines at snack time to build finger strength.',
+          'Play "animal walks" (bear crawl, crab walk) on living room carpet before bedtime.',
+          'Allow Liam to zip up his backpack jacket using a large ring key fob for easy grip.',
+        ],
+        nextSessionFocus:
+            'Scissor cutting along curved lines and shoe-tying preparatory lacing.',
+        overallProgress: 'improved',
+        status: 'approved',
+        parentVisible: true,
+        clinicalNarrative:
+            'Fine motor pincer grasp assessed via 10 bead stringing trials. Achieved 7/10 trials with mature pad-to-pad grasp. Sensory seeking behaviors self-regulated through swinging protocol.',
+        rawMetrics: const {
+          'trialsCount': 18,
+          'independentPercentage': 72,
+          'promptedPercentage': 28,
+          'latencySeconds': 4.1,
+          'reinforcerValue': 'High (Suspended Hammock Swing)',
+          'clinicalSignOff': 'Approved by Daniel Hayes (OTR/L)',
+        },
+        skillsTargets: const [
+          SkillTarget(
+            title: 'Dynamic Balance on Textured Beam',
+            outcome: 'Traversed 8 ft unassisted (Target: 6 ft)',
+            isTargetMet: true,
+            category: 'Occupational Therapy',
+          ),
+          SkillTarget(
+            title: 'Mature Pincer Grasp Bead Stringing',
+            outcome: 'Strung 7 beads with pad-to-pad grasp (Target: 5 beads)',
+            isTargetMet: true,
+            category: 'Occupational Therapy',
+          ),
+        ],
+        feedbackList: const [],
+      ),
+      SessionNote(
+        id: 'sn_3',
+        sessionId: 'sess_prev_3',
+        studentId: 'std_1',
+        date: 'Monday, Oct 06, 2026',
+        time: '01:00 - 02:30 PM',
+        durationMinutes: 90,
+        therapistName: 'Rachel Green',
+        therapistSpecialization: 'M.Ed., BCBA (Behavior Analyst)',
+        discipline: 'Behavioral Therapy (ABA)',
+        room: 'Classroom Readiness Suite',
+        summary:
+            'Liam completed discrete trial instruction focusing on social receptive identification and compliance during task switching. He demonstrated strong resilience during unexpected routine shifts.',
+        activitiesCompleted: const [
+          'Receptive identification of everyday classroom objects',
+          'Visual schedule token board reward system (5-token economy)',
+          'Cooperative play: Building wooden block castles in pairs',
+          'Independent transition to circle time mat',
+        ],
+        studentResponse:
+            'Liam earned all 5 tokens smoothly and took great pride in handing his token card to the therapist for train free play time.',
+        behaviorObservations:
+            'Protest behaviors decreased from 4 instances last week to 1 instance today. He accepted the timer prompt immediately.',
+        parentRecommendations: const [
+          'Use a simple 3-star sticker chart at home when packing toys away.',
+          'Praise specific compliant behaviors immediately ("Great job putting shoes away right away!").',
+        ],
+        nextSessionFocus:
+            'Generalizing token economy across novel peer play situations.',
+        overallProgress: 'improved',
+        status: 'approved',
+        parentVisible: true,
+        clinicalNarrative:
+            'Differential Reinforcement of Alternative behavior (DRA) implemented for task transitions. Latency to transition reduced to 18 seconds (mastery criteria <30 sec). Receptive identification at 88% accuracy across 25 trials.',
+        rawMetrics: const {
+          'trialsCount': 25,
+          'independentPercentage': 88,
+          'promptedPercentage': 12,
+          'latencySeconds': 2.8,
+          'reinforcerValue': 'High (Token Economy -> Locomotive Toy)',
+          'clinicalSignOff': 'Approved by Rachel Green (BCBA)',
+        },
+        skillsTargets: const [
+          SkillTarget(
+            title: 'Receptive Object Identification',
+            outcome: '22/25 correct trials without prompting (Target: 80%)',
+            isTargetMet: true,
+            category: 'Behavioral Therapy (ABA)',
+          ),
+          SkillTarget(
+            title: 'Token Economy Compliance',
+            outcome: 'Earned 5/5 tokens across 3 work blocks (Target: 5 tokens)',
+            isTargetMet: true,
+            category: 'Behavioral Therapy (ABA)',
+          ),
+        ],
+        feedbackList: const [],
       ),
     ];
 
