@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
@@ -24,6 +25,26 @@ class BrightsideParentApp extends StatelessWidget {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: appState.themeMode,
+            builder: (context, child) {
+              final mediaQuery = MediaQuery.of(context);
+              // Ensure standard mobile status bar (top) and navigation bar (bottom) clearance
+              final topPadding = math.max(mediaQuery.padding.top, 36.0);
+              final bottomPadding = math.max(mediaQuery.padding.bottom, 22.0);
+
+              return MediaQuery(
+                data: mediaQuery.copyWith(
+                  padding: mediaQuery.padding.copyWith(
+                    top: topPadding,
+                    bottom: bottomPadding,
+                  ),
+                  viewPadding: mediaQuery.viewPadding.copyWith(
+                    top: topPadding,
+                    bottom: bottomPadding,
+                  ),
+                ),
+                child: child!,
+              );
+            },
             home: const ParentSlideshowView(),
           );
         },

@@ -334,92 +334,97 @@ class _ParentSlideshowViewState extends State<ParentSlideshowView> {
                 itemBuilder: (context, index) {
                   final slide = _slides[index];
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Hero Icon Card
-                        Container(
-                          width: 120,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            color: AppColors.accent.withValues(alpha: 0.16),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.accent.withValues(alpha: 0.4),
-                              width: 2,
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                    child: Center(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // Hero Icon Card
+                            Container(
+                              width: 110,
+                              height: 110,
+                              decoration: BoxDecoration(
+                                color: AppColors.accent.withValues(alpha: 0.16),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.accent.withValues(alpha: 0.4),
+                                  width: 2,
+                                ),
+                              ),
+                              child: Center(
+                                child: Icon(slide.icon, size: 48, color: AppColors.accentDark),
+                              ),
                             ),
-                          ),
-                          child: Center(
-                            child: Icon(slide.icon, size: 54, color: AppColors.accentDark),
-                          ),
-                        ),
-                        const SizedBox(height: 28),
+                            const SizedBox(height: 20),
 
-                        // Badge Pill
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkSurfaceSubtle : AppColors.lightSurfaceSubtle,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: borderCol, width: 1),
-                          ),
-                          child: Text(
-                            slide.badgeText,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.accentDark,
+                            // Badge Pill
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: isDark ? AppColors.darkSurfaceSubtle : AppColors.lightSurfaceSubtle,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: borderCol, width: 1),
+                              ),
+                              child: Text(
+                                slide.badgeText,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.accentDark,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
+                            const SizedBox(height: 14),
 
-                        // Title
-                        Text(
-                          slide.title,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: textPrim,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-
-                        // Description
-                        Text(
-                          slide.description,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: textMuted,
-                            height: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        // Highlight pill
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: surfaceCol,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: borderCol, width: 1),
-                          ),
-                          child: Text(
-                            slide.highlight,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: textPrim,
+                            // Title
+                            Text(
+                              slide.title,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: textPrim,
+                                letterSpacing: -0.5,
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 12),
+
+                            // Description
+                            Text(
+                              slide.description,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w400,
+                                color: textMuted,
+                                height: 1.45,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+
+                            // Highlight pill
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: surfaceCol,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: borderCol, width: 1),
+                              ),
+                              child: Text(
+                                slide.highlight,
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: textPrim,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   );
                 },

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -48,7 +49,12 @@ class _MainShellState extends State<MainShell> {
         children: _pages,
       ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: EdgeInsets.only(
+          left: 10,
+          right: 10,
+          top: 10,
+          bottom: math.max(MediaQuery.of(context).padding.bottom, 22.0),
+        ),
         decoration: BoxDecoration(
           color: navBg,
           border: Border(top: BorderSide(color: borderCol, width: 1.2)),
@@ -62,6 +68,7 @@ class _MainShellState extends State<MainShell> {
         ),
         child: SafeArea(
           top: false,
+          bottom: false,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(navItems.length, (index) {
