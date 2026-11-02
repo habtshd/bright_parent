@@ -117,6 +117,13 @@ void main() {
     });
 
     testWidgets('SessionNoteDetailView renders both Family and Clinical perspectives', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
       final appState = AppState();
       appState.loadDemoFamily();
       final noteId = appState.sessionNotes.first.id;
