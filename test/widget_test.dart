@@ -26,8 +26,9 @@ void main() {
 
     // Verify bottom navigation bar items exist
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Milestones'), findsWidgets);
+    expect(find.text('Notes'), findsOneWidget);
+    expect(find.text('Progress'), findsOneWidget);
+    expect(find.text('Student'), findsOneWidget);
     expect(find.text('Schedule'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
   });
 }
