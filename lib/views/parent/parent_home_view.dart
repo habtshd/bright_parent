@@ -66,32 +66,6 @@ class ParentHomeView extends StatelessWidget {
           ],
         ),
         actions: [
-          // Language Switcher Button
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: OutlinedButton(
-              onPressed: () {
-                final nextLang = appState.language == AppLanguage.english
-                    ? AppLanguage.amharic
-                    : AppLanguage.english;
-                appState.setLanguage(nextLang);
-              },
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                side: BorderSide(color: borderCol, width: 1),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: Text(
-                appState.language == AppLanguage.english ? 'አማ' : 'EN',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.accent,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
           IconButton(
             icon: Icon(
               isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
