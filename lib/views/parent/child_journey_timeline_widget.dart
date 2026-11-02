@@ -334,3 +334,4 @@ class _ChildJourneyTimelineWidgetState extends State<ChildJourneyTimelineWidget>
     );
   }
 }
+
