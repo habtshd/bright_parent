@@ -210,6 +210,7 @@ class AppState extends ChangeNotifier {
 
   List<CarePlanGoal> get goalsForSelectedStudent =>
       _carePlanGoals.where((g) => g.studentId == _selectedStudent.id).toList();
+  List<CarePlanGoal> get carePlanGoalsForSelectedChild => goalsForSelectedStudent;
 
   // --- Badges ---
   late List<BadgeDefinition> _badgeDefinitions;
@@ -249,6 +250,34 @@ class AppState extends ChangeNotifier {
   // --- Announcements ---
   late List<CenterAnnouncement> _announcements;
   List<CenterAnnouncement> get announcements => _announcements;
+
+  // --- Tuition & Billing Statements ---
+  late List<InvoiceItem> _invoices;
+  List<InvoiceItem> get invoices => _invoices;
+  List<InvoiceItem> get invoicesForSelectedChild =>
+      _invoices.where((inv) => inv.studentId == _selectedStudent.id).toList();
+
+  void payInvoice(String invoiceId) {
+    final idx = _invoices.indexWhere((i) => i.id == invoiceId);
+    if (idx != -1) {
+      final current = _invoices[idx];
+      _invoices[idx] = InvoiceItem(
+        id: current.id,
+        invoiceNumber: current.invoiceNumber,
+        studentId: current.studentId,
+        title: current.title,
+        billingPeriod: current.billingPeriod,
+        amountETB: current.amountETB,
+        status: 'PAID',
+        dueDate: current.dueDate,
+        paidAt: 'Just now (Telebirr)',
+        receiptNumber: 'RCT-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+        paymentMethod: 'Telebirr via Chapa Gateway',
+        chapaReference: 'CHP_TXN_${DateTime.now().millisecondsSinceEpoch}',
+      );
+      notifyListeners();
+    }
+  }
 
   // --- Therapist Workload Metrics ---
   int get todaySessionsCount => _sessions.length;
@@ -1155,6 +1184,48 @@ class AppState extends ChangeNotifier {
         content: 'Brightside has expanded our high-tech and low-tech communication board trial kits for registered families. Ask your lead therapist for checkout details.',
         date: 'Oct 01, 2026',
         tag: 'Clinic Resource',
+      ),
+    ];
+
+    // Initialize Tuition & Fee Invoices
+    _invoices = const [
+      InvoiceItem(
+        id: 'inv_1',
+        invoiceNumber: 'BSE-INV-2026-104',
+        studentId: 'std_1',
+        title: 'October 2026 Comprehensive Therapy Tuition',
+        billingPeriod: 'Oct 01 - Oct 31, 2026',
+        amountETB: 8500.0,
+        status: 'PAID',
+        dueDate: 'Oct 05, 2026',
+        paidAt: 'Oct 03, 2026 at 11:20 AM',
+        receiptNumber: 'RCT-2026-8941',
+        paymentMethod: 'Telebirr via Chapa Gateway',
+        chapaReference: 'CHP_TXN_98412498',
+      ),
+      InvoiceItem(
+        id: 'inv_2',
+        invoiceNumber: 'BSE-INV-2026-092',
+        studentId: 'std_1',
+        title: 'Sensory Gym & Fine Motor Equipment Fee',
+        billingPeriod: 'Semester 1 (2026/2027)',
+        amountETB: 2400.0,
+        status: 'PAID',
+        dueDate: 'Sep 25, 2026',
+        paidAt: 'Sep 22, 2026 at 04:15 PM',
+        receiptNumber: 'RCT-2026-7832',
+        paymentMethod: 'CBE Birr via Chapa Gateway',
+        chapaReference: 'CHP_TXN_78321045',
+      ),
+      InvoiceItem(
+        id: 'inv_3',
+        invoiceNumber: 'BSE-INV-2026-118',
+        studentId: 'std_1',
+        title: 'November 2026 Comprehensive Therapy Tuition',
+        billingPeriod: 'Nov 01 - Nov 30, 2026',
+        amountETB: 8500.0,
+        status: 'PENDING',
+        dueDate: 'Nov 05, 2026',
       ),
     ];
   }

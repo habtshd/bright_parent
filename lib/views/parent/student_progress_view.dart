@@ -750,15 +750,15 @@ class _StudentProgressViewState extends State<StudentProgressView> {
         fg = const Color(0xFF15803D);
         label = 'Achieved';
         break;
-      case GoalProgressState.active:
+      case GoalProgressState.consistent:
         bg = const Color(0xFFFEF3C7);
         fg = const Color(0xFFB45309);
-        label = 'Active Cycle';
+        label = 'Consistent';
         break;
-      case GoalProgressState.maintenance:
+      case GoalProgressState.inProgress:
         bg = const Color(0xFFE0F2FE);
         fg = const Color(0xFF0369A1);
-        label = 'Maintenance';
+        label = 'In Progress';
         break;
       case GoalProgressState.notStarted:
         bg = const Color(0xFFF3F4F6);

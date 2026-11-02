@@ -757,3 +757,33 @@ class CenterAnnouncement {
     required this.tag,
   });
 }
+
+class InvoiceItem {
+  final String id;
+  final String invoiceNumber;
+  final String studentId;
+  final String title;
+  final String billingPeriod;
+  final double amountETB;
+  final String status; // 'PAID', 'PENDING', 'OVERDUE'
+  final String dueDate;
+  final String? paidAt;
+  final String? receiptNumber;
+  final String? paymentMethod;
+  final String? chapaReference;
+
+  const InvoiceItem({
+    required this.id,
+    required this.invoiceNumber,
+    required this.studentId,
+    required this.title,
+    required this.billingPeriod,
+    required this.amountETB,
+    required this.status,
+    required this.dueDate,
+    this.paidAt,
+    this.receiptNumber,
+    this.paymentMethod,
+    this.chapaReference,
+  });
+}

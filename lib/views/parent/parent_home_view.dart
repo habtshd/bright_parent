@@ -12,6 +12,7 @@ import 'child_journey_timeline_widget.dart';
 import 'parent_badge_celebration_widget.dart';
 import 'parent_care_team_card.dart';
 import 'parent_advice_feed_card.dart';
+import 'parent_billing_view.dart';
 
 class ParentHomeView extends StatelessWidget {
   const ParentHomeView({super.key});
@@ -366,6 +367,90 @@ class ParentHomeView extends StatelessWidget {
           ParentAdviceFeedCard(
             adviceList: adviceList,
             articles: assignedArticles,
+          ),
+          const SizedBox(height: 16),
+
+          // Tuition & Billing Summary Card
+          InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ParentBillingView()),
+              );
+            },
+            borderRadius: BorderRadius.circular(22),
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: surfaceCol,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: borderCol),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.receipt_long, color: Color(0xFF15803D), size: 22),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Tuition & Fee Statements',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                                color: textPrim,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: appState.invoicesForSelectedChild.any((i) => i.status == 'PENDING')
+                                    ? const Color(0xFFFEF3C7)
+                                    : const Color(0xFFDCFCE7),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                appState.invoicesForSelectedChild.any((i) => i.status == 'PENDING')
+                                    ? 'Due Soon'
+                                    : 'Settled',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: appState.invoicesForSelectedChild.any((i) => i.status == 'PENDING')
+                                      ? const Color(0xFFB45309)
+                                      : const Color(0xFF15803D),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'View institutional receipts & pay via Telebirr',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            color: textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.chevron_right, color: AppColors.accentDark),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 16),
 

@@ -7,6 +7,7 @@ import '../../providers/app_state.dart';
 import '../../widgets/common_widgets.dart';
 import '../avatar_picker_dialog.dart';
 import '../welcome/parent_slideshow_view.dart';
+import '../parent/parent_billing_view.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
@@ -152,6 +153,29 @@ class SettingsView extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const ParentSlideshowView()),
+                    );
+                  },
+                ),
+                Divider(color: borderCol, height: 1),
+                ListTile(
+                  leading: const Icon(Icons.receipt_long_outlined, color: Color(0xFF10B981)),
+                  title: Text(
+                    'Tuition & Billing Statements',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: textPrim,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'View institutional receipts, fee statements & Telebirr payments',
+                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.accentDark),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ParentBillingView()),
                     );
                   },
                 ),
