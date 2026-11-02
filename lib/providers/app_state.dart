@@ -30,6 +30,10 @@ class AppState extends ChangeNotifier {
     return dict[key] ?? key;
   }
 
+  String translate(String en, String am) {
+    return _language == AppLanguage.amharic ? am : en;
+  }
+
   static const Map<String, String> _englishDict = {
     'welcome_title': 'Welcome to Brightside',
     'welcome_sub': 'Nurturing your child’s developmental journey through dedicated therapy and care.',

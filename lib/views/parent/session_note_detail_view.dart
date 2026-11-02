@@ -6,6 +6,8 @@ import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/common_widgets.dart';
 import 'ask_question_modal.dart';
+import 'parent_speech_practice_view.dart';
+import 'parent_video_modeling_view.dart';
 
 enum NoteViewPerspective {
   family,
@@ -483,6 +485,70 @@ class _SessionNoteDetailViewState extends State<SessionNoteDetailView> {
                       ),
                     );
                   }),
+                  const SizedBox(height: 10),
+
+                  // Quick Clinical Practice Tool Shortcuts
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const ParentSpeechPracticeView()),
+                            );
+                          },
+                          icon: const Icon(Icons.record_voice_over, size: 16, color: Color(0xFFD97706)),
+                          label: Text(
+                            'Speech Cards',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: AppColors.accent.withValues(alpha: 0.5),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const ParentVideoModelingView()),
+                            );
+                          },
+                          icon: const Icon(Icons.video_library_outlined, size: 16, color: Color(0xFF2563EB)),
+                          label: Text(
+                            'Video Guides',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8),
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: const Color(0xFF3B82F6).withValues(alpha: 0.5),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
