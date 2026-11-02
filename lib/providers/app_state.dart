@@ -726,6 +726,22 @@ class AppState extends ChangeNotifier {
         hasReport: true,
         reportStatus: 'approved',
       ),
+      const TherapySession(
+        id: 'sess_postponed',
+        studentId: 'std_1',
+        studentName: 'Liam Davies',
+        studentCode: 'ST-2024-0042',
+        therapistName: 'Daniel Hayes',
+        therapyType: 'Occupational Therapy',
+        dayOfWeek: 'Wednesday',
+        time: '02:00 - 03:00 PM',
+        room: 'Sensory Gym B',
+        status: 'postponed',
+        preparationStatus: 'prepared',
+        hasReport: false,
+        postponementReason: 'Therapist clinical seminar on Sensory Integration. Rescheduled to Friday at 03:00 PM.',
+        notifyParent: true,
+      ),
     ];
 
     // Initialize Care Plan Goals

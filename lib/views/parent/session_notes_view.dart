@@ -126,7 +126,7 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                           onSelected: (selected) {
                             if (selected) setState(() => _selectedDiscipline = disc);
                           },
-                          selectedColor: AppColors.accent.withOpacity(0.18),
+                          selectedColor: AppColors.accent.withValues(alpha: 0.18),
                           side: BorderSide(
                             color: isSelected ? AppColors.accentDark : borderCol,
                             width: 1.1,
@@ -152,7 +152,7 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.notes_outlined, size: 48, color: textMuted.withOpacity(0.5)),
+                        Icon(Icons.notes_outlined, size: 48, color: textMuted.withValues(alpha: 0.5)),
                         const SizedBox(height: 12),
                         Text(
                           'No session notes found matching filters',
@@ -170,6 +170,10 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                     itemCount: notes.length,
                     itemBuilder: (context, index) {
                       final note = notes[index];
+                      final completedCount = appState.getCompletedHomePracticeCount(
+                        note.id,
+                        note.parentRecommendations,
+                      );
                       return Container(
                         margin: const EdgeInsets.only(bottom: 18),
                         decoration: BoxDecoration(
@@ -178,7 +182,7 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                           border: Border.all(color: borderCol, width: 1.1),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
+                              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
                               blurRadius: 10,
                               offset: const Offset(0, 3),
                             ),
@@ -214,7 +218,7 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                                   children: [
                                     CircleAvatar(
                                       radius: 20,
-                                      backgroundColor: AppColors.accent.withOpacity(0.15),
+                                      backgroundColor: AppColors.accent.withValues(alpha: 0.15),
                                       child: const Icon(Icons.psychology, color: AppColors.accentDark, size: 22),
                                     ),
                                     const SizedBox(width: 12),
@@ -268,39 +272,57 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                                           : const Color(0xFFFFFBEB),
                                       borderRadius: BorderRadius.circular(14),
                                       border: Border.all(
-                                        color: AppColors.accent.withOpacity(0.3),
+                                        color: AppColors.accent.withValues(alpha: 0.3),
                                         width: 1,
                                       ),
                                     ),
-                                    child: Row(
+                                    child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Icon(Icons.star_rounded, size: 18, color: AppColors.accentDark),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                'Home Practice Highlight ⭐️',
-                                                style: GoogleFonts.plusJakartaSans(
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: AppColors.accentDark,
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                const Icon(Icons.star_rounded, size: 18, color: AppColors.accentDark),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  'Home Practice Highlight ⭐️',
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 11.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.accentDark,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            if (completedCount > 0)
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  '$completedCount/${note.parentRecommendations.length} Practiced',
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: const Color(0xFF047857),
+                                                  ),
                                                 ),
                                               ),
-                                              const SizedBox(height: 3),
-                                              Text(
-                                                note.parentRecommendations.first,
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: GoogleFonts.plusJakartaSans(
-                                                  fontSize: 12,
-                                                  height: 1.35,
-                                                  color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
-                                                ),
-                                              ),
-                                            ],
+                                          ],
+                                        ),
+                                        const SizedBox(height: 5),
+                                        Text(
+                                          note.parentRecommendations.first,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 12,
+                                            height: 1.35,
+                                            color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
                                           ),
                                         ),
                                       ],

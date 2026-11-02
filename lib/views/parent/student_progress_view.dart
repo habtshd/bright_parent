@@ -3,8 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../core/theme/app_colors.dart';
+import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/common_widgets.dart';
+import 'child_milestones_view.dart';
 
 class StudentProgressView extends StatefulWidget {
   const StudentProgressView({super.key});
@@ -16,6 +18,7 @@ class StudentProgressView extends StatefulWidget {
 class _StudentProgressViewState extends State<StudentProgressView> {
   String _selectedTimeframe = 'All Time';
   final List<String> _timeframes = ['30 Days', '3 Months', 'All Time'];
+  String _selectedMilestoneFilter = 'All';
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +32,7 @@ class _StudentProgressViewState extends State<StudentProgressView> {
 
     final child = appState.selectedStudent;
     final breakdown = child.therapyBreakdown;
+    final carePlanGoals = appState.carePlanGoalsForSelectedChild;
 
     // Distinct 4 Domain Colors
     const colorSpeech = AppColors.accent;
@@ -37,6 +41,14 @@ class _StudentProgressViewState extends State<StudentProgressView> {
     const colorMaintenance = Color(0xFF10B981);
 
     final completedMilestones = child.milestones.where((m) => m.isCompleted).length;
+
+    // Filter milestones
+    final filteredMilestones = child.milestones.where((m) {
+      if (_selectedMilestoneFilter == 'All') return true;
+      if (_selectedMilestoneFilter == 'Achieved') return m.isCompleted;
+      if (_selectedMilestoneFilter == 'In Progress') return !m.isCompleted;
+      return m.category.toLowerCase().contains(_selectedMilestoneFilter.toLowerCase());
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -69,9 +81,17 @@ class _StudentProgressViewState extends State<StudentProgressView> {
                   backgroundColor: AppColors.accentDark,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  content: Text(
-                    'Exported ${child.name}\'s Clinical Progress Summary (PDF)',
-                    style: GoogleFonts.plusJakartaSans(color: Colors.white),
+                  content: Row(
+                    children: [
+                      const Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Exported ${child.name}\'s Clinical Progress Summary (PDF)',
+                          style: GoogleFonts.plusJakartaSans(color: Colors.white),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -91,7 +111,7 @@ class _StudentProgressViewState extends State<StudentProgressView> {
               border: Border.all(color: borderCol, width: 1.2),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
@@ -293,8 +313,8 @@ class _StudentProgressViewState extends State<StudentProgressView> {
                             show: true,
                             gradient: LinearGradient(
                               colors: [
-                                AppColors.accent.withOpacity(0.24),
-                                AppColors.accent.withOpacity(0.0),
+                                AppColors.accent.withValues(alpha: 0.24),
+                                AppColors.accent.withValues(alpha: 0.0),
                               ],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
@@ -381,14 +401,228 @@ class _StudentProgressViewState extends State<StudentProgressView> {
           ),
           const SizedBox(height: 24),
 
-          // 4. Milestones Checklist
-          CleanSectionHeader(
-            title: 'Developmental Milestones',
-            subtitle: 'Target milestones tracked in active Care Plan Cycle',
+          // 4. Care Plan & IEP Goals (Active Cycle)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Care Plan & IEP Objectives',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: textPrim,
+                    ),
+                  ),
+                  Text(
+                    'Multi-disciplinary clinical objectives for current semester',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      color: textMuted,
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.accent.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '${carePlanGoals.length} Active Goals',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.accentDark,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
 
-          ...child.milestones.map((m) => Container(
+          ...carePlanGoals.map((goal) => Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: surfaceCol,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: borderCol),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: _getDomainColor(goal.domain).withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            goal.domain,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: _getDomainColor(goal.domain),
+                            ),
+                          ),
+                        ),
+                        _buildGoalStateBadge(goal.state),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      goal.title,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: textPrim,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      goal.description,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12.5,
+                        height: 1.4,
+                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Progress Track
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: LinearProgressIndicator(
+                              value: (goal.currentScore / (goal.targetScore > 0 ? goal.targetScore : 100)).clamp(0.0, 1.0),
+                              minHeight: 7,
+                              backgroundColor: surfaceSubtle,
+                              valueColor: AlwaysStoppedAnimation<Color>(_getDomainColor(goal.domain)),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          '${goal.currentScore.toInt()}% / ${goal.targetScore.toInt()}%',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: textPrim,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Criteria: ${goal.targetCriteria}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            color: textMuted,
+                          ),
+                        ),
+                        Text(
+                          'Evaluated: ${goal.lastEvaluatedDate}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            color: textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              )),
+
+          const SizedBox(height: 20),
+
+          // 5. Milestones Checklist
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Developmental Milestones',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: textPrim,
+                    ),
+                  ),
+                  Text(
+                    'Step-by-step breakthroughs tracked by clinicians',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      color: textMuted,
+                    ),
+                  ),
+                ],
+              ),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ChildMilestonesView()),
+                  );
+                },
+                icon: const Icon(Icons.open_in_new, size: 14),
+                label: const Text('View All'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.accentDark,
+                  textStyle: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // Milestone Filter Chips
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: ['All', 'Achieved', 'In Progress', 'Speech', 'Behavioral', 'Motor'].map((filter) {
+                final isSelected = _selectedMilestoneFilter == filter;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(filter),
+                    selected: isSelected,
+                    onSelected: (selected) {
+                      if (selected) setState(() => _selectedMilestoneFilter = filter);
+                    },
+                    selectedColor: AppColors.accent.withValues(alpha: 0.18),
+                    side: BorderSide(
+                      color: isSelected ? AppColors.accentDark : borderCol,
+                      width: 1.1,
+                    ),
+                    labelStyle: GoogleFonts.plusJakartaSans(
+                      fontSize: 11.5,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected ? AppColors.accentDark : textMuted,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          ...filteredMilestones.map((m) => Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -396,7 +630,7 @@ class _StudentProgressViewState extends State<StudentProgressView> {
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: m.isCompleted
-                        ? const Color(0xFF10B981).withOpacity(0.3)
+                        ? const Color(0xFF10B981).withValues(alpha: 0.3)
                         : borderCol,
                     width: m.isCompleted ? 1.2 : 1,
                   ),
@@ -483,6 +717,73 @@ class _StudentProgressViewState extends State<StudentProgressView> {
     );
   }
 
+  Color _getDomainColor(String domain) {
+    switch (domain.toLowerCase()) {
+      case 'speech':
+      case 'speech therapy':
+        return AppColors.accent;
+      case 'behavioral':
+      case 'behavioral (aba)':
+      case 'behavioral therapy':
+        return const Color(0xFF0284C7);
+      case 'academic':
+      case 'academic readiness':
+      case 'cognitive':
+        return const Color(0xFF7C3AED);
+      case 'occupational':
+      case 'occupational therapy':
+      case 'motor skills':
+        return const Color(0xFF10B981);
+      default:
+        return AppColors.accentDark;
+    }
+  }
+
+  Widget _buildGoalStateBadge(GoalProgressState state) {
+    Color bg;
+    Color fg;
+    String label;
+
+    switch (state) {
+      case GoalProgressState.achieved:
+        bg = const Color(0xFFDCFCE7);
+        fg = const Color(0xFF15803D);
+        label = 'Achieved';
+        break;
+      case GoalProgressState.active:
+        bg = const Color(0xFFFEF3C7);
+        fg = const Color(0xFFB45309);
+        label = 'Active Cycle';
+        break;
+      case GoalProgressState.maintenance:
+        bg = const Color(0xFFE0F2FE);
+        fg = const Color(0xFF0369A1);
+        label = 'Maintenance';
+        break;
+      case GoalProgressState.notStarted:
+        bg = const Color(0xFFF3F4F6);
+        fg = const Color(0xFF6B7280);
+        label = 'Upcoming';
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          color: fg,
+        ),
+      ),
+    );
+  }
+
   Widget _buildDomainCard(
     String label,
     double score,
@@ -510,7 +811,7 @@ class _StudentProgressViewState extends State<StudentProgressView> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.14),
+                  color: color.withValues(alpha: 0.14),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon, size: 16, color: color),
@@ -541,7 +842,7 @@ class _StudentProgressViewState extends State<StudentProgressView> {
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
                   value: score / 100,
-                  backgroundColor: color.withOpacity(0.14),
+                  backgroundColor: color.withValues(alpha: 0.14),
                   valueColor: AlwaysStoppedAnimation<Color>(color),
                   minHeight: 5,
                 ),

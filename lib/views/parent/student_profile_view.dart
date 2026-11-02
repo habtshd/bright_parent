@@ -33,6 +33,7 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
     final appState = Provider.of<AppState>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final surfaceSubtle = isDark ? AppColors.darkSurfaceSubtle : AppColors.lightSurfaceSubtle;
     final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
@@ -84,10 +85,10 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
         controller: _tabController,
         children: [
           // TAB 1: Student Detailed Clinical Dossier
-          _buildClinicalDossierTab(context, child, isDark, surfaceCol, borderCol, textPrim, textMuted),
+          _buildClinicalDossierTab(context, child, isDark, surfaceCol, surfaceSubtle, borderCol, textPrim, textMuted),
 
           // TAB 2: Student Registration Info
-          _buildRegistrationInfoTab(context, child, isDark, surfaceCol, borderCol, textPrim, textMuted),
+          _buildRegistrationInfoTab(context, child, isDark, surfaceCol, surfaceSubtle, borderCol, textPrim, textMuted),
         ],
       ),
     );
@@ -99,6 +100,7 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
     dynamic child,
     bool isDark,
     Color surfaceCol,
+    Color surfaceSubtle,
     Color borderCol,
     Color textPrim,
     Color textMuted,
@@ -106,7 +108,7 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       children: [
-        // Profile Card
+        // Profile Hero Card
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
@@ -158,7 +160,7 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: AppColors.accent.withOpacity(0.14),
+                        color: AppColors.accent.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -220,7 +222,10 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF2B1713) : const Color(0xFFFFF1F2),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFF43F5E).withOpacity(0.4), width: 1.2),
+            border: Border.all(
+              color: const Color(0xFFF43F5E).withValues(alpha: 0.4),
+              width: 1.2,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,7 +254,7 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
                 ),
               ),
               const SizedBox(height: 4),
-              ...child.allergies.map((allergy) => Padding(
+              ...child.allergies.map<Widget>((allergy) => Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,7 +284,7 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
                 ),
               ),
               const SizedBox(height: 4),
-              ...child.medicalPrecautions.map((prec) => Padding(
+              ...child.medicalPrecautions.map<Widget>((prec) => Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,7 +334,7 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
                 ],
               ),
               const SizedBox(height: 12),
-              ...child.sensoryProfile.map((sp) => Padding(
+              ...child.sensoryProfile.map<Widget>((sp) => Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,8 +390,8 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
                 runSpacing: 8,
                 children: child.reinforcers.map<Widget>((r) {
                   return Chip(
-                    backgroundColor: AppColors.accent.withOpacity(0.12),
-                    side: BorderSide(color: AppColors.accent.withOpacity(0.3)),
+                    backgroundColor: AppColors.accent.withValues(alpha: 0.12),
+                    side: BorderSide(color: AppColors.accent.withValues(alpha: 0.3)),
                     label: Text(
                       r,
                       style: GoogleFonts.plusJakartaSans(
@@ -412,6 +417,7 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
     dynamic child,
     bool isDark,
     Color surfaceCol,
+    Color surfaceSubtle,
     Color borderCol,
     Color textPrim,
     Color textMuted,
@@ -483,15 +489,36 @@ class _StudentProfileViewState extends State<StudentProfileView> with SingleTick
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Icon(Icons.supervised_user_circle_outlined, color: AppColors.accentDark, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Assigned Care Team',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: textPrim,
+                  Row(
+                    children: [
+                      const Icon(Icons.supervised_user_circle_outlined, color: AppColors.accentDark, size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Assigned Care Team',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: textPrim,
+                        ),
+                      ),
+                    ],
+                  ),
+                  TextButton.icon(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Contacting ${reg.leadTherapist}...'),
+                          backgroundColor: AppColors.accentDark,
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.chat_bubble_outline, size: 14),
+                    label: const Text('Message Team'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.accentDark,
+                      textStyle: GoogleFonts.plusJakartaSans(fontSize: 11.5, fontWeight: FontWeight.w700),
                     ),
                   ),
                 ],
