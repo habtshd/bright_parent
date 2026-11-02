@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../main_shell.dart';
+import '../auth/parent_login_view.dart';
 
 class ParentSlideshowView extends StatefulWidget {
   const ParentSlideshowView({super.key});
@@ -154,7 +155,11 @@ class _ParentSlideshowViewState extends State<ParentSlideshowView> {
                           Navigator.pop(ctx);
                           Navigator.pushReplacement(
                             context,
-                            MaterialPageRoute(builder: (_) => const MainShell()),
+                            MaterialPageRoute(
+                              builder: (_) => appState.isAuthenticated
+                                  ? const MainShell()
+                                  : const ParentLoginView(),
+                            ),
                           );
                         },
                         style: ElevatedButton.styleFrom(

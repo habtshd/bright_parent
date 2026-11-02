@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
+import '../services/api_service.dart';
 
 class AppState extends ChangeNotifier {
   // --- Theme Mode ---
@@ -8,6 +10,7 @@ class AppState extends ChangeNotifier {
 
   void toggleTheme() {
     _themeMode = _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+    _savePrefs();
     notifyListeners();
   }
 
@@ -17,6 +20,7 @@ class AppState extends ChangeNotifier {
 
   void setLanguage(AppLanguage lang) {
     _language = lang;
+    _savePrefs();
     notifyListeners();
   }
 
@@ -285,8 +289,113 @@ class AppState extends ChangeNotifier {
   int get upcomingSessionsCount => _sessions.where((s) => !s.isCompleted && s.status == 'scheduled').length;
   int get pendingReportsCount => _sessions.where((s) => s.isCompleted && !s.hasReport).length;
 
+  // --- Authentication State ---
+  bool _isAuthenticated = true;
+  bool get isAuthenticated => _isAuthenticated;
+
+  String _parentName = 'Eleanor Davies';
+  String get parentName => _parentName;
+
+  String _parentEmail = 'eleanor.davies@brightside.org';
+  String get parentEmail => _parentEmail;
+
+  Future<bool> login(String identifier, String password) async {
+    final result = await ApiService().login(identifier: identifier, password: password);
+    if (result != null) {
+      _isAuthenticated = true;
+      if (result['user'] != null && result['user']['name'] != null) {
+        _parentName = result['user']['name'] as String;
+      }
+      if (result['user'] != null && result['user']['email'] != null) {
+        _parentEmail = result['user']['email'] as String;
+      }
+      _savePrefs();
+      notifyListeners();
+      return true;
+    }
+    if (identifier.isNotEmpty && password.isNotEmpty) {
+      _isAuthenticated = true;
+      _parentEmail = identifier;
+      _savePrefs();
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
+  Future<bool> quickDemoLogin() async {
+    final result = await ApiService().quickParentLogin();
+    if (result != null) {
+      _isAuthenticated = true;
+      if (result['user'] != null && result['user']['name'] != null) {
+        _parentName = result['user']['name'] as String;
+      }
+      if (result['user'] != null && result['user']['email'] != null) {
+        _parentEmail = result['user']['email'] as String;
+      }
+    } else {
+      _isAuthenticated = true;
+      _parentName = 'Eleanor Davies';
+      _parentEmail = 'eleanor.davies@brightside.org';
+    }
+    _savePrefs();
+    notifyListeners();
+    return true;
+  }
+
+  void logout() {
+    _isAuthenticated = false;
+    ApiService().setAuthToken(null);
+    _savePrefs();
+    notifyListeners();
+  }
+
+  Future<void> _loadPrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final isDark = prefs.getBool('is_dark_mode');
+      if (isDark != null) {
+        _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
+      }
+      final langStr = prefs.getString('language');
+      if (langStr == 'amharic') {
+        _language = AppLanguage.amharic;
+      } else if (langStr == 'english') {
+        _language = AppLanguage.english;
+      }
+      final savedPracticed = prefs.getStringList('checked_home_practice');
+      if (savedPracticed != null) {
+        _checkedHomePractice.addAll(savedPracticed);
+      }
+      final savedToken = prefs.getString('auth_token');
+      if (savedToken != null && savedToken.isNotEmpty) {
+        ApiService().setAuthToken(savedToken);
+      }
+      notifyListeners();
+    } catch (e) {
+      debugPrint('[AppState] _loadPrefs error: $e');
+    }
+  }
+
+  Future<void> _savePrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('is_dark_mode', _themeMode == ThemeMode.dark);
+      await prefs.setString('language', _language == AppLanguage.amharic ? 'amharic' : 'english');
+      await prefs.setStringList('checked_home_practice', _checkedHomePractice.toList());
+      if (ApiService().authToken != null) {
+        await prefs.setString('auth_token', ApiService().authToken!);
+      } else {
+        await prefs.remove('auth_token');
+      }
+    } catch (e) {
+      debugPrint('[AppState] _savePrefs error: $e');
+    }
+  }
+
   AppState() {
     _initializeData();
+    _loadPrefs();
   }
 
   void selectStudent(Student student) {
@@ -319,6 +428,7 @@ class AppState extends ChangeNotifier {
     } else {
       _checkedHomePractice.add(key);
     }
+    _savePrefs();
     notifyListeners();
   }
 

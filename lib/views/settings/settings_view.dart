@@ -8,6 +8,7 @@ import '../../widgets/common_widgets.dart';
 import '../avatar_picker_dialog.dart';
 import '../welcome/parent_slideshow_view.dart';
 import '../parent/parent_billing_view.dart';
+import '../auth/parent_login_view.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
@@ -332,6 +333,36 @@ class SettingsView extends StatelessWidget {
           ),
 
           const SizedBox(height: 32),
+
+          // Sign Out Button
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                appState.logout();
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ParentLoginView()),
+                  (route) => false,
+                );
+              },
+              icon: const Icon(Icons.logout, size: 18, color: Color(0xFFE11D48)),
+              label: Text(
+                'Sign Out of Parent Portal',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFFE11D48),
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Color(0xFFFDA4AF)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
 
           // Version badge
           Center(

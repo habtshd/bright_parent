@@ -1,0 +1,323 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../../core/theme/app_colors.dart';
+import '../../models/models.dart';
+import '../../providers/app_state.dart';
+import '../main_shell.dart';
+
+class ParentLoginView extends StatefulWidget {
+  const ParentLoginView({super.key});
+
+  @override
+  State<ParentLoginView> createState() => _ParentLoginViewState();
+}
+
+class _ParentLoginViewState extends State<ParentLoginView> {
+  final TextEditingController _identifierController = TextEditingController(text: 'eleanor.davies@brightside.org');
+  final TextEditingController _passwordController = TextEditingController(text: 'Brightside2026!');
+  bool _obscurePassword = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _identifierController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _submitLogin() async {
+    final identifier = _identifierController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (identifier.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter your email or phone and password.')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    final appState = Provider.of<AppState>(context, listen: false);
+    final success = await appState.login(identifier, password);
+
+    setState(() => _isLoading = false);
+
+    if (mounted) {
+      if (success) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const MainShell()),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Unable to connect to clinic server. Tap Quick Demo Login to continue offline.'),
+            backgroundColor: Color(0xFFBE123C),
+          ),
+        );
+      }
+    }
+  }
+
+  void _quickDemoLogin() async {
+    setState(() => _isLoading = true);
+    final appState = Provider.of<AppState>(context, listen: false);
+    await appState.quickDemoLogin();
+    setState(() => _isLoading = false);
+
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const MainShell()),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final appState = Provider.of<AppState>(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final surfaceSubtle = isDark ? AppColors.darkSurfaceSubtle : AppColors.lightSurfaceSubtle;
+    final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Top language switch
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        final next = appState.language == AppLanguage.english
+                            ? AppLanguage.amharic
+                            : AppLanguage.english;
+                        appState.setLanguage(next);
+                      },
+                      icon: const Icon(Icons.translate, size: 14),
+                      label: Text(
+                        appState.language == AppLanguage.english ? 'አማርኛ' : 'English',
+                        style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.accentDark,
+                        side: BorderSide(color: borderCol),
+                        visualDensity: VisualDensity.compact,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Brand Emblem
+                  Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      color: AppColors.accent.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.accent, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.accent.withValues(alpha: 0.3),
+                          blurRadius: 18,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.wb_sunny_rounded, color: AppColors.accentDark, size: 42),
+                  ),
+                  const SizedBox(height: 20),
+
+                  Text(
+                    'Brightside Educational Center',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: textPrim,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Parent & Family Care Companion',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  // Form Container Card
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: surfaceCol,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: borderCol, width: 1.2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Sign In to Your Child\'s Portal',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: textPrim,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Identifier
+                        Text(
+                          'Email or Phone Number',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _identifierController,
+                          style: GoogleFonts.plusJakartaSans(fontSize: 13.5, color: textPrim),
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(Icons.person_outline, size: 18, color: AppColors.accentDark),
+                            hintText: 'e.g. parent@example.com or 09...',
+                            filled: true,
+                            fillColor: surfaceSubtle,
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: borderCol)),
+                            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: borderCol)),
+                            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.accentDark, width: 1.5)),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Password
+                        Text(
+                          'Password',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _passwordController,
+                          obscureText: _obscurePassword,
+                          style: GoogleFonts.plusJakartaSans(fontSize: 13.5, color: textPrim),
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(Icons.lock_outline, size: 18, color: AppColors.accentDark),
+                            suffixIcon: IconButton(
+                              icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, size: 18, color: textMuted),
+                              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            ),
+                            hintText: 'Enter account password',
+                            filled: true,
+                            fillColor: surfaceSubtle,
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: borderCol)),
+                            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: borderCol)),
+                            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.accentDark, width: 1.5)),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+
+                        // Submit Button
+                        SizedBox(
+                          width: double.infinity,
+                          height: 48,
+                          child: ElevatedButton(
+                            onPressed: _isLoading ? null : _submitLogin,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.accent,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              elevation: 0,
+                            ),
+                            child: _isLoading
+                                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                                : Text(
+                                    'Sign In',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+
+                        // Quick Demo Login Button
+                        SizedBox(
+                          width: double.infinity,
+                          height: 46,
+                          child: OutlinedButton.icon(
+                            onPressed: _isLoading ? null : _quickDemoLogin,
+                            icon: const Icon(Icons.bolt, size: 18, color: AppColors.accentDark),
+                            label: Text(
+                              '⚡ One-Tap Parent Demo Login',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.accentDark,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: AppColors.accentDark, width: 1.2),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Privacy Compliance Notice
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.shield_outlined, size: 14, color: Color(0xFF15803D)),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Secure institutional encryption & student privacy safeguards',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          color: textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
