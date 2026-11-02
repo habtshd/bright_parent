@@ -66,6 +66,28 @@ class AppState extends ChangeNotifier {
     'nav_student': 'Student',
     'nav_schedule': 'Schedule',
     'nav_settings': 'Settings',
+
+    // Therapist Portal translations
+    'therapist_portal': 'Therapist Portal',
+    'parent_portal': 'Parent Portal',
+    'switch_to_therapist': 'Switch to Therapist View',
+    'switch_to_parent': 'Switch to Parent View',
+    'therapist_workload': 'Workload Summary',
+    'today_sessions': 'Today\'s Sessions',
+    'completed_sessions': 'Completed',
+    'upcoming_sessions': 'Upcoming',
+    'pending_reports': 'Pending Reports',
+    'nav_agenda': 'Agenda',
+    'nav_students': 'Students',
+    'nav_rapid_notes': 'Clinical Notes',
+    'nav_care_plans': 'Care Plans',
+    'start_prep': 'Session Prep',
+    'rapid_builder': 'Rapid Builder',
+    'award_badge': 'Award Badge',
+    'weekly_award': 'Weekly Progress Award',
+    'postpone_cancel': 'Postpone / Cancel',
+    'clinical_view': 'Clinical View',
+    'family_view': 'Family View',
   };
 
   static const Map<String, String> _amharicDict = {
@@ -108,11 +130,45 @@ class AppState extends ChangeNotifier {
     'nav_student': 'ተማሪ',
     'nav_schedule': 'መርሐግብር',
     'nav_settings': 'ቅንብሮች',
+
+    // Therapist Portal translations in Amharic
+    'therapist_portal': 'የቴራፒስት ፖርታል',
+    'parent_portal': 'የወላጅ ፖርታል',
+    'switch_to_therapist': 'ወደ ቴራፒስት እይታ ቀይር',
+    'switch_to_parent': 'ወደ ወላጅ እይታ ቀይር',
+    'therapist_workload': 'የስራ ጫና ማጠቃለያ',
+    'today_sessions': 'የዛሬ ቀጠሮዎች',
+    'completed_sessions': 'የተጠናቀቁ',
+    'upcoming_sessions': 'ቀጣይ ቀጠሮዎች',
+    'pending_reports': 'ያልተጠናቀቁ ሪፖርቶች',
+    'nav_agenda': 'አጀንዳ',
+    'nav_students': 'ተማሪዎች',
+    'nav_rapid_notes': 'ክሊኒካዊ ማስታወሻዎች',
+    'nav_care_plans': 'የእንክብካቤ እቅዶች',
+    'start_prep': 'ቅድመ ዝግጅት',
+    'rapid_builder': 'ፈጣን ጽሁፍ',
+    'award_badge': 'ባጅ ሸልም',
+    'weekly_award': 'የሳምንቱ የእድገት ሽልማት',
+    'postpone_cancel': 'አስተላልፍ / ሰርዝ',
+    'clinical_view': 'ክሊኒካዊ እይታ',
+    'family_view': 'የቤተሰብ እይታ',
   };
 
-  // --- Current Role ---
-  final UserRole _currentRole = UserRole.parent;
+  // --- Current Role & Role Switching ---
+  UserRole _currentRole = UserRole.parent;
   UserRole get currentRole => _currentRole;
+
+  void setRole(UserRole role) {
+    if (_currentRole != role) {
+      _currentRole = role;
+      notifyListeners();
+    }
+  }
+
+  void toggleRole() {
+    _currentRole = _currentRole == UserRole.parent ? UserRole.therapist : UserRole.parent;
+    notifyListeners();
+  }
 
   // --- Avatars (Privacy Compliant) ---
   final List<StudentAvatar> _availableAvatars = const [
@@ -125,34 +181,80 @@ class AppState extends ChangeNotifier {
   ];
   List<StudentAvatar> get availableAvatars => _availableAvatars;
 
-  // --- Students Data (Linked children for parent) ---
+  // --- Students Data ---
   late List<Student> _students;
   List<Student> get students => _students;
 
   late Student _selectedStudent;
   Student get selectedStudent => _selectedStudent;
 
-  // --- Session Notes (Replaces Reports) ---
+  // --- Session Notes ---
   late List<SessionNote> _sessionNotes;
   List<SessionNote> get sessionNotes => _sessionNotes;
 
-  // Filtered session notes for selected student (Strictly approved / parent_visible)
   List<SessionNote> get approvedNotesForSelectedChild =>
       _sessionNotes.where((note) => note.studentId == _selectedStudent.id && note.parentVisible).toList();
 
-  // Latest approved session note
   SessionNote? get latestApprovedNote {
     final list = approvedNotesForSelectedChild;
     return list.isNotEmpty ? list.first : null;
   }
 
-  // --- Weekly Schedule Sessions ---
+  // --- Therapy Sessions ---
   late List<TherapySession> _sessions;
   List<TherapySession> get sessions => _sessions;
+
+  // --- Care Plan Goals ---
+  late List<CarePlanGoal> _carePlanGoals;
+  List<CarePlanGoal> get carePlanGoals => _carePlanGoals;
+
+  List<CarePlanGoal> get goalsForSelectedStudent =>
+      _carePlanGoals.where((g) => g.studentId == _selectedStudent.id).toList();
+
+  // --- Badges ---
+  late List<BadgeDefinition> _badgeDefinitions;
+  List<BadgeDefinition> get badgeDefinitions => _badgeDefinitions;
+
+  late List<StudentBadgeAward> _badgeAwards;
+  List<StudentBadgeAward> get badgeAwards => _badgeAwards;
+
+  StudentBadgeAward? get latestBadgeForSelectedStudent {
+    final list = _badgeAwards.where((b) => b.studentId == _selectedStudent.id).toList();
+    return list.isNotEmpty ? list.first : null;
+  }
+
+  // --- Therapist Advice ---
+  late List<TherapistAdviceItem> _adviceList;
+  List<TherapistAdviceItem> get adviceList => _adviceList;
+
+  List<TherapistAdviceItem> get adviceForSelectedStudent =>
+      _adviceList.where((a) => a.studentId == _selectedStudent.id && !a.isArchived).toList();
+
+  // --- Home Support Articles ---
+  late List<HomeSupportArticleItem> _homeSupportArticles;
+  List<HomeSupportArticleItem> get homeSupportArticles => _homeSupportArticles;
+
+  List<HomeSupportArticleItem> get assignedArticlesForSelectedStudent =>
+      _homeSupportArticles.where((a) => a.assignedToStudentId == _selectedStudent.id).toList();
+
+  // --- Session Preparation Data Store ---
+  final Map<String, SessionPreparationData> _sessionPreparations = {};
+  Map<String, SessionPreparationData> get sessionPreparations => _sessionPreparations;
+
+  SessionPreparationData getPreparationForSession(String sessionId, String studentId) {
+    return _sessionPreparations[sessionId] ??
+        SessionPreparationData(sessionId: sessionId, studentId: studentId);
+  }
 
   // --- Announcements ---
   late List<CenterAnnouncement> _announcements;
   List<CenterAnnouncement> get announcements => _announcements;
+
+  // --- Therapist Workload Metrics ---
+  int get todaySessionsCount => _sessions.length;
+  int get completedSessionsCount => _sessions.where((s) => s.isCompleted || s.status == 'completed').length;
+  int get upcomingSessionsCount => _sessions.where((s) => !s.isCompleted && s.status == 'scheduled').length;
+  int get pendingReportsCount => _sessions.where((s) => s.isCompleted && !s.hasReport).length;
 
   AppState() {
     _initializeData();
@@ -203,20 +305,144 @@ class AppState extends ChangeNotifier {
     if (index != -1) {
       final current = _sessions[index];
       final newStatus = current.isCompleted ? 'scheduled' : 'completed';
-      _sessions[index] = TherapySession(
-        id: current.id,
-        studentName: current.studentName,
-        studentCode: current.studentCode,
-        therapistName: current.therapistName,
-        therapyType: current.therapyType,
-        dayOfWeek: current.dayOfWeek,
-        time: current.time,
-        room: current.room,
+      _sessions[index] = current.copyWith(
         isCompleted: !current.isCompleted,
         status: newStatus,
       );
       notifyListeners();
     }
+  }
+
+  void updateSessionStatus(String sessionId, String status) {
+    final index = _sessions.indexWhere((s) => s.id == sessionId);
+    if (index != -1) {
+      final current = _sessions[index];
+      _sessions[index] = current.copyWith(
+        status: status,
+        isCompleted: status == 'completed',
+      );
+      notifyListeners();
+    }
+  }
+
+  void postponeOrCancelSession(
+    String sessionId, {
+    required String status,
+    required String reason,
+    String? internalNote,
+    required bool notifyParent,
+  }) {
+    final index = _sessions.indexWhere((s) => s.id == sessionId);
+    if (index != -1) {
+      final current = _sessions[index];
+      _sessions[index] = current.copyWith(
+        status: status,
+        postponementReason: reason,
+        internalNote: internalNote,
+        notifyParent: notifyParent,
+        isCompleted: false,
+      );
+      notifyListeners();
+    }
+  }
+
+  void saveSessionPreparation(SessionPreparationData prep) {
+    _sessionPreparations[prep.sessionId] = prep;
+    // Mark session prep status
+    final index = _sessions.indexWhere((s) => s.id == prep.sessionId);
+    if (index != -1) {
+      _sessions[index] = _sessions[index].copyWith(
+        preparationStatus: prep.isPrepared ? 'prepared' : 'draft',
+      );
+    }
+    notifyListeners();
+  }
+
+  void updateGoalProgress(String goalId, GoalProgressState state, double newScore) {
+    final index = _carePlanGoals.indexWhere((g) => g.id == goalId);
+    if (index != -1) {
+      _carePlanGoals[index] = _carePlanGoals[index].copyWith(
+        state: state,
+        currentScore: newScore,
+        lastEvaluatedDate: 'Today',
+      );
+      notifyListeners();
+    }
+  }
+
+  void awardWeeklyBadge(StudentBadgeAward award) {
+    _badgeAwards.removeWhere((b) => b.studentId == award.studentId && b.weekStartDate == award.weekStartDate);
+    _badgeAwards.insert(0, award);
+    notifyListeners();
+  }
+
+  void removeWeeklyBadge(String awardId) {
+    _badgeAwards.removeWhere((b) => b.id == awardId);
+    notifyListeners();
+  }
+
+  void addTherapistAdvice(TherapistAdviceItem advice) {
+    _adviceList.insert(0, advice);
+    notifyListeners();
+  }
+
+  void archiveTherapistAdvice(String adviceId) {
+    final index = _adviceList.indexWhere((a) => a.id == adviceId);
+    if (index != -1) {
+      _adviceList[index] = TherapistAdviceItem(
+        id: _adviceList[index].id,
+        studentId: _adviceList[index].studentId,
+        title: _adviceList[index].title,
+        body: _adviceList[index].body,
+        relatedSkill: _adviceList[index].relatedSkill,
+        date: _adviceList[index].date,
+        authorName: _adviceList[index].authorName,
+        parentVisible: false,
+        isArchived: true,
+      );
+      notifyListeners();
+    }
+  }
+
+  void assignHomeSupportArticle({
+    required String articleId,
+    required String studentId,
+    required String customNote,
+  }) {
+    final index = _homeSupportArticles.indexWhere((a) => a.id == articleId);
+    if (index != -1) {
+      final art = _homeSupportArticles[index];
+      _homeSupportArticles[index] = HomeSupportArticleItem(
+        id: art.id,
+        title: art.title,
+        category: art.category,
+        summary: art.summary,
+        content: art.content,
+        readTimeMinutes: art.readTimeMinutes,
+        assignedToStudentId: studentId,
+        therapistCustomNote: customNote,
+        assignedDate: 'Just now',
+      );
+      notifyListeners();
+    }
+  }
+
+  void saveRapidSessionNote(SessionNote note) {
+    final existingIdx = _sessionNotes.indexWhere((n) => n.id == note.id);
+    if (existingIdx != -1) {
+      _sessionNotes[existingIdx] = note;
+    } else {
+      _sessionNotes.insert(0, note);
+    }
+    // Update matching session's report state
+    final sessionIdx = _sessions.indexWhere((s) => s.id == note.sessionId);
+    if (sessionIdx != -1) {
+      _sessions[sessionIdx] = _sessions[sessionIdx].copyWith(
+        hasReport: true,
+        reportStatus: note.status,
+      );
+    }
+    notifyListeners();
   }
 
   void _initializeData() {
@@ -279,6 +505,8 @@ class AppState extends ChangeNotifier {
         primaryDiagnosis: 'Autism Spectrum Disorder (Level 1)',
         secondaryDiagnosis: 'Expressive Language Delay',
         supportLevel: 'Level 1 (Requiring Structured Support)',
+        riskLevel: 'Low',
+        recentScoreChange: 4.8,
         medicalPrecautions: const [
           'Rescue inhaler protocol kept for weather-induced asthma.',
           'Seizure precaution monitoring on file (No events past 18 months).',
@@ -301,66 +529,50 @@ class AppState extends ChangeNotifier {
         registrationInfo: liamRegistration,
         therapyBreakdown: const TherapyBreakdown(
           speech: 82.0,
-          behavioral: 88.0,
-          academic: 70.0,
-          maintenance: 85.0,
+          behavioral: 74.0,
+          academic: 68.0,
+          maintenance: 88.0,
         ),
-        notes: const [
-          TherapistNote(
-            id: 'n1',
-            author: 'Dr. Sarah Mitchell',
-            date: 'Oct 15, 2026',
-            category: 'Speech',
-            content: 'Liam initiated 8 spontaneous requests using 3-word verbal prompts today. Exceptional articulation progress.',
-          ),
-          TherapistNote(
-            id: 'n2',
-            author: 'Dr. Sarah Mitchell',
-            date: 'Oct 12, 2026',
-            category: 'Behavioral',
-            content: 'Maintained sustained focus for 22 minutes during tabletop turn-taking with minimal gestural cueing.',
-          ),
-        ],
         progressHistory: const [
-          ProgressPoint(sessionIndex: 1, label: 'S1', score: 38, date: 'Aug 04'),
-          ProgressPoint(sessionIndex: 2, label: 'S2', score: 48, date: 'Aug 18'),
-          ProgressPoint(sessionIndex: 3, label: 'S3', score: 55, date: 'Sep 01'),
-          ProgressPoint(sessionIndex: 4, label: 'S4', score: 62, date: 'Sep 15'),
-          ProgressPoint(sessionIndex: 5, label: 'S5', score: 71, date: 'Oct 01'),
-          ProgressPoint(sessionIndex: 6, label: 'S6', score: 78, date: 'Oct 15'),
+          ProgressPoint(sessionIndex: 1, label: 'Wk 1', score: 45, date: 'Sep 05'),
+          ProgressPoint(sessionIndex: 2, label: 'Wk 2', score: 52, date: 'Sep 12'),
+          ProgressPoint(sessionIndex: 3, label: 'Wk 3', score: 58, date: 'Sep 19'),
+          ProgressPoint(sessionIndex: 4, label: 'Wk 4', score: 64, date: 'Sep 26'),
+          ProgressPoint(sessionIndex: 5, label: 'Wk 5', score: 71, date: 'Oct 03'),
+          ProgressPoint(sessionIndex: 6, label: 'Wk 6', score: 78, date: 'Oct 10'),
         ],
         milestones: const [
           Milestone(
             id: 'm1',
-            title: 'Spontaneous 3-Word Requests',
-            description: 'Uses "I want [item] please" across 80%+ of daily therapy opportunities.',
+            title: 'Uses 2-3 Word Combinations Spontaneously',
+            description: 'Independently expresses desires ("more bubbles", "go outside") across 4 clinical trials.',
             isCompleted: true,
-            date: 'Oct 15, 2026',
-            category: 'Speech',
+            date: 'Oct 08, 2026',
+            category: 'Speech Therapy',
           ),
           Milestone(
             id: 'm2',
-            title: 'Sustained Tabletop Attention (20+ min)',
-            description: 'Maintained task engagement without task-avoidance behaviors.',
+            title: 'Sustained Focus on Structured Tabletop Tasks',
+            description: 'Participates in sorting and counting puzzles for 12 continuous minutes without self-soothing stimming.',
             isCompleted: true,
-            date: 'Oct 08, 2026',
-            category: 'Behavioral',
+            date: 'Sep 28, 2026',
+            category: 'Academic & Cognitive',
           ),
           Milestone(
             id: 'm3',
-            title: 'Sensory Self-Regulation in Transitions',
-            description: 'Independently puts on noise defenders and uses deep breathing.',
+            title: 'Smooth Transitions with Visual Countdown Timer',
+            description: 'Transitions from preferred activity to clean-up routine within 60 seconds with zero resistance.',
             isCompleted: false,
-            date: 'Target: Nov 05, 2026',
-            category: 'Sensory',
+            date: 'Target: Nov 15',
+            category: 'Behavioral Therapy (ABA)',
           ),
           Milestone(
             id: 'm4',
-            title: 'Peer Collaborative Play Routine',
-            description: 'Participate in shared block-building with peers for 15 uninterrupted minutes.',
+            title: 'Bilateral Coordination: Scissor Snips Along Line',
+            description: 'Holds paper with non-dominant hand while cutting 4 inches on thick line.',
             isCompleted: false,
-            date: 'Target: Nov 20, 2026',
-            category: 'Social',
+            date: 'Target: Dec 01',
+            category: 'Occupational Therapy',
           ),
         ],
       ),
@@ -369,311 +581,419 @@ class AppState extends ChangeNotifier {
         code: 'ST-2024-0043',
         name: 'Maya Davies',
         avatar: _availableAvatars[3],
-        progressPercent: 0.65,
-        totalReports: 6,
-        nextSession: 'Fri, Oct 19 • 10:00 - 11:30 AM',
+        progressPercent: 0.85,
+        totalReports: 8,
+        nextSession: 'Fri, Oct 19 • 10:15 - 11:30 AM',
         therapistName: 'Marcus Vance, OTR/L',
         programName: 'Occupational & Fine Motor Skill Program',
-        dob: 'October 03, 2019',
-        age: '6 yrs 8 mos',
+        dob: 'June 20, 2023',
+        age: '3 yrs 0 mos',
         gender: 'Female',
-        primaryDiagnosis: 'Sensory Processing & Fine Motor Dyspraxia',
-        secondaryDiagnosis: 'Mild Bilateral Coordination Delay',
-        supportLevel: 'Level 1 (Occupational Therapy Support)',
+        primaryDiagnosis: 'Developmental Coordination Disorder (DCD)',
+        secondaryDiagnosis: 'Sensory Processing Sensitivity',
+        supportLevel: 'Level 1 (Fine Motor & Vestibular Focus)',
+        riskLevel: 'Low',
+        recentScoreChange: 6.1,
         medicalPrecautions: const [
-          'Joint hypermobility caution: Use supportive table height.',
+          'Joint hypermobility monitoring on wrists and ankles during gymnastic tasks.',
         ],
         allergies: const [
-          'No known medical allergies.',
+          'No known food or drug allergies.',
         ],
         sensoryProfile: const [
-          'Tactile seeking: Enjoys play-dough, water beads, and textured fabrics.',
-          'Responds well to rhythm-based hand clapping drills.',
+          'Vestibular seeker: Enjoys tire swings and suspended hammock platform.',
+          'Tactile defensive: Dislikes wet glue or shaving cream; warms up when using paint brushes.',
         ],
         reinforcers: const [
-          'Textured squishy balls & coloring pastels',
-          'Musical xylophone games',
+          'Musical chime bells & xylophone',
+          'Animal puzzle pegboards',
+          'Sparkly star stickers',
         ],
         registrationInfo: mayaRegistration,
         therapyBreakdown: const TherapyBreakdown(
-          speech: 65.0,
-          behavioral: 70.0,
+          speech: 75.0,
+          behavioral: 80.0,
           academic: 85.0,
           maintenance: 90.0,
         ),
-        notes: const [
-          TherapistNote(
-            id: 'mn1',
-            author: 'Marcus Vance, OTR/L',
-            date: 'Oct 14, 2026',
-            category: 'Maintenance',
-            content: 'Maya completed tripod grasp pencil tracing with 80% border precision.',
-          ),
-        ],
         progressHistory: const [
-          ProgressPoint(sessionIndex: 1, label: 'S1', score: 40, date: 'Aug 10'),
-          ProgressPoint(sessionIndex: 2, label: 'S2', score: 50, date: 'Aug 24'),
-          ProgressPoint(sessionIndex: 3, label: 'S3', score: 58, date: 'Sep 10'),
-          ProgressPoint(sessionIndex: 4, label: 'S4', score: 65, date: 'Oct 05'),
+          ProgressPoint(sessionIndex: 1, label: 'Wk 1', score: 60, date: 'Sep 10'),
+          ProgressPoint(sessionIndex: 2, label: 'Wk 2', score: 68, date: 'Sep 17'),
+          ProgressPoint(sessionIndex: 3, label: 'Wk 3', score: 75, date: 'Sep 24'),
+          ProgressPoint(sessionIndex: 4, label: 'Wk 4', score: 85, date: 'Oct 01'),
         ],
         milestones: const [
           Milestone(
-            id: 'mm1',
-            title: 'Dynamic Tripod Pencil Grasp',
-            description: 'Holds writing utensils with mature 3-finger grip for 10 minutes.',
+            id: 'm_maya_1',
+            title: 'Dynamic Pincer Grasp with Jumbo Crayons',
+            description: 'Maintains functional 3-finger tripod grip without thumb wrap.',
             isCompleted: true,
-            date: 'Oct 05, 2026',
-            category: 'Motor',
+            date: 'Oct 02, 2026',
+            category: 'Occupational Therapy',
           ),
           Milestone(
-            id: 'mm2',
-            title: 'Bilateral Scissor Cutting Precision',
-            description: 'Cuts along 5cm curved paths without tearing paper.',
+            id: 'm_maya_2',
+            title: 'Two-Footed Jump from 6-Inch Step',
+            description: 'Lands with balanced bent knees on crash mat safely.',
             isCompleted: false,
-            date: 'Target: Nov 12, 2026',
-            category: 'Motor',
+            date: 'Target: Nov 10',
+            category: 'Occupational Therapy',
           ),
         ],
       ),
     ];
 
-    _selectedStudent = _students[0];
+    _selectedStudent = _students.first;
 
-    // --- High Fidelity Session Notes (Strictly Approved / Parent Visible) ---
+    // Initialize Sessions
+    _sessions = [
+      const TherapySession(
+        id: 'sess_1',
+        studentId: 'std_1',
+        studentName: 'Liam Davies',
+        studentCode: 'ST-2024-0042',
+        therapistName: 'Dr. Sarah Mitchell',
+        therapyType: 'Speech & Language Therapy',
+        dayOfWeek: 'Thursday',
+        time: '08:30 - 10:00 AM',
+        room: 'Therapy Suite 3',
+        status: 'scheduled',
+        preparationStatus: 'prepared',
+        hasReport: false,
+      ),
+      const TherapySession(
+        id: 'sess_2',
+        studentId: 'std_1',
+        studentName: 'Liam Davies',
+        studentCode: 'ST-2024-0042',
+        therapistName: 'Marcus Vance, OTR/L',
+        therapyType: 'Occupational & Sensory Gym',
+        dayOfWeek: 'Friday',
+        time: '10:15 - 11:30 AM',
+        room: 'Sensory Gym B',
+        status: 'scheduled',
+        preparationStatus: 'draft',
+        hasReport: false,
+      ),
+      const TherapySession(
+        id: 'sess_3',
+        studentId: 'std_2',
+        studentName: 'Maya Davies',
+        studentCode: 'ST-2024-0043',
+        therapistName: 'Marcus Vance, OTR/L',
+        therapyType: 'Fine Motor Coordination',
+        dayOfWeek: 'Friday',
+        time: '01:30 - 02:45 PM',
+        room: 'Fine Motor Studio',
+        status: 'scheduled',
+        preparationStatus: 'not_started',
+        hasReport: false,
+      ),
+      const TherapySession(
+        id: 'sess_prev',
+        studentId: 'std_1',
+        studentName: 'Liam Davies',
+        studentCode: 'ST-2024-0042',
+        therapistName: 'Dr. Sarah Mitchell',
+        therapyType: 'Speech & Language Therapy',
+        dayOfWeek: 'Tuesday',
+        time: '08:30 - 10:00 AM',
+        room: 'Therapy Suite 3',
+        isCompleted: true,
+        status: 'completed',
+        preparationStatus: 'prepared',
+        hasReport: true,
+        reportStatus: 'approved',
+      ),
+    ];
+
+    // Initialize Care Plan Goals
+    _carePlanGoals = [
+      const CarePlanGoal(
+        id: 'cpg_1',
+        studentId: 'std_1',
+        title: 'Spontaneous 2-3 Word Requests',
+        description: 'Student will independently use 2-3 word verbal combinations (e.g. "want blue block") to request preferred reinforcers.',
+        domain: 'Speech Therapy',
+        state: GoalProgressState.consistent,
+        baselineScore: 35.0,
+        currentScore: 82.0,
+        targetScore: 85.0,
+        targetCriteria: '80% spontaneous usage across 3 consecutive sessions',
+        lastEvaluatedDate: 'Oct 14, 2026',
+        taskBreakdown: ['PECS Phase IV integration', 'Verbal vocal imitation', 'Carrier phrase prompting'],
+      ),
+      const CarePlanGoal(
+        id: 'cpg_2',
+        studentId: 'std_1',
+        title: 'Transition Regulation with Visual Schedule',
+        description: 'Student will transition between tabletop work and sensory gym within 60 seconds with 1 verbal cue or less.',
+        domain: 'Behavioral Therapy (ABA)',
+        state: GoalProgressState.inProgress,
+        baselineScore: 40.0,
+        currentScore: 68.0,
+        targetScore: 90.0,
+        targetCriteria: '90% of transitions completed without maladaptive protest',
+        lastEvaluatedDate: 'Oct 14, 2026',
+        taskBreakdown: ['Visual sand timer cue', 'First/Then token board', 'Calm breath routine'],
+      ),
+      const CarePlanGoal(
+        id: 'cpg_3',
+        studentId: 'std_1',
+        title: 'Bilateral Scissor & Tweezer Dexterity',
+        description: 'Student will hold child-safe scissors with functional grasp to snip foam strips along straight paths.',
+        domain: 'Occupational Therapy',
+        state: GoalProgressState.inProgress,
+        baselineScore: 25.0,
+        currentScore: 54.0,
+        targetScore: 80.0,
+        targetCriteria: 'Snip within 0.5 inch of guidelines on 4 of 5 trials',
+        lastEvaluatedDate: 'Oct 12, 2026',
+        taskBreakdown: ['Hand-over-hand shaping', 'Therapy putty tweezer hunt', 'Line tracking scissors'],
+      ),
+      const CarePlanGoal(
+        id: 'cpg_4',
+        studentId: 'std_2',
+        title: 'Tripod Pincer Grasp with Jumbo Crayons',
+        description: 'Maya will hold markers using a dynamic 3-jaw chuck tripod grip during coloring tasks.',
+        domain: 'Occupational Therapy',
+        state: GoalProgressState.achieved,
+        baselineScore: 50.0,
+        currentScore: 92.0,
+        targetScore: 85.0,
+        targetCriteria: 'Demonstrated in 9 of 10 coloring attempts',
+        lastEvaluatedDate: 'Oct 10, 2026',
+        taskBreakdown: ['Broken crayon warm-up', 'Vertical easel painting', 'Pegboard pinches'],
+      ),
+    ];
+
+    // Initialize Badge Definitions
+    _badgeDefinitions = const [
+      BadgeDefinition(
+        key: 'star_communicator',
+        name: 'Star Communicator',
+        iconKey: 'sparkles',
+        description: 'Recognizes exceptional breakthroughs in verbal requests, PECS usage, or spontaneous vocal imitation.',
+        category: 'Communication',
+        badgeColor: Color(0xFF10B981),
+      ),
+      BadgeDefinition(
+        key: 'focus_champion',
+        name: 'Focus Champion',
+        iconKey: 'award',
+        description: 'Celebrates sustained attention during structured learning drills and quiet tabletop exploration.',
+        category: 'Focus & Engagement',
+        badgeColor: Color(0xFFF59E0B),
+      ),
+      BadgeDefinition(
+        key: 'regulation_hero',
+        name: 'Regulation Hero',
+        iconKey: 'shield',
+        description: 'Honors emotional self-regulation, smooth transitions, and peaceful calming strategies.',
+        category: 'Behavioral Regulation',
+        badgeColor: Color(0xFF3B82F6),
+      ),
+      BadgeDefinition(
+        key: 'motor_master',
+        name: 'Fine Motor Master',
+        iconKey: 'trophy',
+        description: 'Awarded for fine coordination, pincer grasps, scissor cutting, and dexterity accomplishments.',
+        category: 'Motor & Sensory',
+        badgeColor: Color(0xFF8B5CF6),
+      ),
+    ];
+
+    // Initialize Badge Awards
+    _badgeAwards = [
+      const StudentBadgeAward(
+        id: 'award_1',
+        studentId: 'std_1',
+        badgeKey: 'star_communicator',
+        badgeName: 'Star Communicator',
+        badgeDescription: 'Liam used spontaneous two-word phrases ("more train", "help please") across all therapy routines!',
+        therapistNote: 'Liam blew us away today with his spontaneous words! He didn\'t wait for prompts and asked for the train set with a big smile.',
+        awardedDate: 'Oct 14, 2026',
+        weekStartDate: 'Oct 12, 2026',
+        weekEndDate: 'Oct 18, 2026',
+        therapistName: 'Dr. Sarah Mitchell, CCC-SLP',
+        isCelebrated: true,
+      ),
+    ];
+
+    // Initialize Therapist Advice
+    _adviceList = [
+      const TherapistAdviceItem(
+        id: 'adv_1',
+        studentId: 'std_1',
+        title: 'Praise High-Five Routine During Transitions',
+        body: 'Whenever leaving the playground or cleaning up toys at home, use a 3-2-1 countdown followed by a celebratory high-five. Liam responds wonderfully to enthusiastic physical praise!',
+        relatedSkill: 'Transitions & ABA',
+        date: 'Oct 14, 2026',
+        authorName: 'Dr. Sarah Mitchell',
+      ),
+      const TherapistAdviceItem(
+        id: 'adv_2',
+        studentId: 'std_1',
+        title: 'Calming Weighted Blanket at Bedtime',
+        body: '10 minutes of weighted lap blanket pressure while reading picture books significantly calms Liam\'s proprioceptive sensory engine before sleep.',
+        relatedSkill: 'Sensory Regulation',
+        date: 'Oct 10, 2026',
+        authorName: 'Marcus Vance, OTR/L',
+      ),
+    ];
+
+    // Initialize Home Support Articles
+    _homeSupportArticles = [
+      const HomeSupportArticleItem(
+        id: 'art_1',
+        title: 'Visual Schedules: Building Daily Predictability',
+        category: 'Behavioral Strategies',
+        summary: 'How simple visual picture cards eliminate morning meltdowns and support toddler autonomy.',
+        content: 'Children with sensory processing sensitivities thrive when their day is predictable. Using a simple 4-card sequence (Wake up -> Breakfast -> Shoes -> School) gives a clear roadmap.',
+        readTimeMinutes: '4 min',
+        assignedToStudentId: 'std_1',
+        therapistCustomNote: 'Recommended for Eleanor & Robert: Try placing this 4-step card on the kitchen fridge!',
+        assignedDate: 'Oct 12, 2026',
+      ),
+      const HomeSupportArticleItem(
+        id: 'art_2',
+        title: 'Sensory Play Ideas Using Everyday Kitchen Items',
+        category: 'Sensory & Motor',
+        summary: 'Engage tactile and proprioceptive senses with rice trays, bubble foam, and playdough.',
+        content: 'You don\'t need expensive sensory equipment. A shallow baking pan filled with uncooked dried beans or rice creates an enriching calming tactile bin for your child.',
+        readTimeMinutes: '5 min',
+        assignedToStudentId: 'std_1',
+        therapistCustomNote: 'Great for weekend play when Liam seeks tactile stimulation.',
+        assignedDate: 'Oct 08, 2026',
+      ),
+      const HomeSupportArticleItem(
+        id: 'art_3',
+        title: 'Encouraging First Words Through Play & Pause',
+        category: 'Speech & Language',
+        summary: 'Why waiting 5 seconds before giving a preferred toy encourages vocal requests.',
+        content: 'When a child reaches for a favorite toy, pause gently for 5 seconds with an expectant smile. Often this small delay provides the gentle space needed for vocalization.',
+        readTimeMinutes: '3 min',
+        assignedToStudentId: null,
+      ),
+    ];
+
+    // Initialize Pre-session Preparation Mock
+    _sessionPreparations['sess_1'] = const SessionPreparationData(
+      sessionId: 'sess_1',
+      studentId: 'std_1',
+      isPrepared: true,
+      preparedAt: 'Today at 08:00 AM',
+      selectedObjectiveIds: ['cpg_1', 'cpg_2'],
+      plannedActivities: [
+        'Wooden locomotive sorting track',
+        'PECS Phase IV 2-word requesting drill',
+        'Visual timer clean-up challenge',
+      ],
+      selectedReinforcers: [
+        'Magnetic train engine',
+        'Bubble blowing bottle',
+        'High-five star stickers',
+      ],
+      selectedMaterials: [
+        'Speech PECS communication binder',
+        'Visual sand timer',
+        'Soft foam mats',
+      ],
+      targetedVocabulary: ['Train', 'Go', 'More', 'Help', 'Stop'],
+      clinicalNotes: 'Ensure noise-canceling headphones are on desk prior to bell ring.',
+    );
+
+    // Initialize Session Notes (with dual-view details)
     _sessionNotes = [
       SessionNote(
         id: 'sn_1',
-        sessionId: 'ses_101',
+        sessionId: 'sess_prev',
         studentId: 'std_1',
-        date: 'Oct 15, 2026',
-        time: '08:30 - 09:15 AM',
-        durationMinutes: 45,
+        date: 'Tuesday, Oct 14, 2026',
+        time: '08:30 - 10:00 AM',
+        durationMinutes: 90,
         therapistName: 'Dr. Sarah Mitchell',
-        therapistSpecialization: 'Sensory & Speech Lead',
-        discipline: 'Speech Therapy',
+        therapistSpecialization: 'Ph.D., CCC-SLP (Lead Speech Therapist)',
+        discipline: 'Speech & Language Therapy',
         room: 'Therapy Suite 3',
         summary:
-            'During today’s session, Liam exhibited extraordinary focus, cheerful demeanor, and rapid communication growth. He spontaneously initiated 8 verbal requests using full 3-word sentences ("I want blue train please"). He engaged with shared tabletop turn-taking for over 22 minutes with minimal gestural prompting.',
+            'Liam had a vibrant and communicative morning! He showed spontaneous motivation to initiate dialogue using his preferred wooden train set, producing 8 clear 2-word combinations without prompting.',
         activitiesCompleted: const [
-          'Structured turn-taking train track construction',
-          'PECS visual requesting and vocal imitation game',
-          'Kinetic sensory sand object hunt for calming regulation',
+          'Interactive railway construction & functional requesting drill',
+          'Vocal turn-taking using color animal flashcards ("I see blue bird")',
+          'Visual sequence puzzle: 3-step sequence completion',
+          'Sensory regulation break with heavy-work floor scooter',
         ],
         studentResponse:
-            'Liam was cheerful, energized, and receptive throughout. He successfully regulated transitions between toys using a 2-minute visual countdown timer without frustration.',
+            'Liam was joyful and eager throughout the 90 minutes. He exhibited strong eye contact when requesting additional track pieces and laughed enthusiastically during the bubble reward intervals.',
         behaviorObservations:
-            'Slight auditory startle when classroom door closed firmly; Liam independently placed his hands over his ears and requested his weighted vest to settle within 45 seconds.',
+            'Zero instances of sensory overstimulation. Liam demonstrated calm self-regulation during two minor frustration triggers (when a tower tumbled) by taking deep belly breaths.',
         parentRecommendations: const [
-          'Play the 2-choice naming game at dinner: Present two food items and wait for Liam to use a 3-word sentence ("I want apple") before offering the item.',
-          'Reinforce the "Stop & Breathe" hand signal whenever switching between screen time and bath time.',
-          'Read "Thomas & Friends" bedtime story, encouraging Liam to point to and name colors of the engines.',
+          'Encourage Liam to use "more [item]" during evening dinner instead of pointing.',
+          'Practice 3-minute waiting intervals using a physical hourglass timer before handing over iPad or bedtime books.',
+          'Replicate the "high-five" celebration whenever he completes a self-directed clean up.',
         ],
         nextSessionFocus:
-            'Expand phonetic clarity on consonant blends (/bl/, /tr/) and introduce peer-to-peer greeting routines with visual token rewards.',
+            'Expanding requests to 3-word sentences ("I want track") and practicing peer greeting during transition.',
         overallProgress: 'improved',
-        skillsTargets: const [
-          SkillTarget(
-            title: 'Spontaneous 3-Word Verbal Requests',
-            outcome: '85% accuracy (17/20 opportunities)',
-            isTargetMet: true,
-            category: 'Speech',
-          ),
-          SkillTarget(
-            title: 'Shared Turn-Taking Engagement',
-            outcome: '22 minutes sustained focus',
-            isTargetMet: true,
-            category: 'Behavioral',
-          ),
-          SkillTarget(
-            title: 'Self-Regulation During Activity Transitions',
-            outcome: '3 of 3 transitions completed smoothly',
-            isTargetMet: true,
-            category: 'Sensory',
-          ),
-        ],
         status: 'approved',
         parentVisible: true,
-        feedbackList: [
-          const SessionFeedbackItem(
+        clinicalNarrative:
+            'Client engaged in structured manding trials (FR1 schedule). 8/10 trials met mastery threshold (80%). Baseline prompting faded from partial physical to independent point/verbal response.',
+        skillsTargets: const [
+          SkillTarget(
+            title: 'Expressive Manding ("More train")',
+            outcome: 'Achieved 8 independent requests (Target: 5)',
+            isTargetMet: true,
+            category: 'Speech Therapy',
+          ),
+          SkillTarget(
+            title: 'Transition Regulation with Sand Timer',
+            outcome: 'Transition completed in 45 sec (Target: <60 sec)',
+            isTargetMet: true,
+            category: 'Behavioral Therapy (ABA)',
+          ),
+          SkillTarget(
+            title: 'Sustained Tabletop Joint Attention',
+            outcome: 'Maintained 14 minutes continuous focus (Target: 10 min)',
+            isTargetMet: true,
+            category: 'Academic & Cognitive',
+          ),
+        ],
+        feedbackList: const [
+          SessionFeedbackItem(
             id: 'fb_1',
             sessionNoteId: 'sn_1',
             parentName: 'Eleanor Davies',
-            sectionKey: 'Home Recommendations',
+            sectionKey: 'Home Practice',
             feedbackText:
-                'We tried the 2-choice game at dinner with apple and yogurt! He said "Want apple please". Should we prompt him for the word "more" as well?',
+                'We tried the hourglass timer at dinner and it worked wonderfully! He waited for his juice without crying. Thank you Dr. Sarah!',
             status: 'handled',
-            date: 'Oct 15, 2026',
+            date: 'Oct 14, 2026 at 6:45 PM',
             responseMessage:
-                'That is wonderful progress, Eleanor! Yes, feel free to introduce "want more apple please" once he is comfortable with the 3-word base.',
+                'That is incredible news Eleanor! Consistency at home is why Liam is making such swift progress. Keep up the great work!',
             respondedBy: 'Dr. Sarah Mitchell',
           ),
         ],
       ),
-      SessionNote(
-        id: 'sn_2',
-        sessionId: 'ses_100',
-        studentId: 'std_1',
-        date: 'Oct 12, 2026',
-        time: '09:00 - 09:45 AM',
-        durationMinutes: 45,
-        therapistName: 'Dr. Sarah Mitchell',
-        therapistSpecialization: 'Sensory & Speech Lead',
-        discipline: 'Behavioral Therapy (ABA)',
-        room: 'Quiet Suite 1',
-        summary:
-            'Great session centered on sustained tabletop attention. Liam completed 5 progressive matching trials and accepted verbal prompts cheerfully without elopement or resistance.',
-        activitiesCompleted: const [
-          '5-card color and animal matching sorting boards',
-          'Token economy board practice (earning 5 golden stars for puzzle completion)',
-          'Gross motor balance ball decompression',
-        ],
-        studentResponse:
-            'Warm, cooperative, and attentive. Showed proud smiles whenever placing stars on his reinforcement board.',
-        behaviorObservations:
-            'Zero task refusal behaviors recorded. Hand flapping occurred briefly when happy, but did not disrupt task execution.',
-        parentRecommendations: const [
-          'Practice counting stars together on a 5-token chart when putting toys back into storage bins.',
-          'Offer deep-pressure hugs or shoulder squeezes before starting bedtime reading.',
-        ],
-        nextSessionFocus:
-            'Introduce cooperative puzzle completion with clinician sitting alongside.',
-        overallProgress: 'stable',
-        skillsTargets: const [
-          SkillTarget(
-            title: 'Tabletop Task Completion (5 stars)',
-            outcome: '5/5 tokens achieved',
-            isTargetMet: true,
-            category: 'Behavioral',
-          ),
-          SkillTarget(
-            title: 'Accepting Directional Prompts',
-            outcome: '90% compliance on 1st prompt',
-            isTargetMet: true,
-            category: 'Compliance',
-          ),
-        ],
-        status: 'approved',
-        parentVisible: true,
-        feedbackList: const [],
-      ),
-      SessionNote(
-        id: 'sn_3',
-        sessionId: 'ses_099',
-        studentId: 'std_1',
-        date: 'Oct 08, 2026',
-        time: '08:30 - 09:15 AM',
-        durationMinutes: 45,
-        therapistName: 'Marcus Vance, OTR/L',
-        therapistSpecialization: 'Occupational Therapy Specialist',
-        discipline: 'Occupational Therapy',
-        room: 'Sensory Gym B',
-        summary:
-            'Focused on sensory modulation and tactile integration. Liam explored three different textured bins (foam, water beads, rice) with positive curiosity and good bilateral motor coordination.',
-        activitiesCompleted: const [
-          'Texture scavenger hunt in kinetic bins',
-          'Platform swing rocking with visual targets',
-          'Pincer grasp tweezer transfers with fuzzy pom-poms',
-        ],
-        studentResponse:
-            'Initially hesitant around moist water beads, but warmed up after clinician modeled scooping with cup.',
-        behaviorObservations:
-            'Sensory processing is progressing well. Calming time decreased from 4 minutes to under 1 minute after swing work.',
-        parentRecommendations: const [
-          'Incorporate sensory bin exploration at home with dried beans or uncooked pasta.',
-          'Use child-safe tongs during snack time to pick up pretzel sticks or grapes.',
-        ],
-        nextSessionFocus:
-            'Work on two-handed coordination (holding bowl with one hand while stirring with the other).',
-        overallProgress: 'improved',
-        skillsTargets: const [
-          SkillTarget(
-            title: 'Tactile Tolerance to New Textures',
-            outcome: 'Explored beads for 8+ continuous minutes',
-            isTargetMet: true,
-            category: 'Sensory',
-          ),
-          SkillTarget(
-            title: 'Pincer Grasp Pom-Pom Transfers',
-            outcome: '12 successful transfers with tongs',
-            isTargetMet: true,
-            category: 'Motor',
-          ),
-        ],
-        status: 'approved',
-        parentVisible: true,
-        feedbackList: const [],
-      ),
     ];
 
-    _sessions = const [
-      TherapySession(
-        id: 'ses_1',
-        studentName: 'Liam Davies',
-        studentCode: 'ST-2024-0042',
-        therapistName: 'Dr. Sarah Mitchell',
-        therapyType: 'Speech Therapy',
-        dayOfWeek: 'Monday',
-        time: '08:30 - 09:15 AM',
-        room: 'Therapy Suite 3',
-        isCompleted: true,
-        status: 'completed',
-      ),
-      TherapySession(
-        id: 'ses_2',
-        studentName: 'Liam Davies',
-        studentCode: 'ST-2024-0042',
-        therapistName: 'Dr. Sarah Mitchell',
-        therapyType: 'Behavioral Therapy (ABA)',
-        dayOfWeek: 'Wednesday',
-        time: '08:30 - 09:15 AM',
-        room: 'Quiet Suite 1',
-        isCompleted: true,
-        status: 'completed',
-      ),
-      TherapySession(
-        id: 'ses_3',
-        studentName: 'Liam Davies',
-        studentCode: 'ST-2024-0042',
-        therapistName: 'Marcus Vance, OTR/L',
-        therapyType: 'Occupational Therapy',
-        dayOfWeek: 'Thursday',
-        time: '09:00 - 09:45 AM',
-        room: 'Sensory Gym B',
-        isCompleted: false,
-        status: 'in_progress', // Active right now!
-      ),
-      TherapySession(
-        id: 'ses_4',
-        studentName: 'Liam Davies',
-        studentCode: 'ST-2024-0042',
-        therapistName: 'Dr. Sarah Mitchell',
-        therapyType: 'Speech & Language',
-        dayOfWeek: 'Friday',
-        time: '08:30 - 09:15 AM',
-        room: 'Therapy Suite 3',
-        isCompleted: false,
-        status: 'scheduled',
-      ),
-    ];
-
+    // Initialize Center Announcements
     _announcements = const [
       CenterAnnouncement(
-        id: 'an_1',
-        title: 'Fall Sensory Exploration Fair',
-        content:
-            'Join us next Saturday from 10:00 AM - 1:00 PM for family sensory play, clinician Q&A, and adaptive social games.',
-        date: 'Today, 09:00 AM',
-        tag: 'Clinic Event',
+        id: 'ann_1',
+        title: 'Fall Sensory Exploration Workshop for Families',
+        content: 'Join our clinical team this Saturday at 10:00 AM for hands-on sensory diet techniques at home. Refreshments and supervised sensory play provided.',
+        date: 'Oct 15, 2026',
+        tag: 'Parent Workshop',
       ),
       CenterAnnouncement(
-        id: 'an_2',
-        title: 'Care Plan Review Reminders',
-        content:
-            'Quarterly review meetings with clinical supervisors are now open for scheduling through reception.',
-        date: 'Yesterday',
-        tag: 'Clinical Care',
+        id: 'ann_2',
+        title: 'New AAC Device Lending Library Opened',
+        content: 'Brightside has expanded our high-tech and low-tech communication board trial kits for registered families. Ask your lead therapist for checkout details.',
+        date: 'Oct 01, 2026',
+        tag: 'Clinic Resource',
       ),
     ];
   }
 }
-

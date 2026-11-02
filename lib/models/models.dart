@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 enum UserRole {
-  parent('Parent', Icons.family_restroom_outlined);
+  parent('Parent Portal', Icons.family_restroom_outlined),
+  therapist('Therapist Portal', Icons.medical_services_outlined);
 
   final String label;
   final IconData icon;
@@ -15,6 +16,17 @@ enum AppLanguage {
   final String label;
   final String code;
   const AppLanguage(this.label, this.code);
+}
+
+enum GoalProgressState {
+  notStarted('Not Started', Color(0xFF64748B)),
+  inProgress('In Progress', Color(0xFF3B82F6)),
+  consistent('Consistent', Color(0xFFF59E0B)),
+  achieved('Achieved', Color(0xFF10B981));
+
+  final String label;
+  final Color color;
+  const GoalProgressState(this.label, this.color);
 }
 
 class StudentAvatar {
@@ -165,9 +177,13 @@ class SessionNote {
   final String nextSessionFocus;
   final String overallProgress; // 'improved', 'stable', 'needs_attention'
   final List<SkillTarget> skillsTargets;
-  final String status; // 'approved', 'reviewed'
+  final String status; // 'approved', 'reviewed', 'draft'
   final bool parentVisible;
   final List<SessionFeedbackItem> feedbackList;
+
+  // Dual-view clinical additions
+  final String? clinicalNarrative;
+  final Map<String, dynamic>? rawMetrics;
 
   const SessionNote({
     required this.id,
@@ -191,6 +207,8 @@ class SessionNote {
     required this.status,
     this.parentVisible = true,
     this.feedbackList = const [],
+    this.clinicalNarrative,
+    this.rawMetrics,
   });
 
   SessionNote copyWith({
@@ -215,6 +233,8 @@ class SessionNote {
     String? status,
     bool? parentVisible,
     List<SessionFeedbackItem>? feedbackList,
+    String? clinicalNarrative,
+    Map<String, dynamic>? rawMetrics,
   }) {
     return SessionNote(
       id: id ?? this.id,
@@ -238,6 +258,8 @@ class SessionNote {
       status: status ?? this.status,
       parentVisible: parentVisible ?? this.parentVisible,
       feedbackList: feedbackList ?? this.feedbackList,
+      clinicalNarrative: clinicalNarrative ?? this.clinicalNarrative,
+      rawMetrics: rawMetrics ?? this.rawMetrics,
     );
   }
 }
@@ -282,6 +304,232 @@ class StudentRegistrationInfo {
   });
 }
 
+/// Care Plan Goal Model
+class CarePlanGoal {
+  final String id;
+  final String studentId;
+  final String title;
+  final String description;
+  final String domain; // 'Speech', 'Behavioral', 'Motor', 'Social'
+  final GoalProgressState state;
+  final double baselineScore;
+  final double currentScore;
+  final double targetScore;
+  final String targetCriteria; // e.g. "80% accuracy across 3 sessions"
+  final String lastEvaluatedDate;
+  final List<String> taskBreakdown;
+
+  const CarePlanGoal({
+    required this.id,
+    required this.studentId,
+    required this.title,
+    required this.description,
+    required this.domain,
+    required this.state,
+    required this.baselineScore,
+    required this.currentScore,
+    required this.targetScore,
+    required this.targetCriteria,
+    required this.lastEvaluatedDate,
+    required this.taskBreakdown,
+  });
+
+  CarePlanGoal copyWith({
+    String? id,
+    String? studentId,
+    String? title,
+    String? description,
+    String? domain,
+    GoalProgressState? state,
+    double? baselineScore,
+    double? currentScore,
+    double? targetScore,
+    String? targetCriteria,
+    String? lastEvaluatedDate,
+    List<String>? taskBreakdown,
+  }) {
+    return CarePlanGoal(
+      id: id ?? this.id,
+      studentId: studentId ?? this.studentId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      domain: domain ?? this.domain,
+      state: state ?? this.state,
+      baselineScore: baselineScore ?? this.baselineScore,
+      currentScore: currentScore ?? this.currentScore,
+      targetScore: targetScore ?? this.targetScore,
+      targetCriteria: targetCriteria ?? this.targetCriteria,
+      lastEvaluatedDate: lastEvaluatedDate ?? this.lastEvaluatedDate,
+      taskBreakdown: taskBreakdown ?? this.taskBreakdown,
+    );
+  }
+}
+
+/// Progress Badge Definition & Student Award
+class BadgeDefinition {
+  final String key;
+  final String name;
+  final String iconKey;
+  final String description;
+  final String category;
+  final Color badgeColor;
+
+  const BadgeDefinition({
+    required this.key,
+    required this.name,
+    required this.iconKey,
+    required this.description,
+    required this.category,
+    required this.badgeColor,
+  });
+}
+
+class StudentBadgeAward {
+  final String id;
+  final String studentId;
+  final String badgeKey;
+  final String badgeName;
+  final String badgeDescription;
+  final String therapistNote;
+  final String awardedDate;
+  final String weekStartDate;
+  final String weekEndDate;
+  final String therapistName;
+  final bool isCelebrated;
+
+  const StudentBadgeAward({
+    required this.id,
+    required this.studentId,
+    required this.badgeKey,
+    required this.badgeName,
+    required this.badgeDescription,
+    required this.therapistNote,
+    required this.awardedDate,
+    required this.weekStartDate,
+    required this.weekEndDate,
+    required this.therapistName,
+    this.isCelebrated = false,
+  });
+}
+
+/// Therapist Advice Item
+class TherapistAdviceItem {
+  final String id;
+  final String studentId;
+  final String title;
+  final String body;
+  final String relatedSkill;
+  final String date;
+  final String authorName;
+  final bool parentVisible;
+  final bool isArchived;
+
+  const TherapistAdviceItem({
+    required this.id,
+    required this.studentId,
+    required this.title,
+    required this.body,
+    required this.relatedSkill,
+    required this.date,
+    required this.authorName,
+    this.parentVisible = true,
+    this.isArchived = false,
+  });
+}
+
+/// Home Support Article Item
+class HomeSupportArticleItem {
+  final String id;
+  final String title;
+  final String category;
+  final String summary;
+  final String content;
+  final String readTimeMinutes;
+  final String? assignedToStudentId;
+  final String? therapistCustomNote;
+  final String? assignedDate;
+
+  const HomeSupportArticleItem({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.summary,
+    required this.content,
+    required this.readTimeMinutes,
+    this.assignedToStudentId,
+    this.therapistCustomNote,
+    this.assignedDate,
+  });
+}
+
+/// Pre-Session Preparation Data
+class SessionPreparationData {
+  final String sessionId;
+  final String studentId;
+  final bool isPrepared;
+  final String? preparedAt;
+  final List<String> selectedObjectiveIds;
+  final List<String> plannedActivities;
+  final List<String> selectedReinforcers;
+  final List<String> selectedMaterials;
+  final List<String> targetedVocabulary;
+  final String clinicalNotes;
+
+  const SessionPreparationData({
+    required this.sessionId,
+    required this.studentId,
+    this.isPrepared = false,
+    this.preparedAt,
+    this.selectedObjectiveIds = const [],
+    this.plannedActivities = const [],
+    this.selectedReinforcers = const [],
+    this.selectedMaterials = const [],
+    this.targetedVocabulary = const [],
+    this.clinicalNotes = '',
+  });
+
+  SessionPreparationData copyWith({
+    String? sessionId,
+    String? studentId,
+    bool? isPrepared,
+    String? preparedAt,
+    List<String>? selectedObjectiveIds,
+    List<String>? plannedActivities,
+    List<String>? selectedReinforcers,
+    List<String>? selectedMaterials,
+    List<String>? targetedVocabulary,
+    String? clinicalNotes,
+  }) {
+    return SessionPreparationData(
+      sessionId: sessionId ?? this.sessionId,
+      studentId: studentId ?? this.studentId,
+      isPrepared: isPrepared ?? this.isPrepared,
+      preparedAt: preparedAt ?? this.preparedAt,
+      selectedObjectiveIds: selectedObjectiveIds ?? this.selectedObjectiveIds,
+      plannedActivities: plannedActivities ?? this.plannedActivities,
+      selectedReinforcers: selectedReinforcers ?? this.selectedReinforcers,
+      selectedMaterials: selectedMaterials ?? this.selectedMaterials,
+      targetedVocabulary: targetedVocabulary ?? this.targetedVocabulary,
+      clinicalNotes: clinicalNotes ?? this.clinicalNotes,
+    );
+  }
+}
+
+/// Live Observation Tally Item
+class ObservationTally {
+  final String id;
+  final String label;
+  final String category;
+  int count;
+
+  ObservationTally({
+    required this.id,
+    required this.label,
+    required this.category,
+    this.count = 0,
+  });
+}
+
 class Student {
   final String id;
   final String code;
@@ -308,6 +556,10 @@ class Student {
   final List<String> allergies;
   final List<String> sensoryProfile;
   final List<String> reinforcers;
+
+  // Risk Level
+  final String riskLevel; // 'Low', 'Medium', 'High'
+  final double recentScoreChange; // e.g. +4.2%
 
   // Registration & Enrollment Info
   final StudentRegistrationInfo registrationInfo;
@@ -337,6 +589,8 @@ class Student {
     required this.reinforcers,
     required this.registrationInfo,
     this.notes = const [],
+    this.riskLevel = 'Low',
+    this.recentScoreChange = 4.5,
   });
 
   Student copyWith({
@@ -364,6 +618,8 @@ class Student {
     List<String>? sensoryProfile,
     List<String>? reinforcers,
     StudentRegistrationInfo? registrationInfo,
+    String? riskLevel,
+    double? recentScoreChange,
   }) {
     return Student(
       id: id ?? this.id,
@@ -390,12 +646,15 @@ class Student {
       sensoryProfile: sensoryProfile ?? this.sensoryProfile,
       reinforcers: reinforcers ?? this.reinforcers,
       registrationInfo: registrationInfo ?? this.registrationInfo,
+      riskLevel: riskLevel ?? this.riskLevel,
+      recentScoreChange: recentScoreChange ?? this.recentScoreChange,
     );
   }
 }
 
 class TherapySession {
   final String id;
+  final String studentId;
   final String studentName;
   final String studentCode;
   final String therapistName;
@@ -404,10 +663,21 @@ class TherapySession {
   final String time;
   final String room;
   final bool isCompleted;
-  final String status; // 'scheduled', 'checked_in', 'in_progress', 'completed', 'cancelled'
+  final String status; // 'scheduled', 'checked_in', 'in_progress', 'completed', 'postponed', 'cancelled'
+  
+  // Therapist execution metadata
+  final String preparationStatus; // 'not_started', 'draft', 'prepared'
+  final bool hasReport;
+  final String reportStatus; // 'none', 'draft', 'submitted', 'approved'
+  final String? actualStartTime;
+  final String? actualEndTime;
+  final String? postponementReason;
+  final String? internalNote;
+  final bool notifyParent;
 
   const TherapySession({
     required this.id,
+    this.studentId = 'std_1',
     required this.studentName,
     required this.studentCode,
     required this.therapistName,
@@ -417,7 +687,59 @@ class TherapySession {
     required this.room,
     this.isCompleted = false,
     this.status = 'scheduled',
+    this.preparationStatus = 'not_started',
+    this.hasReport = false,
+    this.reportStatus = 'none',
+    this.actualStartTime,
+    this.actualEndTime,
+    this.postponementReason,
+    this.internalNote,
+    this.notifyParent = false,
   });
+
+  TherapySession copyWith({
+    String? id,
+    String? studentId,
+    String? studentName,
+    String? studentCode,
+    String? therapistName,
+    String? therapyType,
+    String? dayOfWeek,
+    String? time,
+    String? room,
+    bool? isCompleted,
+    String? status,
+    String? preparationStatus,
+    bool? hasReport,
+    String? reportStatus,
+    String? actualStartTime,
+    String? actualEndTime,
+    String? postponementReason,
+    String? internalNote,
+    bool? notifyParent,
+  }) {
+    return TherapySession(
+      id: id ?? this.id,
+      studentId: studentId ?? this.studentId,
+      studentName: studentName ?? this.studentName,
+      studentCode: studentCode ?? this.studentCode,
+      therapistName: therapistName ?? this.therapistName,
+      therapyType: therapyType ?? this.therapyType,
+      dayOfWeek: dayOfWeek ?? this.dayOfWeek,
+      time: time ?? this.time,
+      room: room ?? this.room,
+      isCompleted: isCompleted ?? this.isCompleted,
+      status: status ?? this.status,
+      preparationStatus: preparationStatus ?? this.preparationStatus,
+      hasReport: hasReport ?? this.hasReport,
+      reportStatus: reportStatus ?? this.reportStatus,
+      actualStartTime: actualStartTime ?? this.actualStartTime,
+      actualEndTime: actualEndTime ?? this.actualEndTime,
+      postponementReason: postponementReason ?? this.postponementReason,
+      internalNote: internalNote ?? this.internalNote,
+      notifyParent: notifyParent ?? this.notifyParent,
+    );
+  }
 }
 
 class CenterAnnouncement {
@@ -435,4 +757,3 @@ class CenterAnnouncement {
     required this.tag,
   });
 }
-
