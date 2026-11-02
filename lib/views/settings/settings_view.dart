@@ -21,7 +21,6 @@ class SettingsView extends StatelessWidget {
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
     final child = appState.selectedStudent;
-    final isTherapist = appState.currentRole == UserRole.therapist;
 
     return Scaffold(
       appBar: AppBar(
@@ -36,7 +35,7 @@ class SettingsView extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         children: [
-          // Account & Portal Switcher Card
+          // Parent Account Summary Card
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -44,89 +43,55 @@ class SettingsView extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: borderCol, width: 1),
             ),
-            child: Column(
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundColor: AppColors.accent.withValues(alpha: 0.18),
-                      child: Icon(
-                        isTherapist ? Icons.medical_services_outlined : Icons.family_restroom_outlined,
-                        size: 28,
-                        color: AppColors.accentDark,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            isTherapist ? 'Therapist Account' : 'Parent Account',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: textPrim,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            isTherapist ? 'dr.sarah@brightside.org' : 'parent@brightside.org',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              color: textMuted,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.accent.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              isTherapist ? 'Specialist: Speech & Language' : 'Linked Child: ${child.name}',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.accentDark,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                CircleAvatar(
+                  radius: 30,
+                  backgroundColor: AppColors.accent.withValues(alpha: 0.18),
+                  child: const Icon(
+                    Icons.family_restroom_outlined,
+                    size: 28,
+                    color: AppColors.accentDark,
+                  ),
                 ),
-                const SizedBox(height: 16),
-                const Divider(height: 1),
-                const SizedBox(height: 12),
-                // 1-Tap Portal Switcher Button
-                ElevatedButton.icon(
-                  onPressed: () {
-                    appState.toggleRole();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          isTherapist
-                              ? 'Switched to Parent Companion Portal'
-                              : 'Switched to Therapist Clinical Portal',
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Eleanor Davies',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: textPrim,
                         ),
                       ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  icon: const Icon(Icons.swap_horiz, size: 20),
-                  label: Text(
-                    isTherapist ? 'Switch to Parent Portal' : 'Switch to Therapist Portal',
-                    style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700),
+                      const SizedBox(height: 2),
+                      Text(
+                        'eleanor.davies@brightside.org',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.accent.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'Linked Child: ${child.name}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.accentDark,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -199,7 +164,7 @@ class SettingsView extends StatelessWidget {
           // Preferences & Theme
           const CleanSectionHeader(
             title: 'Appearance & System',
-            subtitle: '60-30-10 palette and display configuration',
+            subtitle: 'Language, theme and display configuration',
           ),
           const SizedBox(height: 8),
 
@@ -211,6 +176,39 @@ class SettingsView extends StatelessWidget {
             ),
             child: Column(
               children: [
+                ListTile(
+                  leading: const Icon(Icons.translate_outlined, color: AppColors.accentDark),
+                  title: Text(
+                    'App Language',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: textPrim,
+                    ),
+                  ),
+                  subtitle: Text(
+                    appState.language == AppLanguage.english ? 'English' : 'አማርኛ (Amharic)',
+                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
+                  ),
+                  trailing: OutlinedButton(
+                    onPressed: () {
+                      final next = appState.language == AppLanguage.english
+                          ? AppLanguage.amharic
+                          : AppLanguage.english;
+                      appState.setLanguage(next);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      side: BorderSide(color: borderCol),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    child: Text(
+                      appState.language == AppLanguage.english ? 'Switch to አማ' : 'Switch to EN',
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.accentDark),
+                    ),
+                  ),
+                ),
+                Divider(color: borderCol, height: 1),
                 SwitchListTile(
                   secondary: Icon(
                     isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
@@ -233,8 +231,8 @@ class SettingsView extends StatelessWidget {
                   onChanged: (val) => appState.toggleTheme(),
                 ),
                 Divider(color: borderCol, height: 1),
-                ListTile(
-                  leading: const Icon(Icons.notifications_outlined, color: AppColors.accentDark),
+                SwitchListTile(
+                  secondary: const Icon(Icons.notifications_outlined, color: AppColors.accentDark),
                   title: Text(
                     'Session Reminders',
                     style: GoogleFonts.plusJakartaSans(
@@ -247,11 +245,9 @@ class SettingsView extends StatelessWidget {
                     'Receive 1-hour pre-session notifications',
                     style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
                   ),
-                  trailing: Switch(
-                    value: true,
-                    activeThumbColor: AppColors.accent,
-                    onChanged: (val) {},
-                  ),
+                  value: true,
+                  activeThumbColor: AppColors.accent,
+                  onChanged: (val) {},
                 ),
               ],
             ),
@@ -316,7 +312,7 @@ class SettingsView extends StatelessWidget {
           // Version badge
           Center(
             child: Text(
-              'Brightside Companion v1.0.0\nDual Portal: Parent & Therapist Architecture',
+              'Brightside Parent Companion v1.0.0\nDedicated Family Care & Progress Monitoring',
               textAlign: TextAlign.center,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,

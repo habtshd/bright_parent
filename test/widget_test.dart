@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:bright_parent/main.dart';
-import 'package:bright_parent/models/models.dart';
 import 'package:bright_parent/providers/app_state.dart';
 import 'package:bright_parent/views/main_shell.dart';
 
@@ -30,29 +29,6 @@ void main() {
     expect(find.text('Notes'), findsOneWidget);
     expect(find.text('Progress'), findsOneWidget);
     expect(find.text('Student'), findsOneWidget);
-    expect(find.text('Schedule'), findsOneWidget);
-  });
-
-  testWidgets('Brightside App switches to Therapist Portal shell with dedicated navigation', (WidgetTester tester) async {
-    final appState = AppState();
-    await tester.pumpWidget(
-      ChangeNotifierProvider.value(
-        value: appState,
-        child: const MaterialApp(
-          home: MainShell(),
-        ),
-      ),
-    );
-
-    // Switch role to Therapist
-    appState.setRole(UserRole.therapist);
-    await tester.pumpAndSettle();
-
-    // Verify Therapist bottom navigation bar items render
-    expect(find.text('Agenda'), findsOneWidget);
-    expect(find.text('Students'), findsOneWidget);
-    expect(find.text('Clinical Notes'), findsOneWidget);
-    expect(find.text('Care Plans'), findsOneWidget);
     expect(find.text('Schedule'), findsOneWidget);
   });
 }

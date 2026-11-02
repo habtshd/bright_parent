@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
-import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/common_widgets.dart';
 import '../avatar_picker_dialog.dart';
@@ -57,28 +56,6 @@ class ParentHomeView extends StatelessWidget {
           ],
         ),
         actions: [
-          // 1-Tap Portal Switcher Pill
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: TextButton.icon(
-              onPressed: () => appState.toggleRole(),
-              style: TextButton.styleFrom(
-                backgroundColor: AppColors.accent.withValues(alpha: 0.15),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              icon: const Icon(Icons.medical_services_outlined, size: 14, color: AppColors.accentDark),
-              label: Text(
-                'Therapist',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.accentDark,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
           // Language Switcher Badge Button
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
