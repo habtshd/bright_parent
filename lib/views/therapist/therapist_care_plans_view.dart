@@ -72,7 +72,7 @@ class TherapistCarePlansView extends StatelessWidget {
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textPrim),
                         ),
                         Text(
-                          '${appState.selectedStudent.programName}',
+                          appState.selectedStudent.programName,
                           style: TextStyle(fontSize: 10, color: textMuted),
                         ),
                       ],
@@ -407,7 +407,6 @@ class TherapistCarePlansView extends StatelessWidget {
                     const Text('Select Badge Category:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     ...appState.badgeDefinitions.map((b) {
-                      final isSelected = b.key == selectedBadgeKey;
                       return RadioListTile<String>(
                         value: b.key,
                         groupValue: selectedBadgeKey,

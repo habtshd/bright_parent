@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
-import '../../models/models.dart';
 import '../../providers/app_state.dart';
 
 class TherapistReportsView extends StatefulWidget {

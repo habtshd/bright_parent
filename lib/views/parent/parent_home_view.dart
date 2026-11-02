@@ -8,6 +8,10 @@ import '../../widgets/common_widgets.dart';
 import '../avatar_picker_dialog.dart';
 import 'session_note_detail_view.dart';
 import 'ask_question_modal.dart';
+import 'child_journey_timeline_widget.dart';
+import 'parent_badge_celebration_widget.dart';
+import 'parent_care_team_card.dart';
+import 'parent_advice_feed_card.dart';
 
 class ParentHomeView extends StatelessWidget {
   const ParentHomeView({super.key});
@@ -25,6 +29,9 @@ class ParentHomeView extends StatelessWidget {
     final child = appState.selectedStudent;
     final breakdown = child.therapyBreakdown;
     final latestNote = appState.latestApprovedNote;
+    final activeAward = appState.latestBadgeForSelectedStudent;
+    final adviceList = appState.adviceForSelectedStudent;
+    final assignedArticles = appState.assignedArticlesForSelectedStudent;
 
     return Scaffold(
       appBar: AppBar(
@@ -50,6 +57,28 @@ class ParentHomeView extends StatelessWidget {
           ],
         ),
         actions: [
+          // 1-Tap Portal Switcher Pill
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: TextButton.icon(
+              onPressed: () => appState.toggleRole(),
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.accent.withValues(alpha: 0.15),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              icon: const Icon(Icons.medical_services_outlined, size: 14, color: AppColors.accentDark),
+              label: Text(
+                'Therapist',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.accentDark,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
           // Language Switcher Badge Button
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
@@ -89,7 +118,7 @@ class ParentHomeView extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         children: [
-          // 1. Multi-Child Selector Chips (If multiple children linked to parent)
+          // 1. Multi-Child Selector Chips
           if (appState.students.length > 1) ...[
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -105,7 +134,7 @@ class ParentHomeView extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.accent.withOpacity(0.18)
+                              ? AppColors.accent.withValues(alpha: 0.18)
                               : surfaceCol,
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
@@ -149,7 +178,7 @@ class ParentHomeView extends StatelessWidget {
               border: Border.all(color: borderCol, width: 1.2),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
@@ -165,7 +194,7 @@ class ParentHomeView extends StatelessWidget {
                       onTap: () => AvatarPickerDialog.show(context, child),
                       child: Stack(
                         children: [
-                          AvatarBadge(avatar: child.avatar, size: 54),
+                          AvatarBadge(avatar: child.avatar, size: 56),
                           Positioned(
                             bottom: 0,
                             right: 0,
@@ -208,7 +237,7 @@ class ParentHomeView extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: AppColors.accent.withOpacity(0.14),
+                              color: AppColors.accent.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -245,7 +274,13 @@ class ParentHomeView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // 3. Upcoming Session Card with Live Status Badge
+          // 3. Weekly Progress Badge Celebration Widget
+          if (activeAward != null) ...[
+            ParentBadgeCelebrationWidget(award: activeAward),
+            const SizedBox(height: 16),
+          ],
+
+          // 4. Upcoming Session Card with Live Status Badge
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
@@ -264,7 +299,7 @@ class ParentHomeView extends StatelessWidget {
                         const Icon(Icons.event_available, color: AppColors.accentDark, size: 18),
                         const SizedBox(width: 8),
                         Text(
-                          'Upcoming Session',
+                          'Upcoming Session Spotlight',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w700,
@@ -338,7 +373,25 @@ class ParentHomeView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // 4. Quick Student Progress Snapshot Card
+          // 5. Child Journey Timeline
+          ChildJourneyTimelineWidget(
+            student: child,
+            activeAward: activeAward,
+          ),
+          const SizedBox(height: 16),
+
+          // 6. Multidisciplinary Care Team
+          ParentCareTeamCard(student: child),
+          const SizedBox(height: 16),
+
+          // 7. Therapist Advice & Home Support Library
+          ParentAdviceFeedCard(
+            adviceList: adviceList,
+            articles: assignedArticles,
+          ),
+          const SizedBox(height: 16),
+
+          // 8. Quick Student Progress Snapshot Card
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
@@ -366,7 +419,7 @@ class ParentHomeView extends StatelessWidget {
                         ),
                       ],
                     ),
-                    OverallProgressBadge(progress: 'improved', compact: true),
+                    const OverallProgressBadge(progress: 'improved', compact: true),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -422,7 +475,7 @@ class ParentHomeView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // 5. Latest Session Note Card (Replaces Session Report)
+          // 9. Latest Session Note Card
           if (latestNote != null) ...[
             Container(
               padding: const EdgeInsets.all(18),
@@ -432,7 +485,7 @@ class ParentHomeView extends StatelessWidget {
                 border: Border.all(color: borderCol),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
+                    color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
@@ -493,7 +546,7 @@ class ParentHomeView extends StatelessWidget {
                             : const Color(0xFFFFFBEB),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: AppColors.accent.withOpacity(0.3),
+                          color: AppColors.accent.withValues(alpha: 0.3),
                           width: 1,
                         ),
                       ),
@@ -581,7 +634,7 @@ class ParentHomeView extends StatelessWidget {
             const SizedBox(height: 16),
           ],
 
-          // 6. Clinic Announcements
+          // 10. Clinic Announcements
           if (appState.announcements.isNotEmpty) ...[
             Container(
               padding: const EdgeInsets.all(16),
@@ -595,7 +648,7 @@ class ParentHomeView extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.accent.withOpacity(0.14),
+                      color: AppColors.accent.withValues(alpha: 0.14),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.campaign_outlined, color: AppColors.accentDark, size: 20),
@@ -629,7 +682,7 @@ class ParentHomeView extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
           ],
         ],
       ),
@@ -664,9 +717,9 @@ class ParentHomeView extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.12),
+          color: color.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color.withOpacity(0.25)),
+          border: Border.all(color: color.withValues(alpha: 0.25)),
         ),
         child: Column(
           children: [

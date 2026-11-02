@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/common_widgets.dart';
 import '../avatar_picker_dialog.dart';
@@ -20,6 +21,7 @@ class SettingsView extends StatelessWidget {
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
     final child = appState.selectedStudent;
+    final isTherapist = appState.currentRole == UserRole.therapist;
 
     return Scaffold(
       appBar: AppBar(
@@ -34,7 +36,7 @@ class SettingsView extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         children: [
-          // Profile Summary Card for Parent
+          // Account & Portal Switcher Card
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -42,58 +44,89 @@ class SettingsView extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: borderCol, width: 1),
             ),
-            child: Row(
+            child: Column(
               children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundColor: AppColors.accent.withValues(alpha: 0.18),
-                  child: Text(
-                    'P',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.accentDark,
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 30,
+                      backgroundColor: AppColors.accent.withValues(alpha: 0.18),
+                      child: Icon(
+                        isTherapist ? Icons.medical_services_outlined : Icons.family_restroom_outlined,
+                        size: 28,
+                        color: AppColors.accentDark,
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Parent Account',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: textPrim,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'parent@brightside.org',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          color: textMuted,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: AppColors.accent.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'Child: ${child.name}',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.accentDark,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isTherapist ? 'Therapist Account' : 'Parent Account',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: textPrim,
+                            ),
                           ),
+                          const SizedBox(height: 2),
+                          Text(
+                            isTherapist ? 'dr.sarah@brightside.org' : 'parent@brightside.org',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              color: textMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              isTherapist ? 'Specialist: Speech & Language' : 'Linked Child: ${child.name}',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.accentDark,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Divider(height: 1),
+                const SizedBox(height: 12),
+                // 1-Tap Portal Switcher Button
+                ElevatedButton.icon(
+                  onPressed: () {
+                    appState.toggleRole();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          isTherapist
+                              ? 'Switched to Parent Companion Portal'
+                              : 'Switched to Therapist Clinical Portal',
                         ),
                       ),
-                    ],
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    minimumSize: const Size.fromHeight(44),
+                  ),
+                  icon: const Icon(Icons.swap_horiz, size: 20),
+                  label: Text(
+                    isTherapist ? 'Switch to Parent Portal' : 'Switch to Therapist Portal',
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -196,7 +229,7 @@ class SettingsView extends StatelessWidget {
                     style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
                   ),
                   value: isDark,
-                  activeColor: AppColors.accent,
+                  activeThumbColor: AppColors.accent,
                   onChanged: (val) => appState.toggleTheme(),
                 ),
                 Divider(color: borderCol, height: 1),
@@ -216,7 +249,7 @@ class SettingsView extends StatelessWidget {
                   ),
                   trailing: Switch(
                     value: true,
-                    activeColor: AppColors.accent,
+                    activeThumbColor: AppColors.accent,
                     onChanged: (val) {},
                   ),
                 ),
@@ -283,7 +316,7 @@ class SettingsView extends StatelessWidget {
           // Version badge
           Center(
             child: Text(
-              'Brightside Parent Companion v1.0.0\nSecure & Child-First Care',
+              'Brightside Companion v1.0.0\nDual Portal: Parent & Therapist Architecture',
               textAlign: TextAlign.center,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,
