@@ -371,10 +371,10 @@ class AppState extends ChangeNotifier {
   bool _isAuthenticated = true;
   bool get isAuthenticated => _isAuthenticated;
 
-  String _parentName = 'Eleanor Davies';
+  String _parentName = 'habte';
   String get parentName => _parentName;
 
-  String _parentEmail = 'eleanor.davies@brightside.org';
+  String _parentEmail = 'habte@brightside.org';
   String get parentEmail => _parentEmail;
 
   Future<bool> login(String identifier, String password) async {
@@ -856,15 +856,15 @@ class AppState extends ChangeNotifier {
     final demoRegistration = const StudentRegistrationInfo(
       studentCode: 'ST-2024-0042',
       enrollmentDate: 'September 15, 2024',
-      enrollmentStatus: 'Active Enrolled',
+      enrollmentStatus: 'Inactive',
       carePlanCycle: 'Cycle 3 (2026 - 2027)',
-      primaryParentName: 'Eleanor Davies',
-      parentRelationship: 'Mother',
+      primaryParentName: 'habte',
+      parentRelationship: 'Parent',
       parentPhone: '+1 (555) 234-8901',
-      parentEmail: 'eleanor.davies@brightside.org',
-      emergencyContactName: 'Robert Davies (Father)',
+      parentEmail: 'habte@brightside.org',
+      emergencyContactName: 'Family Contact',
       emergencyContactPhone: '+1 (555) 234-8902',
-      leadTherapist: 'Dr. Sarah Mitchell, Ph.D., CCC-SLP',
+      leadTherapist: 'Sara',
       supervisingDirector: 'Dr. Alan Richardson, BCBA-D',
       room: 'Therapy Suite 3',
       weeklyFrequency: '3 sessions / week (4.5 hrs total)',
@@ -876,88 +876,59 @@ class AppState extends ChangeNotifier {
     final demoStudent = Student(
       id: 'std_demo',
       code: 'ST-2024-0042',
-      name: 'Liam Davies',
+      name: 'habtemariam',
       avatar: _availableAvatars[0],
-      progressPercent: 0.78,
-      totalReports: 12,
-      nextSession: 'Thu, Oct 18 â€¢ 08:30 - 10:00 AM',
-      therapistName: 'Dr. Sarah Mitchell',
-      programName: 'Behavioral & Sensory Integration Program',
-      dob: 'April 12, 2022',
-      age: '4 yrs 2 mos',
+      progressPercent: 0.20,
+      totalReports: 0,
+      nextSession: 'No sessions today',
+      therapistName: 'Sara',
+      programName: 'Pediatric Care Program',
+      dob: 'April 12, 2013',
+      age: '13',
       gender: 'Male',
-      primaryDiagnosis: 'Autism Spectrum Disorder (Level 1)',
-      secondaryDiagnosis: 'Expressive Language Delay',
-      supportLevel: 'Level 1 (Requiring Structured Support)',
+      primaryDiagnosis: 'Autism spectrum',
+      secondaryDiagnosis: '',
+      supportLevel: 'Inactive',
       riskLevel: 'Low',
-      recentScoreChange: 4.8,
-      medicalPrecautions: const [
-        'Rescue inhaler protocol kept for weather-induced asthma.',
-        'Seizure precaution monitoring on file (No events past 18 months).',
-      ],
-      allergies: const [
-        'Severe Peanut Allergy (EpiPen kept in clinic emergency cabinet).',
-      ],
-      sensoryProfile: const [
-        'Auditory sensitivity: Dislikes sudden bells/alarms; uses noise-canceling ear defenders during drills.',
-        'Proprioceptive seeker: Calms quickly with 10-minute weighted lap blanket during seated work.',
-        'Visual processing strength: Highly motivated by PECS cards and pictorial timers.',
-      ],
-      reinforcers: const [
-        'Wooden train tracks & magnetic locomotives',
-        'Bubble blowing wand & kinetic sensory sand',
-      ],
+      recentScoreChange: 0.0,
+      medicalPrecautions: const [],
+      allergies: const [],
+      sensoryProfile: const [],
+      reinforcers: const [],
       registrationInfo: demoRegistration,
       therapyBreakdown: const TherapyBreakdown(
-        speech: 82.0,
-        behavioral: 74.0,
-        academic: 68.0,
-        maintenance: 88.0,
+        speech: 20.0,
+        behavioral: 20.0,
+        academic: 20.0,
+        maintenance: 20.0,
       ),
       progressHistory: const [
-        ProgressPoint(sessionIndex: 1, label: 'Wk 1', score: 45, date: 'Sep 05'),
-        ProgressPoint(sessionIndex: 2, label: 'Wk 2', score: 52, date: 'Sep 12'),
-        ProgressPoint(sessionIndex: 3, label: 'Wk 3', score: 58, date: 'Sep 19'),
-        ProgressPoint(sessionIndex: 4, label: 'Wk 4', score: 64, date: 'Sep 26'),
-        ProgressPoint(sessionIndex: 5, label: 'Wk 5', score: 71, date: 'Oct 03'),
-        ProgressPoint(sessionIndex: 6, label: 'Wk 6', score: 78, date: 'Oct 10'),
+        ProgressPoint(sessionIndex: 1, label: 'Wk 1', score: 20, date: 'Sep 05'),
       ],
-      milestones: const [
-        Milestone(
-          id: 'm1',
-          title: 'Uses 2-3 Word Combinations Spontaneously',
-          description: 'Independently expresses desires (more bubbles, go outside) across clinical trials.',
-          isCompleted: true,
-          date: 'Oct 08, 2026',
-          category: 'Speech Therapy',
-        ),
-      ],
+      milestones: const [],
     );
 
     _students = [demoStudent];
     _selectedStudent = demoStudent;
+    _parentName = 'habte';
 
     _dashboardData = const ParentDashboardData(
-      parentName: 'Eleanor Davies',
+      parentName: 'habte',
       child: ParentChildSummary(
         id: 'std_demo',
-        fullName: 'Liam Davies',
-        firstName: 'Liam',
-        lastName: 'Davies',
-        age: 4,
-        status: 'Active Therapy',
-        progressMessage: 'Making steady progress ðŸŒ±',
-        therapyFocus: ['Speech Therapy', 'ABA Support', 'Sensory Play'],
+        fullName: 'habtemariam',
+        firstName: 'habtemariam',
+        lastName: '',
+        age: 13,
+        status: 'Inactive',
+        progressMessage: 'Care plan on file',
+        therapyFocus: ['Autism spectrum Support'],
       ),
-      upcomingSession: ParentUpcomingSession(
-        id: 'sess_1',
-        serviceName: 'Speech & Language Therapy',
-        sessionDate: 'Tomorrow',
-        formattedTime: '08:30 AM',
-        therapistName: 'Dr. Sarah Mitchell',
-        location: 'Therapy Suite 3',
-        status: 'scheduled',
-      ),
+      upcomingSession: null,
+      attendanceRate: 20,
+      upcomingSessionsCount: 0,
+      unreadMessagesCount: 0,
+      recentReportsCount: 0,
       latestReport: ParentReportPreview(
         id: 'sn_1',
         title: 'Weekly Speech & Manding Progress',

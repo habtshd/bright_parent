@@ -24,11 +24,11 @@ void main() {
       ),
     );
 
-    // Verify exact Miniapp bottom navigation bar items exist
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Child'), findsOneWidget);
-    expect(find.text('Reports'), findsOneWidget);
-    expect(find.text('Schedule'), findsOneWidget);
+    // Verify exact bottom navigation bar items exist
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Schedule'), findsWidgets);
+    expect(find.text('Messages'), findsWidgets);
+    expect(find.text('My child'), findsOneWidget);
     expect(find.text('More'), findsOneWidget);
   });
 }

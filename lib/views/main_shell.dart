@@ -5,8 +5,8 @@ import 'package:provider/provider.dart';
 import '../core/theme/app_colors.dart';
 import '../providers/app_state.dart';
 import 'parent/parent_home_view.dart';
+import 'parent/parent_messages_view.dart';
 import 'parent/student_profile_view.dart';
-import 'parent/session_notes_view.dart';
 import 'schedule/schedule_view.dart';
 import 'settings/settings_view.dart';
 
@@ -22,9 +22,9 @@ class _MainShellState extends State<MainShell> {
 
   final List<Widget> _pages = const [
     ParentHomeView(),
-    StudentProfileView(),
-    SessionNotesView(),
     ScheduleView(),
+    ParentMessagesView(),
+    StudentProfileView(),
     SettingsView(),
   ];
 
@@ -32,15 +32,36 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final navBg = isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
-    final borderCol = isDark ? const Color(0xFF222222) : AppColors.lightBorder;
+    final navBg = isDark ? AppColors.darkBg : const Color(0xFFFFFFFF);
+    final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final inactiveCol = isDark ? AppColors.darkTextMuted : const Color(0xFF64748B);
 
     final navItems = [
-      {'label': appState.translate('Home', 'መነሻ'), 'icon': Icons.home_filled, 'unselectedIcon': Icons.home_outlined},
-      {'label': appState.translate('Child', 'ልጅ'), 'icon': Icons.favorite_rounded, 'unselectedIcon': Icons.favorite_outline_rounded},
-      {'label': appState.translate('Reports', 'ሪፖርቶች'), 'icon': Icons.description_rounded, 'unselectedIcon': Icons.description_outlined},
-      {'label': appState.translate('Schedule', 'መርሐግብር'), 'icon': Icons.calendar_today_rounded, 'unselectedIcon': Icons.calendar_today_outlined},
-      {'label': appState.translate('More', 'ተጨማሪ'), 'icon': Icons.more_horiz_rounded, 'unselectedIcon': Icons.more_horiz_rounded},
+      {
+        'label': appState.translate('Home', 'መነሻ'),
+        'icon': Icons.home_rounded,
+        'unselectedIcon': Icons.home_outlined,
+      },
+      {
+        'label': appState.translate('Schedule', 'መርሐግብር'),
+        'icon': Icons.calendar_today_rounded,
+        'unselectedIcon': Icons.calendar_today_outlined,
+      },
+      {
+        'label': appState.translate('Messages', 'መልእክቶች'),
+        'icon': Icons.chat_bubble_rounded,
+        'unselectedIcon': Icons.chat_bubble_outline_rounded,
+      },
+      {
+        'label': appState.translate('My child', 'ልጄ'),
+        'icon': Icons.person_rounded,
+        'unselectedIcon': Icons.person_outline_rounded,
+      },
+      {
+        'label': appState.translate('More', 'ተጨማሪ'),
+        'icon': Icons.menu_rounded,
+        'unselectedIcon': Icons.menu_rounded,
+      },
     ];
 
     return Scaffold(
@@ -50,19 +71,19 @@ class _MainShellState extends State<MainShell> {
       ),
       bottomNavigationBar: Container(
         padding: EdgeInsets.only(
-          left: 10,
-          right: 10,
+          left: 12,
+          right: 12,
           top: 10,
-          bottom: math.max(MediaQuery.of(context).padding.bottom, 22.0),
+          bottom: math.max(MediaQuery.of(context).padding.bottom, 16.0),
         ),
         decoration: BoxDecoration(
           color: navBg,
           border: Border(top: BorderSide(color: borderCol, width: 1.2)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.6 : 0.08),
-              blurRadius: 24,
-              offset: const Offset(0, -4),
+              color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.08),
+              blurRadius: 18,
+              offset: const Offset(0, -3),
             ),
           ],
         ),
@@ -79,41 +100,27 @@ class _MainShellState extends State<MainShell> {
                 onTap: () {
                   setState(() => _currentIndex = index);
                 },
-                borderRadius: BorderRadius.circular(18),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isActive ? 14 : 10,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isActive ? AppColors.accent : Colors.transparent,
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: isActive
-                        ? [
-                            BoxShadow(
-                              color: AppColors.accent.withValues(alpha: 0.28),
-                              blurRadius: 12,
-                              offset: const Offset(0, 3),
-                            ),
-                          ]
-                        : null,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         (isActive ? item['icon'] : item['unselectedIcon']) as IconData,
-                        size: 20,
-                        color: isActive ? Colors.black : (isDark ? const Color(0xFF888888) : const Color(0xFF64748B)),
+                        size: 22,
+                        color: isActive ? AppColors.accent : inactiveCol,
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
                       Text(
                         item['label'] as String,
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 10.5,
-                          fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
-                          color: isActive ? Colors.black : (isDark ? const Color(0xFF888888) : const Color(0xFF64748B)),
+                          fontSize: 11,
+                          fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                          color: isActive ? AppColors.accent : inactiveCol,
                         ),
                       ),
                     ],

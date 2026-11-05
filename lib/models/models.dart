@@ -977,6 +977,10 @@ class ParentDashboardData {
   final ParentUpcomingSession? upcomingSession;
   final List<ParentProgressHighlight> recentProgress;
   final ParentReportPreview? latestReport;
+  final int attendanceRate;
+  final int upcomingSessionsCount;
+  final int unreadMessagesCount;
+  final int recentReportsCount;
 
   const ParentDashboardData({
     required this.parentName,
@@ -985,6 +989,10 @@ class ParentDashboardData {
     this.upcomingSession,
     this.recentProgress = const [],
     this.latestReport,
+    this.attendanceRate = 20,
+    this.upcomingSessionsCount = 0,
+    this.unreadMessagesCount = 0,
+    this.recentReportsCount = 0,
   });
 
   factory ParentDashboardData.fromJson(Map<String, dynamic> json) {
@@ -997,8 +1005,10 @@ class ParentDashboardData {
       }
     }
 
+    final summaryMap = json['summary'] is Map<String, dynamic> ? json['summary'] as Map<String, dynamic> : null;
+
     return ParentDashboardData(
-      parentName: json['parentName']?.toString() ?? 'Parent Guardian',
+      parentName: json['parentName']?.toString() ?? 'habte',
       parentAvatarUrl: json['parentAvatarUrl']?.toString(),
       child: json['child'] != null && json['child'] is Map<String, dynamic>
           ? ParentChildSummary.fromJson(json['child'] as Map<String, dynamic>)
@@ -1010,6 +1020,10 @@ class ParentDashboardData {
       latestReport: json['latestReport'] != null && json['latestReport'] is Map<String, dynamic>
           ? ParentReportPreview.fromJson(json['latestReport'] as Map<String, dynamic>)
           : null,
+      attendanceRate: (summaryMap?['attendanceRate'] as num?)?.toInt() ?? (json['attendanceRate'] as num?)?.toInt() ?? 20,
+      upcomingSessionsCount: (summaryMap?['upcomingSessionsCount'] as num?)?.toInt() ?? (json['upcomingSessionsCount'] as num?)?.toInt() ?? 0,
+      unreadMessagesCount: (summaryMap?['unreadMessagesCount'] as num?)?.toInt() ?? (json['unreadMessagesCount'] as num?)?.toInt() ?? 0,
+      recentReportsCount: (summaryMap?['recentReportsCount'] as num?)?.toInt() ?? (json['recentReportsCount'] as num?)?.toInt() ?? 0,
     );
   }
 }
