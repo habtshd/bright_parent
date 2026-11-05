@@ -46,9 +46,9 @@ class _StudentProfileViewState extends State<StudentProfileView> {
         bottom: false,
         child: Column(
           children: [
-            // 1. Static Top Header: [Back Arrow] My child ... [Bell]
+            // Static Top Header: [Back Arrow] My child ... [Bell]
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
               color: bgCol,
               child: Row(
                 children: [
@@ -94,13 +94,13 @@ class _StudentProfileViewState extends State<StudentProfileView> {
             // Scrollable Content
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 children: [
                   // 2. Child Selector Chips Row (habtemariam / Simeon)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: students.map((s) {
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: students.map((s) {
                   final isSelected = s.id == child.id;
                   final sParts = s.name.trim().split(RegExp(r'\s+'));
                   final firstName = sParts.isNotEmpty ? sParts[0] : s.name;
@@ -494,7 +494,7 @@ class _StudentProfileViewState extends State<StudentProfileView> {
   ),
 ),
 );
-}
+  }
 
   // ── Session Note Card (Matches screenshot exactly) ──────────────────────────
   Widget _buildSessionNoteCard(

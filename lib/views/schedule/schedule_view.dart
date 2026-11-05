@@ -53,9 +53,9 @@ class _ScheduleViewState extends State<ScheduleView> {
         bottom: false,
         child: Column(
           children: [
-            // 1. Static Top Header: [Back Arrow] Schedule ... [Action Icon]
+            // Static Top Header: [Back Arrow] Schedule ... [Action Icon]
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
               color: bgCol,
               child: Row(
                 children: [
@@ -101,7 +101,7 @@ class _ScheduleViewState extends State<ScheduleView> {
             // Scrollable Content
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 children: [
                   // 2. Perspective Toggle: Clinical | Parents
             Row(
@@ -437,5 +437,5 @@ class _ScheduleViewState extends State<ScheduleView> {
   ),
 ),
 );
-}
+  }
 }

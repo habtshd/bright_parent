@@ -124,9 +124,9 @@ class _SessionNotesViewState extends State<SessionNotesView> {
         bottom: false,
         child: Column(
           children: [
-            // 1. Static Top Header: [Back Arrow] Reports ... [Action Icon]
+            // Static Top Header: [Back Arrow] Reports ... [Action Icon]
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
               color: bgCol,
               child: Row(
                 children: [
@@ -172,7 +172,7 @@ class _SessionNotesViewState extends State<SessionNotesView> {
             // Scrollable Content
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 children: [
                   // 2. Student Selector Dropdown Box
             InkWell(
@@ -437,7 +437,7 @@ class _SessionNotesViewState extends State<SessionNotesView> {
   ),
 ),
 );
-}
+  }
 
   // ── Feature Card Builder ────────────────────────────────────────────────────
   Widget _buildFeatureCard({

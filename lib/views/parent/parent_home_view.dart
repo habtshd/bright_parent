@@ -44,9 +44,9 @@ class ParentHomeView extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            // 1. Static Top App Bar: [Icon + Brightside]  ...  [Bell + Avatar Circle 'H']
+            // Static Top App Bar: [Icon + Brightside]  ...  [Bell + Avatar Circle 'H']
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
               color: bgCol,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -121,40 +121,40 @@ class ParentHomeView extends StatelessWidget {
               ),
             ),
 
-            // Scrollable Body Content
+            // Scrollable Content
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => appState.loadParentData(),
                 color: AppColors.accent,
                 backgroundColor: surfaceCol,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                   children: [
                     // 2. Greeting Header: "Good morning" / "habte's dashboard"
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Good morning',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: textMuted,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Good morning',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                            color: textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "${parentName.toLowerCase()}'s dashboard",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 25,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                            color: textPrim,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    "${parentName.toLowerCase()}'s dashboard",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 25,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                      color: textPrim,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
+                    const SizedBox(height: 18),
 
               // 3. Child Overview Card
               InkWell(
@@ -636,5 +636,5 @@ class ParentHomeView extends StatelessWidget {
   ),
 ),
 );
-}
+  }
 }

@@ -47,9 +47,9 @@ class _ParentBillingViewState extends State<ParentBillingView> {
         bottom: false,
         child: Column(
           children: [
-            // 1. Static Top Header: [Back Arrow] Billing & invoices ... [Settings Gear]
+            // Static Top Header: [Back Arrow] Billing & invoices ... [Settings Gear]
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
               color: bgCol,
               child: Row(
                 children: [
@@ -100,7 +100,7 @@ class _ParentBillingViewState extends State<ParentBillingView> {
             // Scrollable Content
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 children: [
                   // 2. Chapa Payment Gateway Hero Card
             Container(
@@ -409,7 +409,7 @@ class _ParentBillingViewState extends State<ParentBillingView> {
   ),
 ),
 );
-}
+  }
 
   // ── Payment Pill Helper ─────────────────────────────────────────────────────
   Widget _buildPaymentPill({
