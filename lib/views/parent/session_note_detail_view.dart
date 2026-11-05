@@ -60,10 +60,67 @@ class _SessionNoteDetailViewState extends State<SessionNoteDetailView> {
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
-      appBar: _buildAppBar(context, note, appState, isDark, textPrim),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 100),
-        children: [
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // Static Top Header (Does not scroll)
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+              color: isDark ? AppColors.darkBg : AppColors.lightBg,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      if (Navigator.canPop(context)) Navigator.pop(context);
+                    },
+                  ),
+                  const SizedBox(width: 14),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Session Note',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: textPrim,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      Text(
+                        '${note.date} · ${note.therapistName}',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.share_outlined, size: 20),
+                    color: textMuted,
+                    tooltip: 'Copy summary',
+                    onPressed: () => _copyNoteSummary(context, note),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.picture_as_pdf_outlined, size: 20),
+                    color: textMuted,
+                    tooltip: 'Export report',
+                    onPressed: () => _showExportDialog(context, note, appState),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 100),
+                children: [
           // 1. Session overview banner
           _OverviewBanner(
             note: note,
@@ -233,56 +290,12 @@ class _SessionNoteDetailViewState extends State<SessionNoteDetailView> {
           ),
         ],
       ),
+    ),
+  ],
+),
+),
       bottomNavigationBar: _AskBottomBar(note: note, isDark: isDark,
           surfaceCol: surfaceCol, borderCol: borderCol),
-    );
-  }
-
-  AppBar _buildAppBar(
-    BuildContext context,
-    SessionNote note,
-    AppState appState,
-    bool isDark,
-    Color textPrim,
-  ) {
-    return AppBar(
-      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      iconTheme: IconThemeData(
-        color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-      ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Session Note',
-            style: GoogleFonts.plusJakartaSans(
-                fontSize: 17, fontWeight: FontWeight.w800, color: textPrim),
-          ),
-          Text(
-            note.date,
-            style: GoogleFonts.plusJakartaSans(
-                fontSize: 11.5,
-                color: isDark
-                    ? AppColors.darkTextMuted
-                    : AppColors.lightTextMuted),
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.share_outlined),
-          tooltip: 'Copy summary',
-          onPressed: () => _copyNoteSummary(context, note),
-        ),
-        IconButton(
-          icon: const Icon(Icons.picture_as_pdf_outlined),
-          tooltip: 'Export report',
-          onPressed: () =>
-              _showExportDialog(context, note, appState),
-        ),
-      ],
     );
   }
 
@@ -323,15 +336,42 @@ class _NoteNotFoundScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Session Note',
-            style: GoogleFonts.plusJakartaSans(
-                fontSize: 18, fontWeight: FontWeight.w800)),
-      ),
-      body: Center(
-        child: Text(
-          'Note not found.',
-          style: GoogleFonts.plusJakartaSans(fontSize: 15),
+      backgroundColor: AppColors.darkBg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                    color: AppColors.darkTextMuted,
+                    onPressed: () {
+                      if (Navigator.canPop(context)) Navigator.pop(context);
+                    },
+                  ),
+                  const SizedBox(width: 14),
+                  Text(
+                    'Session Note',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.darkTextPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Expanded(
+              child: Center(
+                child: Text(
+                  'Note not found.',
+                  style: TextStyle(fontSize: 15, color: AppColors.darkTextMuted),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

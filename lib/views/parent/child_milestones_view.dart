@@ -23,37 +23,62 @@ class ChildMilestonesView extends StatelessWidget {
     final child = appState.selectedStudent;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
           children: [
-            Text(
-              '${child.name}\'s Milestones',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+            // Static Top Header (Does not scroll)
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+              color: isDark ? AppColors.darkBg : AppColors.lightBg,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      if (Navigator.canPop(context)) Navigator.pop(context);
+                    },
+                  ),
+                  const SizedBox(width: 14),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Milestones',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: textPrim,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      Text(
+                        '${child.name} · ${child.programName}',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.shield_outlined, size: 20),
+                    color: textMuted,
+                    tooltip: 'Avatar Privacy Settings',
+                    onPressed: () => AvatarPickerDialog.show(context, child),
+                  ),
+                ],
               ),
             ),
-            Text(
-              child.programName,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                color: textMuted,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.shield_outlined),
-            tooltip: 'Avatar Privacy Settings',
-            onPressed: () => AvatarPickerDialog.show(context, child),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                children: [
           // Child Header Summary
           Container(
             padding: const EdgeInsets.all(18),
@@ -275,6 +300,10 @@ class ChildMilestonesView extends StatelessWidget {
           }),
         ],
       ),
+    ),
+  ],
+),
+),
     );
   }
 }

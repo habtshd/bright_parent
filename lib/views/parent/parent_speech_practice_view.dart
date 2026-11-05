@@ -96,26 +96,58 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
-      appBar: AppBar(
-        backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: IconThemeData(
-          color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-        ),
-        title: Text(
-          'Speech & AAC Cards',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: textPrim,
-            letterSpacing: -0.3,
-          ),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        children: [
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // Static Top Header (Does not scroll)
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+              color: isDark ? AppColors.darkBg : AppColors.lightBg,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      if (Navigator.canPop(context)) Navigator.pop(context);
+                    },
+                  ),
+                  const SizedBox(width: 14),
+                  Text(
+                    'Speech & AAC Cards',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: textPrim,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.badgeInactiveBg,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${_practicedCards.length}/${_vocabCards.length} Practiced',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.badgeInactiveText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                children: [
           // Banner
           Container(
             padding: const EdgeInsets.all(18),
@@ -336,11 +368,12 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
+                          color: isDone ? Colors.white : const Color(0xFF101422),
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: isDone ? const Color(0xFF15803D) : AppColors.accent,
-                        foregroundColor: Colors.white,
+                        foregroundColor: isDone ? Colors.white : const Color(0xFF101422),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         elevation: 0,
                       ),
@@ -352,6 +385,10 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
           }),
         ],
       ),
+    ),
+  ],
+),
+),
     );
   }
 }

@@ -287,19 +287,20 @@ class _AskQuestionModalState extends State<AskQuestionModal> {
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF101422)),
                         )
-                      : const Icon(Icons.send_rounded, size: 18),
+                      : const Icon(Icons.send_rounded, size: 18, color: Color(0xFF101422)),
                   label: Text(
                     _isSubmitting ? 'Sending to Care Team...' : 'Send Note to Care Team',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
+                      color: const Color(0xFF101422),
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.accent,
-                    foregroundColor: Colors.white,
+                    foregroundColor: const Color(0xFF101422),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     elevation: 0,
                   ),

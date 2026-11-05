@@ -161,6 +161,7 @@ class _AvatarPickerDialogState extends State<AvatarPickerDialog> {
           // Action Button
           SizedBox(
             width: double.infinity,
+            height: 48,
             child: ElevatedButton(
               onPressed: () {
                 appState.updateStudentAvatar(widget.student.id, _selectedAvatar);
@@ -177,7 +178,20 @@ class _AvatarPickerDialogState extends State<AvatarPickerDialog> {
                   ),
                 );
               },
-              child: const Text('Confirm Avatar'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.accent,
+                foregroundColor: const Color(0xFF101422),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                elevation: 0,
+              ),
+              child: Text(
+                'Confirm Avatar',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF101422),
+                ),
+              ),
             ),
           ),
         ],

@@ -255,17 +255,18 @@ class _ParentLoginViewState extends State<ParentLoginView> {
                             onPressed: _isLoading ? null : _submitLogin,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.accent,
-                              foregroundColor: Colors.white,
+                              foregroundColor: const Color(0xFF101422),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                               elevation: 0,
                             ),
                             child: _isLoading
-                                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Color(0xFF101422), strokeWidth: 2))
                                 : Text(
                                     'Sign In',
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 14.5,
                                       fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF101422),
                                     ),
                                   ),
                           ),
@@ -278,17 +279,17 @@ class _ParentLoginViewState extends State<ParentLoginView> {
                           height: 46,
                           child: OutlinedButton.icon(
                             onPressed: _isLoading ? null : _quickDemoLogin,
-                            icon: const Icon(Icons.bolt, size: 18, color: AppColors.accentDark),
+                            icon: const Icon(Icons.bolt, size: 18, color: AppColors.accent),
                             label: Text(
                               '⚡ One-Tap Parent Demo Login',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.accentDark,
+                                color: AppColors.accent,
                               ),
                             ),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: AppColors.accentDark, width: 1.2),
+                              side: const BorderSide(color: AppColors.accent, width: 1.2),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             ),
                           ),

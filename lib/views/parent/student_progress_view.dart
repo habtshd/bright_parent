@@ -51,45 +51,70 @@ class _StudentProgressViewState extends State<StudentProgressView> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Journey & Progress',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.file_download_outlined),
-            tooltip: 'Export Progress PDF',
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  backgroundColor: AppColors.accentDark,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  content: Row(
-                    children: [
-                      const Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Exported ${child.name}\'s Clinical Progress Summary (PDF)',
-                          style: GoogleFonts.plusJakartaSans(color: Colors.white),
-                        ),
-                      ),
-                    ],
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // Static Top Header (Does not scroll)
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+              color: isDark ? AppColors.darkBg : AppColors.lightBg,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_rounded, size: 22),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      if (Navigator.canPop(context)) Navigator.pop(context);
+                    },
                   ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        children: [
+                  const SizedBox(width: 14),
+                  Text(
+                    'Journey & Progress',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: textPrim,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.file_download_outlined, size: 22),
+                    color: textMuted,
+                    tooltip: 'Export Progress PDF',
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: surfaceCol,
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          content: Row(
+                            children: [
+                              const Icon(Icons.check_circle_outline, color: Color(0xFF10B981), size: 20),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Exported ${child.name}\'s Clinical Progress Summary (PDF)',
+                                  style: GoogleFonts.plusJakartaSans(color: textPrim),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                children: [
           // 1. Progress Hero Banner
           Container(
             padding: const EdgeInsets.all(20),
@@ -670,6 +695,10 @@ class _StudentProgressViewState extends State<StudentProgressView> {
           const SizedBox(height: 24),
         ],
       ),
+    ),
+  ],
+),
+),
     );
   }
 
