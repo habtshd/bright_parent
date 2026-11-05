@@ -110,7 +110,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Header title
-      expect(find.text('Reports'), findsOneWidget);
+      expect(find.text('Session Notes'), findsOneWidget);
 
       // Filter chips
       expect(find.text('All'), findsOneWidget);

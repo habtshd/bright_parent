@@ -130,23 +130,28 @@ class _SessionNotesViewState extends State<SessionNotesView> {
               color: bgCol,
               child: Row(
                 children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      size: 22,
+                  if (Navigator.canPop(context)) ...[
+                    IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        size: 22,
+                      ),
+                      color: textMuted,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () => Navigator.pop(context),
                     ),
-                    color: textMuted,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onPressed: () {
-                      if (Navigator.canPop(context)) {
-                        Navigator.pop(context);
-                      }
-                    },
-                  ),
-                  const SizedBox(width: 14),
+                    const SizedBox(width: 14),
+                  ] else ...[
+                    const Icon(
+                      Icons.description_outlined,
+                      size: 22,
+                      color: AppColors.accent,
+                    ),
+                    const SizedBox(width: 14),
+                  ],
                   Text(
-                    'Reports',
+                    'Session Notes',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,

@@ -7,6 +7,7 @@ import '../providers/app_state.dart';
 import 'parent/parent_home_view.dart';
 import 'parent/parent_messages_view.dart';
 import 'parent/parent_more_hub_view.dart';
+import 'parent/session_notes_view.dart';
 import 'schedule/schedule_view.dart';
 
 class MainShell extends StatefulWidget {
@@ -29,6 +30,7 @@ class _MainShellState extends State<MainShell> {
         onNavigateToTab: (index) => setState(() => _currentIndex = index),
       ),
       const ScheduleView(),
+      const SessionNotesView(),
       const ParentMessagesView(),
       const ParentMoreHubView(),
     ];
@@ -54,6 +56,11 @@ class _MainShellState extends State<MainShell> {
         'label': appState.translate('Schedule', 'መርሐግብር'),
         'icon': Icons.calendar_today_outlined,
         'activeIcon': Icons.calendar_today_outlined,
+      },
+      {
+        'label': appState.translate('Session Notes', 'ማስታወሻ'),
+        'icon': Icons.description_outlined,
+        'activeIcon': Icons.description_rounded,
       },
       {
         'label': appState.translate('Messages', 'መልእክቶች'),
@@ -122,8 +129,11 @@ class _MainShellState extends State<MainShell> {
                       // Tab Label
                       Text(
                         item['label'] as String,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
+                          fontSize: 10.5,
                           fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                           color: isActive ? activeCol : inactiveCol,
                         ),

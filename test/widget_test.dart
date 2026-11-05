@@ -27,6 +27,7 @@ void main() {
     // Verify exact bottom navigation bar items exist
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Schedule'), findsWidgets);
+    expect(find.text('Session Notes'), findsOneWidget);
     expect(find.text('Messages'), findsWidgets);
     expect(find.text('More'), findsOneWidget);
   });
