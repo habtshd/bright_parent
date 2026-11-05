@@ -88,7 +88,14 @@ void main() {
       expect(find.text('Refresh'), findsOneWidget);
     });
 
-    testWidgets('SessionNotesView renders header, filter chips, and note cards with data', (WidgetTester tester) async {
+    testWidgets('SessionNotesView renders header, filter chips, and reports info cards', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
       final appState = AppState();
       appState.loadDemoFamily();
 
@@ -102,17 +109,26 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Header title & stats
-      expect(find.text('Session Notes'), findsOneWidget);
+      // Header title
       expect(find.text('Reports'), findsOneWidget);
 
       // Filter chips
       expect(find.text('All'), findsOneWidget);
-      expect(find.text('Speech'), findsOneWidget);
-      expect(find.text('ABA'), findsOneWidget);
-      expect(find.text('OT'), findsOneWidget);
+      expect(find.text('Monthly'), findsOneWidget);
+      expect(find.text('Sessions'), findsOneWidget);
+      expect(find.text('Assess'), findsOneWidget);
 
-      // Cards view button
+      // Empty reports state
+      expect(find.text('No reports yet'), findsOneWidget);
+      expect(find.text("What you'll receive"), findsOneWidget);
+      expect(find.text('Monthly progress report'), findsOneWidget);
+      expect(find.text('Session notes and reviews'), findsOneWidget);
+      expect(find.text('Assessments and goal reports'), findsOneWidget);
+
+      // Switch to Sessions tab to verify session notes display
+      await tester.tap(find.text('Sessions'));
+      await tester.pumpAndSettle();
+
       expect(find.text('View →'), findsWidgets);
     });
 
