@@ -4,588 +4,738 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/models.dart';
 import '../../providers/app_state.dart';
+import '../settings/settings_view.dart';
 
-class ParentBillingView extends StatelessWidget {
+class ParentBillingView extends StatefulWidget {
   const ParentBillingView({super.key});
+
+  @override
+  State<ParentBillingView> createState() => _ParentBillingViewState();
+}
+
+class _ParentBillingViewState extends State<ParentBillingView> {
+  bool _showAllInvoices = false;
 
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final bgCol = isDark ? AppColors.darkBg : AppColors.lightBg;
     final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
-    final child = appState.selectedStudent;
-    final invoices = appState.invoicesForSelectedChild;
+    final allInvoices = appState.invoices.isNotEmpty
+        ? appState.invoices
+        : appState.invoicesForSelectedChild;
 
-    final totalPaid = invoices
-        .where((i) => i.status == 'PAID')
-        .fold<double>(0.0, (sum, i) => sum + i.amountETB);
-    final totalPending = invoices
-        .where((i) => i.status == 'PENDING')
-        .fold<double>(0.0, (sum, i) => sum + i.amountETB);
+    final paidInvoices = allInvoices.where((i) => i.status == 'PAID').toList();
+    final pendingInvoices = allInvoices.where((i) => i.status == 'PENDING').toList();
+
+    final totalPaid = paidInvoices.fold<double>(0.0, (sum, i) => sum + i.amountETB);
+    final totalPending = pendingInvoices.fold<double>(0.0, (sum, i) => sum + i.amountETB);
+
+    final displayInvoices = _showAllInvoices
+        ? allInvoices
+        : (allInvoices.length > 3 ? allInvoices.sublist(0, 3) : allInvoices);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Tuition & Billing',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        children: [
-          // 1. Tuition Summary Hero
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isDark
-                    ? [const Color(0xFF1B2A20), surfaceCol]
-                    : [const Color(0xFFECFDF5), surfaceCol],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: const Color(0xFF10B981).withValues(alpha: 0.4),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: bgCol,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+          children: [
+            // 1. Top Header: [Back Arrow] Billing & invoices ... [Settings Gear]
+            Row(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.18),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.account_balance_wallet_outlined, color: Color(0xFF15803D), size: 20),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Tuition Status',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF15803D),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: totalPending > 0
-                            ? const Color(0xFFFEF3C7)
-                            : const Color(0xFFDCFCE7),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        totalPending > 0 ? 'Upcoming Due' : 'All Settled',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: totalPending > 0
-                              ? const Color(0xFFB45309)
-                              : const Color(0xFF15803D),
-                        ),
-                      ),
-                    ),
-                  ],
+                IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    size: 22,
+                  ),
+                  color: textMuted,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    }
+                  },
                 ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Paid to Date',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: textMuted),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${totalPaid.toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} ETB',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: textPrim,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Upcoming Tuition Due',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: textMuted),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            totalPending > 0
-                                ? '${totalPending.toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} ETB'
-                                : '0 ETB',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: totalPending > 0 ? const Color(0xFFB45309) : const Color(0xFF15803D),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                const SizedBox(width: 14),
+                Text(
+                  'Billing & invoices',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: textPrim,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(
+                    Icons.settings_outlined,
+                    size: 22,
+                  ),
+                  color: textMuted,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SettingsView()),
+                    );
+                  },
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 20),
+            const SizedBox(height: 16),
 
-          // 2. Statements & Invoices Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Invoices & Receipts',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: textPrim,
-                ),
-              ),
-              Text(
-                '${invoices.length} Statements',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  color: textMuted,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          ...invoices.map((inv) {
-            final isPaid = inv.status == 'PAID';
-            return Container(
-              margin: const EdgeInsets.only(bottom: 14),
-              padding: const EdgeInsets.all(16),
+            // 2. Chapa Payment Gateway Hero Card
+            Container(
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 color: surfaceCol,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isPaid
-                      ? borderCol
-                      : AppColors.accent.withValues(alpha: 0.5),
-                  width: isPaid ? 1 : 1.2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                border: Border.all(color: borderCol, width: 1.2),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top row: Invoice # and Status
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        inv.invoiceNumber,
-                        style: GoogleFonts.robotoMono(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: textMuted,
-                        ),
-                      ),
-                      _buildStatusPill(inv.status),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Title & Billing Period
-                  Text(
-                    inv.title,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: textPrim,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Period: ${inv.billingPeriod}',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      color: textMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Divider(height: 1),
-                  const SizedBox(height: 12),
-
-                  // Amount and Action row
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Row(
                         children: [
-                          Text(
-                            'Amount Due',
-                            style: GoogleFonts.plusJakartaSans(fontSize: 11, color: textMuted),
+                          const Icon(
+                            Icons.shield_outlined,
+                            size: 16,
+                            color: AppColors.accent,
                           ),
+                          const SizedBox(width: 8),
                           Text(
-                            '${inv.amountETB.toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} ETB',
+                            'Chapa payment gateway',
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: textPrim,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.accent,
                             ),
                           ),
                         ],
                       ),
-                      if (isPaid)
-                        OutlinedButton.icon(
-                          onPressed: () => _showOfficialReceiptModal(context, inv, child),
-                          icon: const Icon(Icons.receipt_long, size: 15),
-                          label: const Text('View Receipt'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF15803D),
-                            side: const BorderSide(color: Color(0xFF86EFAC)),
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            textStyle: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
-                          ),
-                        )
-                      else
-                        ElevatedButton.icon(
-                          onPressed: () => _handlePayNow(context, appState, inv),
-                          icon: const Icon(Icons.payment, size: 15),
-                          label: const Text('Pay with Telebirr'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.accent,
-                            foregroundColor: Colors.white,
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                            textStyle: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF132A22),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          totalPending == 0 ? 'All clear' : 'Pending',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF10B981),
                           ),
                         ),
+                      ),
                     ],
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Total outstanding',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        '${totalPending.toInt()}',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 36,
+                          fontWeight: FontWeight.w800,
+                          color: textPrim,
+                          height: 1.0,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'ETB',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    totalPending == 0 ? 'No pending invoices' : '${pendingInvoices.length} invoices pending',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF10B981),
+                    ),
                   ),
                 ],
               ),
-            );
-          }),
-        ],
+            ),
+            const SizedBox(height: 14),
+
+            // 3. Two KPI Cards: [Unpaid balance: 0 ETB] [Total paid: 31,500 ETB]
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: surfaceCol,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: borderCol, width: 1.2),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Unpaid balance',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              '${totalPending.toInt()}',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: textPrim,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'ETB',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${pendingInvoices.length} invoices pending',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            color: textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: surfaceCol,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: borderCol, width: 1.2),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Total paid',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              _formatThousands(totalPaid.toInt()),
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.accent,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'ETB',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${paidInvoices.length} completed',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11.5,
+                            color: textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+
+            // 4. "Pay with" Payment Rails: Telebirr | CBEBirr | Cards
+            Row(
+              children: [
+                Text(
+                  'Pay with',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: textMuted,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                _buildPaymentPill(
+                  label: 'Telebirr',
+                  textColor: const Color(0xFF10B981),
+                  bgColor: const Color(0xFF132A22),
+                  borderColor: const Color(0xFF165440),
+                ),
+                const SizedBox(width: 8),
+                _buildPaymentPill(
+                  label: 'CBEBirr',
+                  textColor: const Color(0xFF38BDF8),
+                  bgColor: const Color(0xFF142438),
+                  borderColor: const Color(0xFF1E3A5A),
+                ),
+                const SizedBox(width: 8),
+                _buildPaymentPill(
+                  label: 'Cards',
+                  textColor: const Color(0xFFC084FC),
+                  bgColor: const Color(0xFF261D38),
+                  borderColor: const Color(0xFF4C386E),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+
+            // 5. "Your invoices" Section Heading
+            Text(
+              'Your invoices',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: textPrim,
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // 6. Invoices List
+            ...displayInvoices.map((inv) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _buildInvoiceCard(
+                    context,
+                    inv,
+                    surfaceCol,
+                    borderCol,
+                    textPrim,
+                    textMuted,
+                  ),
+                )),
+
+            // 7. "Load 4 more invoices" Footer Link
+            if (allInvoices.length > 3)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Center(
+                  child: InkWell(
+                    onTap: () {
+                      setState(() => _showAllInvoices = !_showAllInvoices);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        _showAllInvoices
+                            ? 'Show less'
+                            : 'Load ${allInvoices.length - 3} more invoices',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.accent,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildStatusPill(String status) {
-    Color bg;
-    Color fg;
-    String label;
-
-    switch (status.toUpperCase()) {
-      case 'PAID':
-        bg = const Color(0xFFDCFCE7);
-        fg = const Color(0xFF15803D);
-        label = 'PAID';
-        break;
-      case 'OVERDUE':
-        bg = const Color(0xFFFFE4E6);
-        fg = const Color(0xFFBE123C);
-        label = 'OVERDUE';
-        break;
-      default:
-        bg = const Color(0xFFFEF3C7);
-        fg = const Color(0xFFB45309);
-        label = 'PENDING';
-        break;
-    }
-
+  // ── Payment Pill Helper ─────────────────────────────────────────────────────
+  Widget _buildPaymentPill({
+    required String label,
+    required Color textColor,
+    required Color bgColor,
+    required Color borderColor,
+  }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(8),
+        color: bgColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: borderColor, width: 1.2),
       ),
       child: Text(
         label,
         style: GoogleFonts.plusJakartaSans(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w800,
-          color: fg,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: textColor,
         ),
       ),
     );
   }
 
-  void _handlePayNow(BuildContext context, AppState appState, InvoiceItem inv) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.fromLTRB(22, 16, 22, 28),
-        decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? AppColors.darkSurface
-              : AppColors.lightSurface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade400,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'Select Payment Gateway',
-              style: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Settling: ${inv.title} (${inv.amountETB.toInt()} ETB)',
-              style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.grey),
-            ),
-            const SizedBox(height: 18),
-            ListTile(
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: const Color(0xFF0284C7).withValues(alpha: 0.15), shape: BoxShape.circle),
-                child: const Icon(Icons.phone_android, color: Color(0xFF0284C7)),
-              ),
-              title: Text('Telebirr (Chapa Gateway)', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 13.5)),
-              subtitle: Text('Instant mobile settlement with SMS confirmation', style: GoogleFonts.plusJakartaSans(fontSize: 11.5)),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.pop(ctx);
-                appState.payInvoice(inv.id);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Payment confirmed! Receipt generated and invoice marked as PAID. 🎉'),
-                    backgroundColor: Color(0xFF15803D),
-                  ),
-                );
-              },
-            ),
-            ListTile(
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: const Color(0xFF7C3AED).withValues(alpha: 0.15), shape: BoxShape.circle),
-                child: const Icon(Icons.account_balance, color: Color(0xFF7C3AED)),
-              ),
-              title: Text('CBE Birr / Commercial Bank', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 13.5)),
-              subtitle: Text('Direct CBE Birr USSD & App settlement', style: GoogleFonts.plusJakartaSans(fontSize: 11.5)),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.pop(ctx);
-                appState.payInvoice(inv.id);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Payment confirmed via CBE Birr! 🎉'),
-                    backgroundColor: Color(0xFF15803D),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // ── Invoice Card Helper ─────────────────────────────────────────────────────
+  Widget _buildInvoiceCard(
+    BuildContext context,
+    InvoiceItem inv,
+    Color surfaceCol,
+    Color borderCol,
+    Color textPrim,
+    Color textMuted,
+  ) {
+    final isPaid = inv.status == 'PAID';
 
-  void _showOfficialReceiptModal(BuildContext context, InvoiceItem inv, Student child) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            const Icon(Icons.verified, color: Color(0xFF15803D), size: 22),
-            const SizedBox(width: 8),
-            Text(
-              'Official Payment Receipt',
-              style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w800),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: surfaceCol,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: borderCol, width: 1.2),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Circular Icon Container
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isPaid ? const Color(0xFF142824) : const Color(0xFF2B221A),
             ),
-          ],
-        ),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: SingleChildScrollView(
+            child: Icon(
+              isPaid ? Icons.check_circle_outline_rounded : Icons.pending_actions_rounded,
+              color: isPaid ? const Color(0xFF10B981) : AppColors.accent,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 14),
+
+          // Details Column
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'BRIGHTSIDE EDUCATIONAL CENTER',
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        inv.title.isNotEmpty ? inv.title : 'Monthly tuition & therapy',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: textPrim,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: isPaid ? const Color(0xFF132A22) : const Color(0xFF2E2416),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        isPaid ? 'Paid' : 'Pending',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1,
-                          color: AppColors.accentDark,
+                          fontWeight: FontWeight.w600,
+                          color: isPaid ? const Color(0xFF10B981) : AppColors.accent,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Official Institution Tuition & Fee Settlement Receipt',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12.5, fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        'Receipt No: ${inv.receiptNumber ?? "RCT-8941"}',
-                        style: GoogleFonts.robotoMono(fontSize: 11, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '#${inv.invoiceNumber}',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    color: textMuted,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                RichText(
+                  text: TextSpan(
+                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: textMuted),
+                    children: [
+                      TextSpan(text: 'Due ${inv.dueDate} · '),
+                      TextSpan(
+                        text: isPaid ? 'Paid ${inv.paidAt ?? "10/2/2026"}' : 'Unpaid',
+                        style: TextStyle(
+                          color: isPaid ? const Color(0xFF10B981) : AppColors.accent,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                _buildReceiptRow('Student Name', '${child.name} (${child.code})'),
-                _buildReceiptRow('Parent / Guardian', child.registrationInfo.primaryParentName),
-                _buildReceiptRow('Invoice Reference', inv.invoiceNumber),
-                _buildReceiptRow('Billing Period', inv.billingPeriod),
-                _buildReceiptRow('Payment Method', inv.paymentMethod ?? 'Telebirr via Chapa Gateway'),
-                _buildReceiptRow('Settlement Date', inv.paidAt ?? 'Paid'),
-                if (inv.chapaReference != null)
-                  _buildReceiptRow('Gateway TxRef', inv.chapaReference!),
-                const SizedBox(height: 12),
-                const Divider(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Total Amount Settled:',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w700),
-                    ),
-                    Text(
-                      '${inv.amountETB.toInt()} ETB',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF15803D),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  _formatAmountInWords(inv.amountETB.toInt()),
-                  style: GoogleFonts.plusJakartaSans(fontSize: 11, fontStyle: FontStyle.italic, color: Colors.grey),
-                ),
-                const SizedBox(height: 12),
-                const Divider(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Authorized Institutional Seal',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 10, color: Colors.grey),
-                    ),
-                    const Icon(Icons.verified_user, color: Color(0xFF15803D), size: 16),
-                  ],
-                ),
               ],
             ),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+          const SizedBox(width: 12),
+
+          // Amount & Action Buttons Column
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    _formatThousands(inv.amountETB.toInt()),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: textPrim,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'ETB',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: textMuted,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  InkWell(
+                    onTap: () => _showInvoiceReceiptModal(context, inv),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF22283E),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.download_rounded,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  InkWell(
+                    onTap: () => _showInvoiceReceiptModal(context, inv),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF132A24),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.receipt_outlined,
+                        size: 16,
+                        color: Color(0xFF10B981),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Receipt PDF saved to device downloads.'),
-                  backgroundColor: Color(0xFF15803D),
+        ],
+      ),
+    );
+  }
+
+  // ── Helper to format 31500 to 31,500 ─────────────────────────────────────────
+  static String _formatThousands(int number) {
+    final str = number.toString();
+    final buffer = StringBuffer();
+    final len = str.length;
+    for (int i = 0; i < len; i++) {
+      if (i > 0 && (len - i) % 3 == 0) {
+        buffer.write(',');
+      }
+      buffer.write(str[i]);
+    }
+    return buffer.toString();
+  }
+
+  // ── Invoice Receipt Modal ───────────────────────────────────────────────────
+  void _showInvoiceReceiptModal(BuildContext context, InvoiceItem inv) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.darkSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF28304D),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              );
-            },
-            icon: const Icon(Icons.download, size: 15),
-            label: const Text('Download Receipt'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              foregroundColor: Colors.white,
-            ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Payment Receipt',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF132A22),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'VERIFIED',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF10B981),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _buildModalRow('Invoice Number', inv.invoiceNumber),
+              _buildModalRow('Billing Period', inv.billingPeriod),
+              _buildModalRow('Amount Settled', '${_formatThousands(inv.amountETB.toInt())} ETB'),
+              _buildModalRow('Payment Channel', inv.paymentMethod ?? 'Chapa Payment Gateway'),
+              _buildModalRow('Receipt ID', inv.receiptNumber ?? 'REC-2026-0091'),
+              _buildModalRow('Settlement Date', inv.paidAt ?? '10/2/2026'),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Receipt #${inv.invoiceNumber} downloaded to device.'),
+                        backgroundColor: AppColors.darkSurface,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.download_rounded, size: 18),
+                  label: const Text('Download Official PDF Receipt'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: const Color(0xFF101422),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    textStyle: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildReceiptRow(String label, String value) {
+  Widget _buildModalRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              label,
-              style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: Colors.grey),
+          Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: AppColors.darkTextMuted,
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+          Text(
+            value,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
             ),
           ),
         ],
       ),
     );
-  }
-
-  String _formatAmountInWords(int amount) {
-    if (amount == 8500) return 'Eight Thousand Five Hundred Ethiopian Birr Only';
-    if (amount == 2400) return 'Two Thousand Four Hundred Ethiopian Birr Only';
-    return '$amount Ethiopian Birr Only';
   }
 }
-

@@ -4,11 +4,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../core/theme/app_colors.dart';
 import '../providers/app_state.dart';
+import 'parent/parent_billing_view.dart';
 import 'parent/parent_home_view.dart';
 import 'parent/parent_messages_view.dart';
 import 'parent/student_profile_view.dart';
 import 'schedule/schedule_view.dart';
-import 'settings/settings_view.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -25,7 +25,7 @@ class _MainShellState extends State<MainShell> {
     ScheduleView(),
     ParentMessagesView(),
     StudentProfileView(),
-    SettingsView(),
+    ParentBillingView(),
   ];
 
   @override
