@@ -138,7 +138,7 @@ void main() {
       await tester.pumpWidget(_createTestWidget(const ParentVideoModelingView(), appState));
       await tester.pumpAndSettle();
 
-      expect(find.text('Video Guides'), findsOneWidget);
+      expect(find.text('Video guides'), findsOneWidget);
     });
 
     testWidgets('SessionNoteDetailView renders static header and note title', (tester) async {

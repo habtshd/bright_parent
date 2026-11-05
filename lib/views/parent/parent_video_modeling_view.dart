@@ -13,214 +13,416 @@ class ParentVideoModelingView extends StatefulWidget {
 
 class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
   String _selectedCategory = 'All';
-  final List<String> _categories = [
-    'All',
-    'Sensory & OT',
-    'Communication & PECS',
-    'Transitions & Behavior',
-    'Daily Living'
-  ];
+  final List<String> _categories = ['All', 'Speech', 'Daily routines', 'Occupational'];
 
-  final Set<String> _practicedVideoIds = {};
-  String? _currentlyPlayingId;
+  final Set<String> _practicedIds = {};
+  final Set<String> _bookmarkedIds = {'vid_pecs'};
 
-  final List<Map<String, dynamic>> _videoGuides = const [
+  final List<Map<String, dynamic>> _guides = const [
     {
-      'id': 'vid_1',
-      'title': 'Deep Pressure & Joint Compression Protocol',
-      'titleAmharic': 'ጥልቅ የሰውነት ግፊት እና የመገጣጠሚያ መጭመቅ ዘዴ',
-      'category': 'Sensory & OT',
-      'duration': '3:45 min',
+      'id': 'vid_pecs',
+      'title': 'PECS Picture Exchange Routine',
+      'titleAmharic': 'የምስል ልውውጥ ጥያቄ ልምምድ',
+      'category': 'Speech & language',
+      'filterCategory': 'Speech',
+      'duration': '4:15',
+      'actionText': 'Watch the guide',
+      'isWatch': true,
+      'careTeam': 'Care team',
+      'therapist': 'Sara (Lead Clinical Therapist)',
+      'description': 'Practice requesting with picture cards through a short, guided activity.',
+      'icon': Icons.view_agenda_outlined,
+      'thumbColor': Color(0xFF1E3A2F),
+      'accentColor': Color(0xFF7ED0A1),
+      'steps': [
+        'Place the preferred snack or toy visibly just beyond reach.',
+        'Prompt child to pick up the corresponding picture card from the communication book.',
+        'Guide child to place the card firmly into your open hand.',
+        'Immediately hand over the item and vocalize: "Water! You asked for water. Great job!"',
+      ],
+      'pitfall': 'Do not repeatedly ask "What do you want?" during early trials. Allow spontaneous reaching.',
+    },
+    {
+      'id': 'vid_transition',
+      'title': 'Smooth Transition Countdown',
+      'titleAmharic': 'የሽግግር ቆጠራ ልምምድ',
+      'category': 'Daily routines',
+      'filterCategory': 'Daily routines',
+      'duration': '2:30',
+      'actionText': 'Read the guide',
+      'isWatch': false,
+      'careTeam': 'Care team',
+      'therapist': 'Yonas M., BCBA Clinician',
+      'description': 'Help your child smoothly shift between high-preference play and daily home routines without distress.',
+      'icon': Icons.access_time_rounded,
+      'thumbColor': Color(0xFF33271D),
+      'accentColor': Color(0xFFF2C955),
+      'steps': [
+        'Give a gentle 2-minute notice: "Two more minutes with blocks, then lunch time."',
+        'At 30 seconds, hold up open palm at child eye level and count down slowly: "5, 4, 3, 2, 1, all done!"',
+        'Guide child hand to place blocks into the storage basket together.',
+        'Deliver immediate enthusiastic praise and transition directly to the next activity table.',
+      ],
+      'pitfall': 'Never abruptly snatch objects away without the countdown cue; this triggers anxiety.',
+    },
+    {
+      'id': 'vid_calm',
+      'title': 'Calm-Down Corner & Breathing',
+      'titleAmharic': 'የመረጋጋት ጥግ እና የአተነፋፈስ ልምምድ',
+      'category': 'Occupational therapy',
+      'filterCategory': 'Occupational',
+      'duration': '3:10',
+      'actionText': 'Watch the guide',
+      'isWatch': true,
+      'careTeam': 'Care team',
       'therapist': 'Helen G., Senior Pediatric OT',
-      'clinicalDiscipline': 'Occupational Therapy',
-      'icon': Icons.spa_outlined,
-      'accentColor': Color(0xFF0284C7),
-      'summary':
-          'Proprioceptive calming technique to help reduce sensory overload, hyperactivity, and bedtime restlessness.',
+      'description': 'Sensory self-regulation technique using rhythmic, deep breathing and grounding pressure.',
+      'icon': Icons.air_rounded,
+      'thumbColor': Color(0xFF2C223D),
+      'accentColor': Color(0xFFC084FC),
       'steps': [
-        'Place child in a seated position on a soft therapy mat or beanbag.',
-        'Apply firm, steady, downward compression on both shoulders (count 1 to 5).',
-        'Gently squeeze elbows and wrists with rhythmic, gentle pressure.',
-        'Finish with a weighted blanket or gentle bear hug for 30 seconds.',
+        'Guide child calmly to the quiet sensory space with a weighted cushion or cozy blanket.',
+        'Model "Smell the flower, blow out the candle" breathing rhythm (4 counts in, 4 out).',
+        'Apply firm, steady downward compression on shoulders while counting to five together.',
+        'Remain quietly seated side-by-side until breathing slows and heart rate settles.',
       ],
-      'pitfalls':
-          'Never tickle or apply sudden jarring movements; pressure must remain firm, predictable, and slow.',
-    },
-    {
-      'id': 'vid_2',
-      'title': '5-Count Transition Countdown Routine',
-      'titleAmharic': 'የ5-ሰከንድ ሽግግር መቁጠሪያ ዘዴ',
-      'category': 'Transitions & Behavior',
-      'duration': '2:30 min',
-      'therapist': 'Yonas M., Lead BCBA Clinician',
-      'clinicalDiscipline': 'ABA Behavior Support',
-      'icon': Icons.hourglass_top_outlined,
-      'accentColor': AppColors.accent,
-      'summary':
-          'Prevents meltdowns when transitioning away from high-preference activities like tablet play or swings.',
-      'steps': [
-        'Give a 2-minute verbal warning: "Two more minutes with tablet, then dinner time."',
-        'At 30 seconds, hold up 5 open fingers at child eye-level: "5, 4, 3, 2, 1, all done!"',
-        'Guide child hand to press pause or turn off screen together.',
-        'Immediately deliver high praise and guide to the next activity table.',
-      ],
-      'pitfalls':
-          'Do not snatch the object abruptly without the countdown; this triggers defensive tantrum cycles.',
-    },
-    {
-      'id': 'vid_3',
-      'title': 'PECS Picture Exchange Manding Routine',
-      'titleAmharic': 'የስዕል ልውውጥ የግንኙነት ልምምድ (PECS)',
-      'category': 'Communication & PECS',
-      'duration': '4:15 min',
-      'therapist': 'Eden B., Clinical Speech Pathologist',
-      'clinicalDiscipline': 'Speech & Language Therapy',
-      'icon': Icons.forum_outlined,
-      'accentColor': Color(0xFF10B981),
-      'summary':
-          'Teaches spontaneous requesting using visual symbol cards without requiring immediate speech.',
-      'steps': [
-        'Hold the desired item (e.g. snack or toy) visibly just out of reach.',
-        'Prompt child to pick up the picture icon from the communication binder.',
-        'Direct child hand to place the icon into your open palm.',
-        'Immediately hand over the item and vocalize: "Water! You wanted water. Good asking!"',
-      ],
-      'pitfalls':
-          'Avoid asking "What do you want?" during initial trials. Let the child reach spontaneously.',
-    },
-    {
-      'id': 'vid_4',
-      'title': 'Calm-Down Corner & "Blow Out the Candle" Breathing',
-      'titleAmharic': 'የመረጋጋት ጥግ እና የትንፋሽ ልምምድ',
-      'category': 'Sensory & OT',
-      'duration': '3:10 min',
-      'therapist': 'Helen G., Senior Pediatric OT',
-      'clinicalDiscipline': 'Occupational Therapy',
-      'icon': Icons.air_outlined,
-      'accentColor': Color(0xFF8B5CF6),
-      'summary':
-          'Visual breathing routine to down-regulate heart rate and crying during high sensory overwhelm.',
-      'steps': [
-        'Guide child to the quiet designated corner with dim lighting and floor pillows.',
-        'Hold up one finger: "Pretend my finger is a birthday candle."',
-        'Breathe in deeply through nose (smell the flower for 3s).',
-        'Breathe out gently through mouth to "blow out the candle". Repeat 4 times.',
-      ],
-      'pitfalls':
-          'Never use the calm corner as a punishment or timeout; it is a safe self-regulation space.',
-    },
-    {
-      'id': 'vid_5',
-      'title': 'First-Then Board Routine for Daily Chores',
-      'titleAmharic': 'መጀመሪያ-ከዚያ የማበረታቻ ሰሌዳ አሰራር',
-      'category': 'Daily Living',
-      'duration': '2:50 min',
-      'therapist': 'Yonas M., Lead BCBA Clinician',
-      'clinicalDiscipline': 'ABA Behavior Support',
-      'icon': Icons.checklist_rtl_outlined,
-      'accentColor': Color(0xFF06B6D4),
-      'summary':
-          'Simple 2-step visual contract pairing low-preference tasks with immediate preferred rewards.',
-      'steps': [
-        'Attach picture of low-preference task (e.g., "Shoes On") to FIRST slot.',
-        'Attach picture of high-preference reward (e.g., "Bubbles") to THEN slot.',
-        'Point and state clearly: "First shoes, then bubbles."',
-        'Do not negotiate. As soon as shoes are on, immediately present the bubbles.',
-      ],
-      'pitfalls':
-          'Never delay the THEN reward; immediate reinforcement builds rock-solid compliance trust.',
+      'pitfall': 'Avoid asking analytical questions ("Why are you upset?") while the child is in sensory distress.',
     },
   ];
 
-  @override
-  Widget build(BuildContext context) {
-    final appState = Provider.of<AppState>(context);
+  void _openGuideDetails(BuildContext context, Map<String, dynamic> guide) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final surface2Col = isDark ? AppColors.darkSurface2 : AppColors.lightSurface2;
     final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSec = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
+    final accentCol = isDark ? AppColors.accent : AppColors.lightAccent;
+    final accentInkCol = isDark ? AppColors.accentInk : AppColors.lightAccentInk;
+    final greenCol = isDark ? AppColors.success : AppColors.lightSuccess;
 
-    final filtered = _videoGuides.where((v) {
-      if (_selectedCategory == 'All') return true;
-      return v['category'] == _selectedCategory;
-    }).toList();
+    final guideId = guide['id'] as String;
+    final steps = (guide['steps'] as List<String>);
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
-      appBar: AppBar(
-        backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme: IconThemeData(
-          color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-        ),
-        title: Text(
-          appState.translate('Video Guides', 'የቪዲዮ መመሪያዎች'),
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: textPrim,
-            letterSpacing: -0.3,
-          ),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        children: [
-          // 1. Clinical Overview Banner
-          Container(
-            padding: const EdgeInsets.all(16),
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (modalContext, setModalState) {
+          final isModalDone = _practicedIds.contains(guideId);
+          final isModalSaved = _bookmarkedIds.contains(guideId);
+
+          return Container(
+            height: MediaQuery.of(context).size.height * 0.88,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isDark
-                    ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
-                    : [const Color(0xFFEFF6FF), const Color(0xFFDBEAFE)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
-              ),
+              color: surfaceCol,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border.all(color: borderCol),
             ),
-            child: Row(
+            child: Column(
               children: [
+                // Top drag bar
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.only(top: 12, bottom: 8),
+                  width: 44,
+                  height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6).withValues(alpha: 0.18),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.play_circle_fill,
-                    color: Color(0xFF2563EB),
-                    size: 28,
+                    color: textMuted.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(width: 14),
+
+                // Modal Content
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     children: [
+                      // Simulated Video Player View
+                      Container(
+                        height: 200,
+                        decoration: BoxDecoration(
+                          color: guide['thumbColor'] as Color,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: borderCol),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              CustomPaint(
+                                size: const Size(double.infinity, 200),
+                                painter: _VideoThumbnailPainter(),
+                              ),
+                              Container(
+                                width: 56,
+                                height: 56,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.play_arrow_rounded,
+                                  size: 34,
+                                  color: Color(0xFF111418),
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 12,
+                                right: 12,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.65),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.access_time_rounded, size: 13, color: Colors.white),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        guide['duration'] as String,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+
+                      // Title & Amharic Subtitle
                       Text(
-                        appState.translate('Observational Learning', 'ተግባራዊ የእይታ ትምህርት'),
+                        guide['title'] as String,
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
                           color: textPrim,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
                       Text(
-                        appState.translate(
-                          'Watch our licensed therapists demonstrate exact handling, sensory pressure, and behavioral prompts step-by-step.',
-                          'ፈቃድ ያላቸው ባለሙያዎቻችን የተግባር አያያዝ፣ የሰውነት ግፊት እና የባህሪ ድጋፍ ዘዴዎችን ደረጃ በደረጃ ሲያሳዩ ይመልከቱ።',
-                        ),
+                        guide['titleAmharic'] as String,
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11.5,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: accentCol,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Led by ${guide['therapist']} • ${guide['category']}',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12.5,
+                          color: textSec,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      Text(
+                        guide['description'] as String,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13.5,
+                          color: textSec,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Step-by-step instructions
+                      Text(
+                        'STEP-BY-STEP CLINICAL GUIDE',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
                           color: textMuted,
-                          height: 1.35,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...steps.asMap().entries.map((entry) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  color: surface2Col,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: borderCol),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  '${entry.key + 1}',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: textPrim,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  entry.value,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13,
+                                    color: textPrim,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                      const SizedBox(height: 16),
+
+                      // Clinical Pitfall
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF262016) : const Color(0xFFFEF3C7),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: accentCol.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.warning_amber_rounded, size: 20, color: accentCol),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'CLINICAL ADVICE',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: accentCol,
+                                      letterSpacing: 0.8,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    guide['pitfall'] as String,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12.5,
+                                      color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Bottom Action Bar
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                  decoration: BoxDecoration(
+                    color: surfaceCol,
+                    border: Border(top: BorderSide(color: borderCol)),
+                  ),
+                  child: Row(
+                    children: [
+                      // Bookmark toggle button
+                      InkWell(
+                        onTap: () {
+                          setState(() {
+                            if (_bookmarkedIds.contains(guideId)) {
+                              _bookmarkedIds.remove(guideId);
+                            } else {
+                              _bookmarkedIds.add(guideId);
+                            }
+                          });
+                          setModalState(() {});
+                        },
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: surface2Col,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: borderCol),
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            isModalSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                            size: 22,
+                            color: isModalSaved ? accentCol : textSec,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+
+                      // Mark Practiced Button
+                      Expanded(
+                        child: InkWell(
+                          onTap: () {
+                            setState(() {
+                              if (_practicedIds.contains(guideId)) {
+                                _practicedIds.remove(guideId);
+                              } else {
+                                _practicedIds.add(guideId);
+                              }
+                            });
+                            setModalState(() {});
+                          },
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: isModalDone ? greenCol : accentCol,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            alignment: Alignment.center,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: 18,
+                                  color: isModalDone
+                                      ? (isDark ? const Color(0xFF111418) : Colors.white)
+                                      : accentInkCol,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  isModalDone ? 'Completed Today' : 'Mark as Practiced',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: isModalDone
+                                        ? (isDark ? const Color(0xFF111418) : Colors.white)
+                                        : accentInkCol,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -228,461 +430,718 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 16),
+          );
+        },
+      ),
+    );
+  }
 
-          // 2. Practice Progress Pill Bar
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: surfaceCol,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: borderCol),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.verified, size: 18, color: Color(0xFF10B981)),
-                    const SizedBox(width: 8),
-                    Text(
-                      appState.translate('Practiced Today', 'ዛሬ የተለማመዷቸው'),
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: textPrim,
-                      ),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '${_practicedVideoIds.length} / ${_videoGuides.length} Complete',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF15803D),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
+  @override
+  Widget build(BuildContext context) {
+    final appState = Provider.of<AppState>(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-          // 3. Category Filter Chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _categories.map((cat) {
-                final isSelected = cat == _selectedCategory;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    label: Text(
-                      cat,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? Colors.black : textPrim,
-                      ),
+    final bgCol = isDark ? AppColors.darkBg : AppColors.lightBg;
+    final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final surface2Col = isDark ? AppColors.darkSurface2 : AppColors.lightSurface2;
+    final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSec = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
+    final accentCol = isDark ? AppColors.accent : AppColors.lightAccent;
+    final accentInkCol = isDark ? AppColors.accentInk : AppColors.lightAccentInk;
+
+    final featured = _guides.first;
+    final isFeaturedSaved = _bookmarkedIds.contains(featured['id']);
+
+    final filtered = _guides.where((g) {
+      if (_selectedCategory == 'All') return true;
+      return g['filterCategory'] == _selectedCategory;
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: bgCol,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // ── 1. Static Top Header ───────────────────────────────────────
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+              color: bgCol,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      size: 22,
                     ),
-                    selected: isSelected,
-                    onSelected: (_) {
-                      setState(() => _selectedCategory = cat);
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      }
                     },
-                    backgroundColor: surfaceCol,
-                    selectedColor: AppColors.accent,
-                    side: BorderSide(
-                      color: isSelected ? AppColors.accentDark : borderCol,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    showCheckmark: false,
                   ),
-                );
-              }).toList(),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // 4. Video Guide Cards
-          ...filtered.map((video) {
-            final id = video['id'] as String;
-            final isPlaying = _currentlyPlayingId == id;
-            final isPracticed = _practicedVideoIds.contains(id);
-            final accentColor = video['accentColor'] as Color;
-            final steps = video['steps'] as List<String>;
-
-            return Container(
-              margin: const EdgeInsets.only(bottom: 20),
-              decoration: BoxDecoration(
-                color: surfaceCol,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: isPlaying ? accentColor : borderCol,
-                  width: isPlaying ? 1.8 : 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
+                  const SizedBox(width: 14),
+                  Text(
+                    'Video guides',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: textPrim,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: Icon(
+                      _bookmarkedIds.isNotEmpty
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      size: 22,
+                    ),
+                    color: _bookmarkedIds.isNotEmpty ? accentCol : textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('${_bookmarkedIds.length} video guides bookmarked in your care favorites.'),
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 16),
+                  IconButton(
+                    icon: Icon(
+                      isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                      size: 22,
+                    ),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () => appState.toggleTheme(),
                   ),
                 ],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+
+            // ── 2. Scrollable Body ─────────────────────────────────────────
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
                 children: [
-                  // Video Simulation Header / Player Frame
-                  Container(
-                    height: 165,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(21)),
-                      gradient: LinearGradient(
-                        colors: [
-                          accentColor.withValues(alpha: 0.85),
-                          Colors.black87,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                  // ── Hero Heading ─────────────────────────────────────────
+                  Text(
+                    'BRIGHTSIDE · HOME SUPPORT',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: accentCol,
+                      letterSpacing: 1.2,
                     ),
-                    child: Stack(
+                  ),
+                  const SizedBox(height: 8),
+                  RichText(
+                    text: TextSpan(
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                        height: 1.12,
+                        letterSpacing: -0.8,
+                      ),
                       children: [
-                        // Background pattern / Icon watermark
-                        Positioned(
-                          right: -10,
-                          bottom: -15,
-                          child: Icon(
-                            video['icon'] as IconData,
-                            size: 140,
-                            color: Colors.white.withValues(alpha: 0.12),
-                          ),
+                        TextSpan(
+                          text: 'Learn. Practice.\n',
+                          style: TextStyle(color: textPrim),
                         ),
-                        // Play / Pause Simulation Button
-                        Center(
-                          child: InkWell(
-                            onTap: () {
-                              setState(() {
-                                if (_currentlyPlayingId == id) {
-                                  _currentlyPlayingId = null;
-                                } else {
-                                  _currentlyPlayingId = id;
-                                }
-                              });
-                            },
-                            borderRadius: BorderRadius.circular(36),
-                            child: Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: isPlaying
-                                    ? AppColors.accent
-                                    : Colors.black.withValues(alpha: 0.6),
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white70, width: 2),
-                              ),
-                              child: Icon(
-                                isPlaying ? Icons.pause : Icons.play_arrow,
-                                color: isPlaying ? Colors.black : Colors.white,
-                                size: 36,
-                              ),
-                            ),
-                          ),
+                        TextSpan(
+                          text: 'Grow together.',
+                          style: TextStyle(color: accentCol),
                         ),
-                        // Top Badges
-                        Positioned(
-                          top: 12,
-                          left: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.7),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.hd, size: 14, color: AppColors.accent),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'Brightside Clinical Demo',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // Duration Tag
-                        Positioned(
-                          bottom: 12,
-                          right: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.black87,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.timer_outlined, size: 12, color: Colors.white70),
-                                const SizedBox(width: 4),
-                                Text(
-                                  video['duration'] as String,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // Playing Bar Simulation
-                        if (isPlaying)
-                          Positioned(
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            child: LinearProgressIndicator(
-                              value: 0.45,
-                              backgroundColor: Colors.white24,
-                              valueColor: AlwaysStoppedAnimation<Color>(AppColors.accent),
-                              minHeight: 3.5,
-                            ),
-                          ),
                       ],
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  Text(
+                    "Simple video-led activities to support your child's learning at home.",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13.5,
+                      color: textSec,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
 
-                  // Card Content
-                  Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  // ── Today's Practice Status Card ─────────────────────────
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: surfaceCol,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: borderCol, width: 1.2),
+                    ),
+                    child: Row(
                       children: [
-                        // Discipline & Therapist Row
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: accentColor.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                video['clinicalDiscipline'] as String,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: accentColor,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              video['therapist'] as String,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w500,
-                                color: textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-
-                        // Title
-                        Text(
-                          video['title'] as String,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w800,
-                            color: textPrim,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          video['titleAmharic'] as String,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.accentDark,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-
-                        // Summary
-                        Text(
-                          video['summary'] as String,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.5,
-                            color: textMuted,
-                            height: 1.35,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-
-                        // Steps Section
-                        Text(
-                          appState.translate('Step-by-Step Home Guide:', 'ደረጃ በደረጃ የቤት ውስጥ መመሪያ:'),
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: textPrim,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        ...steps.asMap().entries.map((entry) {
-                          final idx = entry.key + 1;
-                          final stepText = entry.value;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  width: 20,
-                                  height: 20,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: accentColor.withValues(alpha: 0.15),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Text(
-                                    '$idx',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: accentColor,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    stepText,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 12,
-                                      color: textPrim,
-                                      height: 1.3,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
-                        const SizedBox(height: 10),
-
-                        // Clinical Pitfall Caution
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          width: 40,
+                          height: 40,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7).withValues(alpha: isDark ? 0.1 : 0.7),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppColors.accent.withValues(alpha: 0.3),
-                            ),
+                            color: surface2Col,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: borderCol),
                           ),
-                          child: Row(
+                          alignment: Alignment.center,
+                          child: Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: 20,
+                            color: accentCol,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(
-                                Icons.warning_amber_rounded,
-                                size: 18,
-                                color: Color(0xFFD97706),
+                              Text(
+                                "Today's practice",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: textPrim,
+                                ),
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  video['pitfalls'] as String,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
-                                    height: 1.3,
-                                  ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${_practicedIds.length} of ${_guides.length} guides practiced',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: textSec,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 14),
-
-                        // Action Bar: Mark as Practiced Today
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () {
-                                  setState(() {
-                                    if (isPracticed) {
-                                      _practicedVideoIds.remove(id);
-                                    } else {
-                                      _practicedVideoIds.add(id);
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text('Marked "${video['title']}" practiced today!'),
-                                          behavior: SnackBarBehavior.floating,
-                                          backgroundColor: const Color(0xFF10B981),
-                                          duration: const Duration(seconds: 2),
-                                        ),
-                                      );
-                                    }
-                                  });
-                                },
-                                icon: Icon(
-                                  isPracticed ? Icons.check_circle : Icons.check_circle_outline,
-                                  color: isPracticed ? const Color(0xFF10B981) : textMuted,
-                                  size: 18,
-                                ),
-                                label: Text(
-                                  isPracticed
-                                      ? appState.translate('Practiced Today!', 'ዛሬ ተለማምዷል!')
-                                      : appState.translate('Mark Practiced Today', 'ዛሬ እንደተለማመደ ምልክት አድርግ'),
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 12,
-                                    fontWeight: isPracticed ? FontWeight.w700 : FontWeight.w600,
-                                    color: isPracticed ? const Color(0xFF10B981) : textPrim,
-                                  ),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(
-                                    color: isPracticed ? const Color(0xFF10B981) : borderCol,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                ),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          '${_practicedIds.length}/${_guides.length}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: accentCol,
+                          ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(height: 26),
+
+                  // ── Section Header: Featured guide ───────────────────────
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Featured guide',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: textPrim,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      Text(
+                        'Speech & language',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: textSec,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // ── Featured Guide Card ──────────────────────────────────
+                  Container(
+                    decoration: BoxDecoration(
+                      color: surfaceCol,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: borderCol, width: 1.2),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Top Video Thumbnail Area
+                          InkWell(
+                            onTap: () => _openGuideDetails(context, featured),
+                            child: Container(
+                              height: 190,
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [Color(0xFF1E3A2F), Color(0xFF10231D)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Wireframe squircle graphics
+                                  Positioned.fill(
+                                    child: CustomPaint(
+                                      painter: _VideoThumbnailPainter(),
+                                    ),
+                                  ),
+
+                                  // Play Button Circle
+                                  Container(
+                                    width: 58,
+                                    height: 58,
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.play_arrow_rounded,
+                                      size: 34,
+                                      color: Color(0xFF111418),
+                                    ),
+                                  ),
+
+                                  // Bottom Right Duration Pill
+                                  Positioned(
+                                    bottom: 12,
+                                    right: 12,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withValues(alpha: 0.65),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.access_time_rounded,
+                                            size: 13,
+                                            color: Colors.white,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            featured['duration'] as String,
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          // Card Bottom Content
+                          Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Category Tag & Care team
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: surface2Col,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(color: borderCol),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            width: 5,
+                                            height: 5,
+                                            decoration: BoxDecoration(
+                                              color: accentCol,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            featured['category'] as String,
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: textPrim,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Text(
+                                      featured['careTeam'] as String,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: textSec,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+
+                                // Title
+                                Text(
+                                  featured['title'] as String,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: textPrim,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+
+                                // Amharic Translation in Brightside Yellow
+                                Text(
+                                  featured['titleAmharic'] as String,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: accentCol,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+
+                                // Description
+                                Text(
+                                  featured['description'] as String,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13,
+                                    color: textSec,
+                                    height: 1.45,
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+
+                                // Action Buttons Row: [Open guide →] ... [Bookmark]
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: InkWell(
+                                        onTap: () => _openGuideDetails(context, featured),
+                                        borderRadius: BorderRadius.circular(14),
+                                        child: Container(
+                                          height: 46,
+                                          decoration: BoxDecoration(
+                                            color: accentCol,
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                          alignment: Alignment.center,
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                'Open guide',
+                                                style: GoogleFonts.plusJakartaSans(
+                                                  fontSize: 13.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: accentInkCol,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Icon(
+                                                Icons.arrow_forward_rounded,
+                                                size: 16,
+                                                color: accentInkCol,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    InkWell(
+                                      onTap: () {
+                                        setState(() {
+                                          if (_bookmarkedIds.contains(featured['id'])) {
+                                            _bookmarkedIds.remove(featured['id']);
+                                          } else {
+                                            _bookmarkedIds.add(featured['id'] as String);
+                                          }
+                                        });
+                                      },
+                                      borderRadius: BorderRadius.circular(14),
+                                      child: Container(
+                                        width: 46,
+                                        height: 46,
+                                        decoration: BoxDecoration(
+                                          color: surface2Col,
+                                          borderRadius: BorderRadius.circular(14),
+                                          border: Border.all(color: borderCol),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Icon(
+                                          isFeaturedSaved
+                                              ? Icons.bookmark_rounded
+                                              : Icons.bookmark_border_rounded,
+                                          size: 20,
+                                          color: isFeaturedSaved ? accentCol : textPrim,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+
+                  // ── Section Header: All guides ───────────────────────────
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'All guides',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: textPrim,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      Text(
+                        '${_guides.length} guides',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: textSec,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // ── Filter Pills: All / Speech / Daily routines / Occupational
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _categories.map((cat) {
+                        final isSelected = _selectedCategory == cat;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: InkWell(
+                            onTap: () => setState(() => _selectedCategory = cat),
+                            borderRadius: BorderRadius.circular(20),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: isSelected ? accentCol : surface2Col,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: isSelected ? accentCol : borderCol,
+                                  width: 1,
+                                ),
+                              ),
+                              child: Text(
+                                cat,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12.5,
+                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                  color: isSelected ? accentInkCol : textSec,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // ── All Guides List Cards ────────────────────────────────
+                  ...filtered.map((guide) {
+                    final isWatch = guide['isWatch'] as bool;
+                    final thumbCol = guide['thumbColor'] as Color;
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: surfaceCol,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: borderCol, width: 1.2),
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => _openGuideDetails(context, guide),
+                          borderRadius: BorderRadius.circular(18),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              children: [
+                                // Left Thumbnail Squircle
+                                Container(
+                                  width: 68,
+                                  height: 68,
+                                  decoration: BoxDecoration(
+                                    color: thumbCol,
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Icon(
+                                        guide['icon'] as IconData,
+                                        size: 26,
+                                        color: Colors.white.withValues(alpha: 0.9),
+                                      ),
+                                      if (isWatch)
+                                        Positioned(
+                                          bottom: 5,
+                                          right: 5,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 4,
+                                              vertical: 1.5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.black.withValues(alpha: 0.7),
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            child: Text(
+                                              guide['duration'] as String,
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 9.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+
+                                // Text Column
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        guide['title'] as String,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: textPrim,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        guide['category'] as String,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: textSec,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        guide['actionText'] as String,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: textMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                // Right Chevron
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 20,
+                                  color: textMuted,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
                 ],
               ),
-            );
-          }),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
+/// Custom painter for the artistic wireframe overlapping squircle shapes
+/// inside the video thumbnail background.
+class _VideoThumbnailPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..isAntiAlias = true;
+
+    final center = Offset(size.width * 0.5, size.height * 0.5);
+
+    // Shape 1
+    canvas.save();
+    canvas.translate(center.dx - 20, center.dy);
+    canvas.rotate(-0.14);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-75, -55, 150, 110),
+        const Radius.circular(24),
+      ),
+      paint,
+    );
+    canvas.restore();
+
+    // Shape 2
+    canvas.save();
+    canvas.translate(center.dx + 15, center.dy - 10);
+    canvas.rotate(0.08);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-70, -50, 140, 100),
+        const Radius.circular(22),
+      ),
+      paint,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
