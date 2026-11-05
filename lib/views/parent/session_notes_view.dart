@@ -122,52 +122,59 @@ class _SessionNotesViewState extends State<SessionNotesView> {
       backgroundColor: bgCol,
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+        child: Column(
           children: [
-            // 1. Top Header: [Back Arrow] Reports ... [Action Icon]
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_rounded,
-                    size: 22,
+            // 1. Static Top Header: [Back Arrow] Reports ... [Action Icon]
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              color: bgCol,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      size: 22,
+                    ),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      }
+                    },
                   ),
-                  color: textMuted,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  onPressed: () {
-                    if (Navigator.canPop(context)) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                const SizedBox(width: 14),
-                Text(
-                  'Reports',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: textPrim,
-                    letterSpacing: -0.3,
+                  const SizedBox(width: 14),
+                  Text(
+                    'Reports',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: textPrim,
+                      letterSpacing: -0.3,
+                    ),
                   ),
-                ),
-                const Spacer(),
-                IconButton(
-                  icon: const Icon(
-                    Icons.tune_rounded,
-                    size: 22,
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.tune_rounded,
+                      size: 22,
+                    ),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () => _showStudentSelector(context, appState, students, child),
                   ),
-                  color: textMuted,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  onPressed: () => _showStudentSelector(context, appState, students, child),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
 
-            // 2. Student Selector Dropdown Box
+            // Scrollable Content
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
+                children: [
+                  // 2. Student Selector Dropdown Box
             InkWell(
               onTap: () => _showStudentSelector(context, appState, students, child),
               borderRadius: BorderRadius.circular(16),
@@ -426,8 +433,11 @@ class _SessionNotesViewState extends State<SessionNotesView> {
           ],
         ),
       ),
-    );
-  }
+    ],
+  ),
+),
+);
+}
 
   // ── Feature Card Builder ────────────────────────────────────────────────────
   Widget _buildFeatureCard({

@@ -45,57 +45,64 @@ class _ParentBillingViewState extends State<ParentBillingView> {
       backgroundColor: bgCol,
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+        child: Column(
           children: [
-            // 1. Top Header: [Back Arrow] Billing & invoices ... [Settings Gear]
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_rounded,
-                    size: 22,
+            // 1. Static Top Header: [Back Arrow] Billing & invoices ... [Settings Gear]
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              color: bgCol,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      size: 22,
+                    ),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      }
+                    },
                   ),
-                  color: textMuted,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  onPressed: () {
-                    if (Navigator.canPop(context)) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                const SizedBox(width: 14),
-                Text(
-                  'Billing & invoices',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: textPrim,
-                    letterSpacing: -0.3,
+                  const SizedBox(width: 14),
+                  Text(
+                    'Billing & invoices',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: textPrim,
+                      letterSpacing: -0.3,
+                    ),
                   ),
-                ),
-                const Spacer(),
-                IconButton(
-                  icon: const Icon(
-                    Icons.settings_outlined,
-                    size: 22,
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.settings_outlined,
+                      size: 22,
+                    ),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SettingsView()),
+                      );
+                    },
                   ),
-                  color: textMuted,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SettingsView()),
-                    );
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
 
-            // 2. Chapa Payment Gateway Hero Card
+            // Scrollable Content
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
+                children: [
+                  // 2. Chapa Payment Gateway Hero Card
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -398,8 +405,11 @@ class _ParentBillingViewState extends State<ParentBillingView> {
           ],
         ),
       ),
-    );
-  }
+    ],
+  ),
+),
+);
+}
 
   // ── Payment Pill Helper ─────────────────────────────────────────────────────
   Widget _buildPaymentPill({

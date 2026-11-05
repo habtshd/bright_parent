@@ -42,15 +42,13 @@ class ParentHomeView extends StatelessWidget {
       backgroundColor: bgCol,
       body: SafeArea(
         bottom: false,
-        child: RefreshIndicator(
-          onRefresh: () => appState.loadParentData(),
-          color: AppColors.accent,
-          backgroundColor: surfaceCol,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-            children: [
-              // 1. Top App Bar: [Icon + Brightside]  ...  [Bell + Avatar Circle 'H']
-              Row(
+        child: Column(
+          children: [
+            // 1. Static Top App Bar: [Icon + Brightside]  ...  [Bell + Avatar Circle 'H']
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              color: bgCol,
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
@@ -121,9 +119,18 @@ class ParentHomeView extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 22),
+            ),
 
-              // 2. Greeting Header: "Good morning" / "habte's dashboard"
+            // Scrollable Body Content
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () => appState.loadParentData(),
+                color: AppColors.accent,
+                backgroundColor: surfaceCol,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+                  children: [
+                    // 2. Greeting Header: "Good morning" / "habte's dashboard"
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -625,6 +632,9 @@ class ParentHomeView extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
+    ],
+  ),
+),
+);
+}
 }

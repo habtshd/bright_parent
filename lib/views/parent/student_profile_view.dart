@@ -44,52 +44,59 @@ class _StudentProfileViewState extends State<StudentProfileView> {
       backgroundColor: bgCol,
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+        child: Column(
           children: [
-            // 1. Top Header: [Back Arrow] My child ... [Bell]
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_rounded,
-                    size: 22,
+            // 1. Static Top Header: [Back Arrow] My child ... [Bell]
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              color: bgCol,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      size: 22,
+                    ),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      }
+                    },
                   ),
-                  color: textMuted,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  onPressed: () {
-                    if (Navigator.canPop(context)) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                const SizedBox(width: 14),
-                Text(
-                  'My child',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: textPrim,
-                    letterSpacing: -0.3,
+                  const SizedBox(width: 14),
+                  Text(
+                    'My child',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: textPrim,
+                      letterSpacing: -0.3,
+                    ),
                   ),
-                ),
-                const Spacer(),
-                IconButton(
-                  icon: const Icon(
-                    Icons.notifications_none_rounded,
-                    size: 24,
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.notifications_none_rounded,
+                      size: 24,
+                    ),
+                    color: textMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () => ParentNotificationsModal.show(context),
                   ),
-                  color: textMuted,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  onPressed: () => ParentNotificationsModal.show(context),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
 
-            // 2. Child Selector Chips Row (habtemariam / Simeon)
+            // Scrollable Content
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
+                children: [
+                  // 2. Child Selector Chips Row (habtemariam / Simeon)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -483,8 +490,11 @@ class _StudentProfileViewState extends State<StudentProfileView> {
           ],
         ),
       ),
-    );
-  }
+    ],
+  ),
+),
+);
+}
 
   // ── Session Note Card (Matches screenshot exactly) ──────────────────────────
   Widget _buildSessionNoteCard(
