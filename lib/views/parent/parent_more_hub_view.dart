@@ -345,16 +345,33 @@ class ParentMoreHubView extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
 
-                  // Institutional notice
+                  // Institutional branding & logo
                   Center(
-                    child: Text(
-                      'Brightside Educational Center · Parent Companion v1.0.0\nSecure Institutional Clinical Care',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        color: textMuted.withValues(alpha: 0.6),
-                        height: 1.4,
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            'assets/images/logo.png',
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const SizedBox.shrink(),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Brightside Educational Center · Parent Companion v1.0.0\nSecure Institutional Clinical Care',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            color: textMuted.withValues(alpha: 0.6),
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

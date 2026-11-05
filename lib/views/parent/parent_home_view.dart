@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/app_state.dart';
+import '../../widgets/brightside_logo.dart';
 import '../schedule/schedule_view.dart';
 import 'parent_notifications_modal.dart';
 import 'student_profile_view.dart';
@@ -42,53 +43,8 @@ class ParentHomeView extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Left: Yellow Squircle Sparkle + "Brightside ."
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: accentCol,
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.auto_awesome_rounded,
-                          color: accentInkCol,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            'Brightside',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: textPrim,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Container(
-                            width: 5,
-                            height: 5,
-                            margin: const EdgeInsets.only(bottom: 2),
-                            decoration: BoxDecoration(
-                              color: accentCol,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                  // Left: Redesign Brand Header (Sparkle Emblem + Brightside . + Tap to view official credentials)
+                  const BrightsideHeaderBrand(),
 
                   // Right: Theme Sun Button + Notification Bell + "H" Avatar
                   Row(
@@ -119,7 +75,7 @@ class ParentHomeView extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
 
-                      // Notification Bell Button
+                      // Notification Bell Button with unread indicator dot
                       InkWell(
                         onTap: () => ParentNotificationsModal.show(context),
                         borderRadius: BorderRadius.circular(12),
@@ -135,10 +91,27 @@ class ParentHomeView extends StatelessWidget {
                             ),
                           ),
                           alignment: Alignment.center,
-                          child: Icon(
-                            Icons.notifications_none_rounded,
-                            size: 19,
-                            color: textSec,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Icon(
+                                Icons.notifications_none_rounded,
+                                size: 19,
+                                color: textSec,
+                              ),
+                              Positioned(
+                                top: -1,
+                                right: -1,
+                                child: Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: accentCol,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

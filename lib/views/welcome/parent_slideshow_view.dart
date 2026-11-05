@@ -294,7 +294,17 @@ class _ParentSlideshowViewState extends State<ParentSlideshowView> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.wb_sunny_rounded, color: AppColors.accent, size: 20),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          width: 24,
+                          height: 24,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(Icons.auto_awesome_rounded, color: AppColors.accent, size: 20),
+                        ),
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'Brightside',

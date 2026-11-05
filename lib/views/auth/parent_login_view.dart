@@ -121,23 +121,32 @@ class _ParentLoginViewState extends State<ParentLoginView> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Brand Emblem
+                  // Official Brand Emblem (3D Isometric Cube Logo)
                   Container(
-                    width: 76,
-                    height: 76,
+                    width: 84,
+                    height: 84,
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.accent.withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.accent, width: 2),
+                      color: surfaceCol,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: borderCol, width: 1.5),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.accent.withValues(alpha: 0.3),
-                          blurRadius: 18,
-                          offset: const Offset(0, 4),
+                          color: AppColors.accent.withValues(alpha: 0.15),
+                          blurRadius: 20,
+                          offset: const Offset(0, 6),
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.wb_sunny_rounded, color: AppColors.accentDark, size: 42),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        'assets/images/logo.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.auto_awesome_rounded, color: AppColors.accent, size: 42),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 20),
 
