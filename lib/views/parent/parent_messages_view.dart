@@ -121,6 +121,9 @@ class _ParentMessagesViewState extends State<ParentMessagesView> {
       backgroundColor: bgCol,
       appBar: AppBar(
         backgroundColor: bgCol,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: IconThemeData(color: textMuted),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -322,6 +325,9 @@ class _ChatConversationScreenState extends State<_ChatConversationScreen> {
       backgroundColor: bgCol,
       appBar: AppBar(
         backgroundColor: bgCol,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: IconThemeData(color: textMuted),
         title: Row(
           children: [
             CircleAvatar(

@@ -147,13 +147,21 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
     }).toList();
 
     return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
       appBar: AppBar(
+        backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: IconThemeData(
+          color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+        ),
         title: Text(
           appState.translate('Video Guides', 'የቪዲዮ መመሪያዎች'),
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 18,
+            fontSize: 20,
             fontWeight: FontWeight.w800,
             color: textPrim,
+            letterSpacing: -0.3,
           ),
         ),
       ),

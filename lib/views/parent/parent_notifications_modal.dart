@@ -76,7 +76,7 @@ class _ParentNotificationsModalState extends State<ParentNotificationsModal> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.notifications_active_outlined, color: AppColors.accentDark, size: 22),
+                  const Icon(Icons.notifications_active_outlined, color: AppColors.accent, size: 22),
                   const SizedBox(width: 10),
                   Text(
                     'Notifications & Alerts',
@@ -96,7 +96,7 @@ class _ParentNotificationsModalState extends State<ParentNotificationsModal> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.accentDark,
+                      color: AppColors.accent,
                     ),
                   ),
                 ),

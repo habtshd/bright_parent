@@ -86,6 +86,7 @@ class _ParentLoginViewState extends State<ParentLoginView> {
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
     return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

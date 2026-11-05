@@ -246,6 +246,12 @@ class _SessionNoteDetailViewState extends State<SessionNoteDetailView> {
     Color textPrim,
   ) {
     return AppBar(
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      iconTheme: IconThemeData(
+        color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+      ),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

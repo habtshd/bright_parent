@@ -95,12 +95,21 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
     }).toList();
 
     return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
       appBar: AppBar(
+        backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: IconThemeData(
+          color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+        ),
         title: Text(
           'Speech & AAC Cards',
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 18,
+            fontSize: 20,
             fontWeight: FontWeight.w800,
+            color: textPrim,
+            letterSpacing: -0.3,
           ),
         ),
       ),
