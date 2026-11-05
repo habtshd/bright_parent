@@ -126,7 +126,8 @@ void main() {
       await tester.pumpWidget(_createTestWidget(const ParentSpeechPracticeView(), appState));
       await tester.pumpAndSettle();
 
-      expect(find.text('Speech & AAC Cards'), findsOneWidget);
+      expect(find.text('Speech & AAC'), findsOneWidget);
+      expect(find.text('Home practice'), findsOneWidget);
     });
 
     testWidgets('ParentVideoModelingView renders static header and category chips', (tester) async {
