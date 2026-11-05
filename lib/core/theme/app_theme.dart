@@ -12,10 +12,10 @@ class AppTheme {
       fontFamily: fontFamily,
       scaffoldBackgroundColor: AppColors.lightBg,
       colorScheme: const ColorScheme.light(
-        primary: AppColors.accent,
+        primary: AppColors.lightAccent,
         secondary: AppColors.lightTextSecondary,
         surface: AppColors.lightSurface,
-        onPrimary: Colors.black,
+        onPrimary: AppColors.lightAccentInk,
         onSurface: AppColors.lightTextPrimary,
         outline: AppColors.lightBorder,
       ),
@@ -43,8 +43,8 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: const Color(0xFF0F172A),
+          backgroundColor: AppColors.lightAccent,
+          foregroundColor: AppColors.lightAccentInk,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -91,12 +91,12 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.lightAccent, width: 1.5),
         ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: AppColors.lightSurface,
-        selectedItemColor: AppColors.accentDark,
+        backgroundColor: AppColors.lightNav,
+        selectedItemColor: AppColors.lightAccent,
         unselectedItemColor: AppColors.lightTextMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
@@ -123,7 +123,7 @@ class AppTheme {
         primary: AppColors.accent,
         secondary: AppColors.darkTextSecondary,
         surface: AppColors.darkSurface,
-        onPrimary: Colors.black,
+        onPrimary: AppColors.accentInk,
         onSurface: AppColors.darkTextPrimary,
         outline: AppColors.darkBorder,
       ),
@@ -152,7 +152,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.accent,
-          foregroundColor: Colors.black,
+          foregroundColor: AppColors.accentInk,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -203,7 +203,7 @@ class AppTheme {
         ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: AppColors.darkSurface,
+        backgroundColor: AppColors.darkNav,
         selectedItemColor: AppColors.accent,
         unselectedItemColor: AppColors.darkTextMuted,
         type: BottomNavigationBarType.fixed,

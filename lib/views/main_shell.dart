@@ -38,9 +38,11 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final navBg = isDark ? AppColors.darkBg : const Color(0xFFFFFFFF);
+
+    final navBg = isDark ? AppColors.darkNav : AppColors.lightNav;
     final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final inactiveCol = const Color(0xFF6E7A94);
+    final inactiveCol = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
+    final activeCol = isDark ? AppColors.accent : AppColors.lightAccent;
 
     final navItems = [
       {
@@ -103,7 +105,7 @@ class _MainShellState extends State<MainShell> {
                         width: 28,
                         height: 2.5,
                         decoration: BoxDecoration(
-                          color: isActive ? AppColors.accent : Colors.transparent,
+                          color: isActive ? activeCol : Colors.transparent,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -113,7 +115,7 @@ class _MainShellState extends State<MainShell> {
                       Icon(
                         (isActive ? item['activeIcon'] : item['icon']) as IconData,
                         size: 22,
-                        color: isActive ? AppColors.accent : inactiveCol,
+                        color: isActive ? activeCol : inactiveCol,
                       ),
                       const SizedBox(height: 4),
 
@@ -123,7 +125,7 @@ class _MainShellState extends State<MainShell> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                          color: isActive ? AppColors.accent : inactiveCol,
+                          color: isActive ? activeCol : inactiveCol,
                         ),
                       ),
                     ],

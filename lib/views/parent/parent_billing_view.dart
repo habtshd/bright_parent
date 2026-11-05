@@ -706,7 +706,7 @@ class _ParentBillingViewState extends State<ParentBillingView> {
                   label: const Text('Download Official PDF Receipt'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.accent,
-                    foregroundColor: const Color(0xFF101422),
+                    foregroundColor: AppColors.accentInk,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     textStyle: GoogleFonts.plusJakartaSans(

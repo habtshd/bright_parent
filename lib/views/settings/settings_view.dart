@@ -113,7 +113,7 @@ class SettingsView extends StatelessWidget {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF101422),
+                              color: AppColors.accentInk,
                             ),
                           ),
                         ),
@@ -204,14 +204,14 @@ class SettingsView extends StatelessWidget {
                                 CircleAvatar(
                                   radius: 11,
                                   backgroundColor: isSelected
-                                      ? const Color(0xFF101422).withValues(alpha: 0.2)
+                                      ? AppColors.accentInk.withValues(alpha: 0.2)
                                       : surfaceSubtle,
                                   child: Text(
                                     sInitials,
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w800,
-                                      color: isSelected ? const Color(0xFF101422) : textMuted,
+                                      color: isSelected ? AppColors.accentInk : textMuted,
                                     ),
                                   ),
                                 ),
@@ -221,7 +221,7 @@ class SettingsView extends StatelessWidget {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 13,
                                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                    color: isSelected ? const Color(0xFF101422) : textPrim,
+                                    color: isSelected ? AppColors.accentInk : textPrim,
                                   ),
                                 ),
                               ],

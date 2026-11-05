@@ -603,7 +603,7 @@ class _ChatConversationScreenState extends State<_ChatConversationScreen> {
                               fontSize: 13.5,
                               height: 1.4,
                               fontWeight: isMe ? FontWeight.w600 : FontWeight.w400,
-                              color: isMe ? const Color(0xFF101422) : textPrim,
+                              color: isMe ? AppColors.accentInk : textPrim,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -612,7 +612,7 @@ class _ChatConversationScreenState extends State<_ChatConversationScreen> {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 10,
                               color: isMe
-                                  ? const Color(0xFF101422).withValues(alpha: 0.7)
+                                  ? AppColors.accentInk.withValues(alpha: 0.7)
                                   : textMuted,
                             ),
                           ),
@@ -678,7 +678,7 @@ class _ChatConversationScreenState extends State<_ChatConversationScreen> {
                       alignment: Alignment.center,
                       child: const Icon(
                         Icons.send_rounded,
-                        color: Color(0xFF101422),
+                        color: AppColors.accentInk,
                         size: 20,
                       ),
                     ),

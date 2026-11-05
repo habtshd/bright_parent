@@ -180,7 +180,7 @@ class _AvatarPickerDialogState extends State<AvatarPickerDialog> {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.accent,
-                foregroundColor: const Color(0xFF101422),
+                foregroundColor: AppColors.accentInk,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 elevation: 0,
               ),
@@ -189,7 +189,7 @@ class _AvatarPickerDialogState extends State<AvatarPickerDialog> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF101422),
+                  color: AppColors.accentInk,
                 ),
               ),
             ),

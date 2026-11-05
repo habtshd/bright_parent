@@ -224,7 +224,7 @@ class _ScheduleViewState extends State<ScheduleView> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14.5,
                             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                            color: isSelected ? const Color(0xFF101422) : textMuted,
+                            color: isSelected ? AppColors.accentInk : textMuted,
                           ),
                         ),
                       ),

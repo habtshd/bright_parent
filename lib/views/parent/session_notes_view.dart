@@ -93,7 +93,7 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                   onPressed: () => appState.loadParentData(),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.accent,
-                    foregroundColor: const Color(0xFF101422),
+                    foregroundColor: AppColors.accentInk,
                   ),
                   child: const Text('Refresh'),
                 ),
@@ -200,7 +200,7 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFF101422),
+                          color: AppColors.accentInk,
                         ),
                       ),
                     ),
@@ -681,7 +681,7 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
-                        color: isCur ? const Color(0xFF101422) : const Color(0xFF8F9BB3),
+                        color: isCur ? AppColors.accentInk : AppColors.darkTextSecondary,
                       ),
                     ),
                   ),

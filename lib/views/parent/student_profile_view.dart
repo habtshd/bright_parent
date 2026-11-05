@@ -148,7 +148,7 @@ class _StudentProfileViewState extends State<StudentProfileView> {
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13.5,
                                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                color: isSelected ? const Color(0xFF101422) : textMuted,
+                                color: isSelected ? AppColors.accentInk : textMuted,
                               ),
                             ),
                           ],
@@ -187,7 +187,7 @@ class _StudentProfileViewState extends State<StudentProfileView> {
                         child: Text(
                           initials,
                           style: GoogleFonts.plusJakartaSans(
-                            color: const Color(0xFF101422),
+                            color: AppColors.accentInk,
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
                           ),
@@ -453,7 +453,7 @@ class _StudentProfileViewState extends State<StudentProfileView> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: isTabActive ? FontWeight.w700 : FontWeight.w500,
-                          color: isTabActive ? const Color(0xFF101422) : textMuted,
+                          color: isTabActive ? AppColors.accentInk : textMuted,
                         ),
                       ),
                     ),
@@ -1064,7 +1064,7 @@ class _StudentProfileViewState extends State<StudentProfileView> {
                   onPressed: () => Navigator.pop(ctx),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.accent,
-                    foregroundColor: const Color(0xFF101422),
+                    foregroundColor: AppColors.accentInk,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                   ),
@@ -1133,7 +1133,7 @@ class _StudentProfileViewState extends State<StudentProfileView> {
                   onPressed: () => Navigator.pop(ctx),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.accent,
-                    foregroundColor: const Color(0xFF101422),
+                    foregroundColor: AppColors.accentInk,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                   ),

@@ -18,8 +18,16 @@ class ParentHomeView extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final bgCol = isDark ? AppColors.darkBg : AppColors.lightBg;
+    final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final surface2Col = isDark ? AppColors.darkSurface2 : AppColors.lightSurface2;
+    final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final textSec = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
+    final accentCol = isDark ? AppColors.accent : AppColors.lightAccent;
+    final accentInkCol = isDark ? AppColors.accentInk : AppColors.lightAccentInk;
+    final heroBg = isDark ? AppColors.darkHero : AppColors.lightHero;
+    final heroBorder = isDark ? AppColors.darkHeroBorder : AppColors.lightHeroBorder;
 
     return Scaffold(
       backgroundColor: bgCol,
@@ -42,13 +50,13 @@ class ParentHomeView extends StatelessWidget {
                         width: 38,
                         height: 38,
                         decoration: BoxDecoration(
-                          color: AppColors.accent,
+                          color: accentCol,
                           borderRadius: BorderRadius.circular(11),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           Icons.auto_awesome_rounded,
-                          color: Color(0xFF101422),
+                          color: accentInkCol,
                           size: 20,
                         ),
                       ),
@@ -72,8 +80,8 @@ class ParentHomeView extends StatelessWidget {
                             width: 5,
                             height: 5,
                             margin: const EdgeInsets.only(bottom: 2),
-                            decoration: const BoxDecoration(
-                              color: AppColors.accent,
+                            decoration: BoxDecoration(
+                              color: accentCol,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -86,7 +94,7 @@ class ParentHomeView extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Sun / Theme Toggle
+                      // Sun / Theme Toggle Button
                       InkWell(
                         onTap: () => appState.toggleTheme(),
                         borderRadius: BorderRadius.circular(12),
@@ -94,10 +102,10 @@ class ParentHomeView extends StatelessWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1B202D),
+                            color: surface2Col,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: const Color(0xFF282E3E),
+                              color: borderCol,
                               width: 1,
                             ),
                           ),
@@ -105,13 +113,13 @@ class ParentHomeView extends StatelessWidget {
                           child: Icon(
                             isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                             size: 18,
-                            color: const Color(0xFF8F9BB3),
+                            color: textSec,
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
 
-                      // Notification Bell
+                      // Notification Bell Button
                       InkWell(
                         onTap: () => ParentNotificationsModal.show(context),
                         borderRadius: BorderRadius.circular(12),
@@ -119,18 +127,18 @@ class ParentHomeView extends StatelessWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1B202D),
+                            color: surface2Col,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: const Color(0xFF282E3E),
+                              color: borderCol,
                               width: 1,
                             ),
                           ),
                           alignment: Alignment.center,
-                          child: const Icon(
+                          child: Icon(
                             Icons.notifications_none_rounded,
                             size: 19,
-                            color: Color(0xFF8F9BB3),
+                            color: textSec,
                           ),
                         ),
                       ),
@@ -148,8 +156,8 @@ class ParentHomeView extends StatelessWidget {
                         child: Container(
                           width: 38,
                           height: 38,
-                          decoration: const BoxDecoration(
-                            color: AppColors.accent,
+                          decoration: BoxDecoration(
+                            color: accentCol,
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
@@ -158,7 +166,7 @@ class ParentHomeView extends StatelessWidget {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF101422),
+                              color: accentInkCol,
                             ),
                           ),
                         ),
@@ -173,8 +181,8 @@ class ParentHomeView extends StatelessWidget {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => appState.loadParentData(),
-                color: AppColors.accent,
-                backgroundColor: AppColors.darkSurface,
+                color: accentCol,
+                backgroundColor: surfaceCol,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
                   children: [
@@ -187,7 +195,7 @@ class ParentHomeView extends StatelessWidget {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF7E889B),
+                            color: textMuted,
                             letterSpacing: 1.1,
                           ),
                         ),
@@ -207,7 +215,7 @@ class ParentHomeView extends StatelessWidget {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w400,
-                            color: textMuted,
+                            color: textSec,
                           ),
                         ),
                       ],
@@ -217,17 +225,10 @@ class ParentHomeView extends StatelessWidget {
                     // ── Hero Status Card (PENDING REVIEW) ─────────────────
                     Container(
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFF242820),
-                            Color(0xFF191C15),
-                          ],
-                        ),
+                        color: heroBg,
                         borderRadius: BorderRadius.circular(22),
                         border: Border.all(
-                          color: const Color(0xFF383C2C),
+                          color: heroBorder,
                           width: 1.2,
                         ),
                       ),
@@ -237,7 +238,9 @@ class ParentHomeView extends StatelessWidget {
                           // Concentric rings watermark in the top-right
                           Positioned.fill(
                             child: CustomPaint(
-                              painter: _ConcentricRingsPainter(),
+                              painter: _ConcentricRingsPainter(
+                                ringColor: heroBorder.withValues(alpha: 0.45),
+                              ),
                             ),
                           ),
                           Padding(
@@ -245,14 +248,14 @@ class ParentHomeView extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // PENDING REVIEW pill
+                                // PENDING REVIEW pill (using decoGold12)
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 10,
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF383520),
+                                    color: AppColors.decoGold12,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Row(
@@ -261,8 +264,8 @@ class ParentHomeView extends StatelessWidget {
                                       Container(
                                         width: 6,
                                         height: 6,
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.accent,
+                                        decoration: BoxDecoration(
+                                          color: accentCol,
                                           shape: BoxShape.circle,
                                         ),
                                       ),
@@ -272,7 +275,7 @@ class ParentHomeView extends StatelessWidget {
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w800,
-                                          color: AppColors.accent,
+                                          color: accentCol,
                                           letterSpacing: 0.8,
                                         ),
                                       ),
@@ -287,7 +290,7 @@ class ParentHomeView extends StatelessWidget {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w800,
-                                    color: Colors.white,
+                                    color: textPrim,
                                     height: 1.22,
                                     letterSpacing: -0.4,
                                   ),
@@ -300,7 +303,7 @@ class ParentHomeView extends StatelessWidget {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w400,
-                                    color: const Color(0xFF9FA69B),
+                                    color: textSec,
                                     height: 1.45,
                                   ),
                                 ),
@@ -317,8 +320,8 @@ class ParentHomeView extends StatelessWidget {
                                     );
                                   },
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.accent,
-                                    foregroundColor: const Color(0xFF101422),
+                                    backgroundColor: accentCol,
+                                    foregroundColor: accentInkCol,
                                     elevation: 0,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 20,
@@ -336,14 +339,14 @@ class ParentHomeView extends StatelessWidget {
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700,
-                                          color: const Color(0xFF101422),
+                                          color: accentInkCol,
                                         ),
                                       ),
                                       const SizedBox(width: 8),
-                                      const Icon(
+                                      Icon(
                                         Icons.arrow_forward_rounded,
                                         size: 18,
-                                        color: Color(0xFF101422),
+                                        color: accentInkCol,
                                       ),
                                     ],
                                   ),
@@ -394,14 +397,14 @@ class ParentHomeView extends StatelessWidget {
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
-                                    color: textMuted,
+                                    color: textSec,
                                   ),
                                 ),
                                 const SizedBox(width: 3),
                                 Icon(
                                   Icons.chevron_right_rounded,
                                   size: 16,
-                                  color: textMuted,
+                                  color: textSec,
                                 ),
                               ],
                             ),
@@ -429,10 +432,10 @@ class ParentHomeView extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF191F34),
+                          color: surfaceCol,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: const Color(0xFF252B44),
+                            color: borderCol,
                             width: 1.2,
                           ),
                         ),
@@ -442,12 +445,12 @@ class ParentHomeView extends StatelessWidget {
                               width: 48,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1F263A),
+                                color: surface2Col,
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.calendar_today_outlined,
-                                color: AppColors.accent,
+                                color: accentCol,
                                 size: 22,
                               ),
                             ),
@@ -470,15 +473,15 @@ class ParentHomeView extends StatelessWidget {
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w400,
-                                      color: textMuted,
+                                      color: textSec,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.chevron_right_rounded,
-                              color: Color(0xFF64748B),
+                              color: textMuted,
                               size: 22,
                             ),
                           ],
@@ -493,7 +496,7 @@ class ParentHomeView extends StatelessWidget {
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFF6E7A94),
+                        color: textMuted,
                         height: 1.45,
                       ),
                     ),
@@ -510,13 +513,17 @@ class ParentHomeView extends StatelessWidget {
 
 // ── Custom Painter for Concentric Rings in Hero Card ──────────────────────────
 class _ConcentricRingsPainter extends CustomPainter {
+  final Color ringColor;
+
+  _ConcentricRingsPainter({required this.ringColor});
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width * 0.95, -size.height * 0.1);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
-      ..color = const Color(0xFF3E4330).withValues(alpha: 0.45);
+      ..color = ringColor;
 
     final radii = [60.0, 110.0, 160.0, 220.0, 290.0];
     for (final r in radii) {
@@ -525,5 +532,6 @@ class _ConcentricRingsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _ConcentricRingsPainter oldDelegate) =>
+      oldDelegate.ringColor != ringColor;
 }
