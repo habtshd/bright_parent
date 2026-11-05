@@ -3,14 +3,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/app_state.dart';
-import 'parent_messages_view.dart';
-import 'parent_notifications_modal.dart';
-import 'session_notes_view.dart';
-import 'student_profile_view.dart';
 import '../schedule/schedule_view.dart';
+import 'parent_notifications_modal.dart';
+import 'student_profile_view.dart';
 
 class ParentHomeView extends StatelessWidget {
-  const ParentHomeView({super.key});
+  final void Function(int)? onNavigateToTab;
+
+  const ParentHomeView({super.key, this.onNavigateToTab});
 
   @override
   Widget build(BuildContext context) {
@@ -18,25 +18,8 @@ class ParentHomeView extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final bgCol = isDark ? AppColors.darkBg : AppColors.lightBg;
-    final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final surfaceSubtle = isDark ? AppColors.darkSurfaceSubtle : AppColors.lightSurfaceSubtle;
-    final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
-
-    final child = appState.selectedStudent;
-    final parentName = appState.parentName.isNotEmpty ? appState.parentName : 'habte';
-    final parentInitial = parentName.isNotEmpty ? parentName[0].toUpperCase() : 'H';
-    final childName = child.name.isNotEmpty ? child.name.toLowerCase() : 'habtemariam';
-    final childStatus = child.supportLevel.isNotEmpty ? child.supportLevel : 'Inactive';
-    final childAge = child.age.isNotEmpty ? child.age.replaceAll('Age', '').replaceAll('yrs', '').replaceAll('mos', '').trim() : '13';
-    final childDiagnosis = child.primaryDiagnosis.isNotEmpty ? child.primaryDiagnosis : 'Autism spectrum';
-    final therapistName = child.therapistName.isNotEmpty ? child.therapistName : 'Sara';
-
-    final upcomingCount = appState.dashboardData?.upcomingSessionsCount ?? 0;
-    final attendanceRate = appState.dashboardData?.attendanceRate ?? 20;
-    final reportsCount = appState.dashboardData?.recentReportsCount ?? 0;
-    final unreadCount = appState.dashboardData?.unreadMessagesCount ?? 0;
 
     return Scaffold(
       backgroundColor: bgCol,
@@ -44,73 +27,138 @@ class ParentHomeView extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            // Static Top App Bar: [Icon + Brightside]  ...  [Bell + Avatar Circle 'H']
+            // ── Static Top App Bar ─────────────────────────────────────────
             Container(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
               color: bgCol,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  // Left: Yellow Squircle Sparkle + "Brightside ."
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(4),
+                        width: 38,
+                        height: 38,
                         decoration: BoxDecoration(
-                          color: AppColors.accent.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
+                          color: AppColors.accent,
+                          borderRadius: BorderRadius.circular(11),
                         ),
+                        alignment: Alignment.center,
                         child: const Icon(
                           Icons.auto_awesome_rounded,
-                          color: AppColors.accent,
-                          size: 19,
+                          color: Color(0xFF101422),
+                          size: 20,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Brightside',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.accent,
-                          letterSpacing: -0.3,
-                        ),
+                      const SizedBox(width: 10),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            'Brightside',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: textPrim,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Container(
+                            width: 5,
+                            height: 5,
+                            margin: const EdgeInsets.only(bottom: 2),
+                            decoration: const BoxDecoration(
+                              color: AppColors.accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
+
+                  // Right: Theme Sun Button + Notification Bell + "H" Avatar
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
-                        icon: Icon(
-                          Icons.notifications_none_rounded,
-                          color: textMuted,
-                          size: 24,
+                      // Sun / Theme Toggle
+                      InkWell(
+                        onTap: () => appState.toggleTheme(),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1B202D),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFF282E3E),
+                              width: 1,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                            size: 18,
+                            color: const Color(0xFF8F9BB3),
+                          ),
                         ),
-                        onPressed: () => ParentNotificationsModal.show(context),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
                       ),
-                      const SizedBox(width: 14),
-                      GestureDetector(
+                      const SizedBox(width: 8),
+
+                      // Notification Bell
+                      InkWell(
+                        onTap: () => ParentNotificationsModal.show(context),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1B202D),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFF282E3E),
+                              width: 1,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.notifications_none_rounded,
+                            size: 19,
+                            color: Color(0xFF8F9BB3),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+
+                      // "H" Avatar Circle
+                      InkWell(
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(builder: (_) => const StudentProfileView()),
                           );
                         },
+                        borderRadius: BorderRadius.circular(19),
                         child: Container(
-                          width: 36,
-                          height: 36,
+                          width: 38,
+                          height: 38,
                           decoration: const BoxDecoration(
                             color: AppColors.accent,
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            parentInitial,
+                            'H',
                             style: GoogleFonts.plusJakartaSans(
-                              color: const Color(0xFF101422),
-                              fontWeight: FontWeight.w800,
                               fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF101422),
                             ),
                           ),
                         ),
@@ -121,520 +169,361 @@ class ParentHomeView extends StatelessWidget {
               ),
             ),
 
-            // Scrollable Content
+            // ── Scrollable Body Content ───────────────────────────────────
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => appState.loadParentData(),
                 color: AppColors.accent,
-                backgroundColor: surfaceCol,
+                backgroundColor: AppColors.darkSurface,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
                   children: [
-                    // 2. Greeting Header: "Good morning" / "habte's dashboard"
+                    // Header text: YOUR FAMILY SPACE / Good morning.
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Good morning',
+                          'YOUR FAMILY SPACE',
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: textMuted,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF7E889B),
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Good morning.',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                            color: textPrim,
+                            letterSpacing: -0.6,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          "${parentName.toLowerCase()}'s dashboard",
+                          "Here's what matters for your family today.",
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 25,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
-                            color: textPrim,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w400,
+                            color: textMuted,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 18),
 
-              // 3. Child Overview Card
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const StudentProfileView()),
-                  );
-                },
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                  decoration: BoxDecoration(
-                    color: surfaceCol,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: borderCol, width: 1.2),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: surfaceSubtle,
-                          border: Border.all(
-                            color: const Color(0xFFE5A93C).withValues(alpha: 0.6),
-                            width: 1.8,
-                          ),
+                    // ── Hero Status Card (PENDING REVIEW) ─────────────────
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF242820),
+                            Color(0xFF191C15),
+                          ],
                         ),
-                        child: const Icon(
-                          Icons.person_outline_rounded,
-                          color: Color(0xFFE5A93C),
-                          size: 24,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: const Color(0xFF383C2C),
+                          width: 1.2,
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(
+                        children: [
+                          // Concentric rings watermark in the top-right
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _ConcentricRingsPainter(),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  childName,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 16.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: textPrim,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
+                                // PENDING REVIEW pill
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.badgeInactiveBg,
+                                    color: const Color(0xFF383520),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  child: Text(
-                                    childStatus,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.badgeInactiveText,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.accent,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 7),
+                                      Text(
+                                        'PENDING REVIEW',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.accent,
+                                          letterSpacing: 0.8,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+
+                                // Card Title
+                                Text(
+                                  'One step closer to\ngetting started.',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                    height: 1.22,
+                                    letterSpacing: -0.4,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+
+                                // Card Body
+                                Text(
+                                  "Your child's profile is awaiting clinical review. Care details and appointments will appear here when available.",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w400,
+                                    color: const Color(0xFF9FA69B),
+                                    height: 1.45,
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+
+                                // View child status button
+                                ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const StudentProfileView(),
+                                      ),
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.accent,
+                                    foregroundColor: const Color(0xFF101422),
+                                    elevation: 0,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                      vertical: 13,
                                     ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'View child status',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: const Color(0xFF101422),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      const Icon(
+                                        Icons.arrow_forward_rounded,
+                                        size: 18,
+                                        color: Color(0xFF101422),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Age $childAge · $childDiagnosis · $therapistName',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w400,
-                                color: textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: textMuted,
-                        size: 24,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // 4. Two KPI Cards: [Sessions upcoming: 0] [Attendance rate: 20%]
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 120,
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: surfaceCol,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: borderCol, width: 1.2),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Sessions upcoming',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: textMuted,
-                            ),
-                          ),
-                          Text(
-                            '$upcomingCount',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 34,
-                              fontWeight: FontWeight.w700,
-                              color: textPrim,
-                              height: 1.0,
-                            ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Container(
-                      height: 120,
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: surfaceCol,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: borderCol, width: 1.2),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Attendance rate',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: textMuted,
-                            ),
-                          ),
-                          Text(
-                            '$attendanceRate%',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 34,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.accent,
-                              height: 1.0,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
+                    const SizedBox(height: 24),
 
-              // 5. BrightAI Insight Card
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: surfaceCol,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: borderCol, width: 1.2),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                    // ── Coming Up Section Header ──────────────────────────
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.auto_awesome_rounded,
-                              color: AppColors.accent,
-                              size: 18,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'BrightAI insight',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: textPrim,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
-                          decoration: BoxDecoration(
-                            color: AppColors.chipWeeklyBg,
-                            borderRadius: BorderRadius.circular(10),
+                        Text(
+                          'Coming up',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: textPrim,
                           ),
-                          child: Text(
-                            'Weekly',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: textMuted,
+                        ),
+                        InkWell(
+                          onTap: () {
+                            if (onNavigateToTab != null) {
+                              onNavigateToTab!(1);
+                            } else {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const ScheduleView(),
+                                ),
+                              );
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 2,
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  'Schedule',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: textMuted,
+                                  ),
+                                ),
+                                const SizedBox(width: 3),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 16,
+                                  color: textMuted,
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      'Analyzing recent sessions. Personalized insights will appear here as therapy progresses.',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        height: 1.45,
-                        color: textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
 
-              // 6. Today's Schedule Card with Inset Box
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: surfaceCol,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: borderCol, width: 1.2),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
+                    // ── Nothing Scheduled Yet Card ────────────────────────
+                    InkWell(
+                      onTap: () {
+                        if (onNavigateToTab != null) {
+                          onNavigateToTab!(1);
+                        } else {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ScheduleView(),
+                            ),
+                          );
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF191F34),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: const Color(0xFF252B44),
+                            width: 1.2,
+                          ),
+                        ),
+                        child: Row(
                           children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1F263A),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: const Icon(
+                                Icons.calendar_today_outlined,
+                                color: AppColors.accent,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Nothing scheduled yet',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: textPrim,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Your upcoming sessions will show here.',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w400,
+                                      color: textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                             const Icon(
-                              Icons.calendar_today_outlined,
-                              color: AppColors.accent,
-                              size: 17,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              "Today's schedule",
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: textPrim,
-                              ),
+                              Icons.chevron_right_rounded,
+                              color: Color(0xFF64748B),
+                              size: 22,
                             ),
                           ],
                         ),
-                        InkWell(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => const ScheduleView()),
-                            );
-                          },
-                          child: Text(
-                            'View all',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.accent,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Inset box for schedule state
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: surfaceSubtle,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: const Color(0xFF20263E),
-                          width: 1,
-                        ),
                       ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.calendar_today_outlined,
-                            color: textMuted,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'No sessions today',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: textPrim,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Upcoming sessions appear here',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 12,
-                                    color: textMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                    ),
+                    const SizedBox(height: 18),
+
+                    // ── Explanatory Note Below Coming Up ──────────────────
+                    Text(
+                      'Once the care plan is ready, this space will show appointments, published updates, and messages from the care team.',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w400,
+                        color: const Color(0xFF6E7A94),
+                        height: 1.45,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-
-              // 7. Quick access Section
-              Text(
-                'Quick access',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: textMuted,
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              Row(
-                children: [
-                  // Reports Quick Action Card
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const SessionNotesView()),
-                        );
-                      },
-                      borderRadius: BorderRadius.circular(18),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: surfaceCol,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: borderCol, width: 1.2),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 42,
-                              height: 42,
-                              decoration: BoxDecoration(
-                                color: AppColors.quickAccessIconBg,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Icon(
-                                Icons.description_outlined,
-                                color: AppColors.accent,
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Reports',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: textPrim,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '$reportsCount new',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 11.5,
-                                      color: textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-
-                  // Messages Quick Action Card
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const ParentMessagesView()),
-                        );
-                      },
-                      borderRadius: BorderRadius.circular(18),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: surfaceCol,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: borderCol, width: 1.2),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 42,
-                              height: 42,
-                              decoration: BoxDecoration(
-                                color: AppColors.quickAccessIconBg,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Icon(
-                                Icons.chat_bubble_outline_rounded,
-                                color: AppColors.accent,
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Messages',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: textPrim,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '$unreadCount unread',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 11.5,
-                                      color: textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-    ],
-  ),
-),
-);
+    );
   }
+}
+
+// ── Custom Painter for Concentric Rings in Hero Card ──────────────────────────
+class _ConcentricRingsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width * 0.95, -size.height * 0.1);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = const Color(0xFF3E4330).withValues(alpha: 0.45);
+
+    final radii = [60.0, 110.0, 160.0, 220.0, 290.0];
+    for (final r in radii) {
+      canvas.drawCircle(center, r, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

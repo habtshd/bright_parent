@@ -4,10 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../core/theme/app_colors.dart';
 import '../providers/app_state.dart';
-import 'parent/parent_billing_view.dart';
 import 'parent/parent_home_view.dart';
 import 'parent/parent_messages_view.dart';
-import 'parent/student_profile_view.dart';
+import 'parent/parent_more_hub_view.dart';
 import 'schedule/schedule_view.dart';
 
 class MainShell extends StatefulWidget {
@@ -20,13 +19,20 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = const [
-    ParentHomeView(),
-    ScheduleView(),
-    ParentMessagesView(),
-    StudentProfileView(),
-    ParentBillingView(),
-  ];
+  late final List<Widget> _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    _pages = [
+      ParentHomeView(
+        onNavigateToTab: (index) => setState(() => _currentIndex = index),
+      ),
+      const ScheduleView(),
+      const ParentMessagesView(),
+      const ParentMoreHubView(),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,33 +40,28 @@ class _MainShellState extends State<MainShell> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final navBg = isDark ? AppColors.darkBg : const Color(0xFFFFFFFF);
     final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final inactiveCol = isDark ? AppColors.darkTextMuted : const Color(0xFF64748B);
+    final inactiveCol = const Color(0xFF6E7A94);
 
     final navItems = [
       {
         'label': appState.translate('Home', 'መነሻ'),
-        'icon': Icons.home_rounded,
-        'unselectedIcon': Icons.home_outlined,
+        'icon': Icons.home_outlined,
+        'activeIcon': Icons.home_outlined,
       },
       {
         'label': appState.translate('Schedule', 'መርሐግብር'),
-        'icon': Icons.calendar_today_rounded,
-        'unselectedIcon': Icons.calendar_today_outlined,
+        'icon': Icons.calendar_today_outlined,
+        'activeIcon': Icons.calendar_today_outlined,
       },
       {
         'label': appState.translate('Messages', 'መልእክቶች'),
-        'icon': Icons.chat_bubble_rounded,
-        'unselectedIcon': Icons.chat_bubble_outline_rounded,
-      },
-      {
-        'label': appState.translate('My child', 'ልጄ'),
-        'icon': Icons.person_rounded,
-        'unselectedIcon': Icons.person_outline_rounded,
+        'icon': Icons.chat_bubble_outline_rounded,
+        'activeIcon': Icons.chat_bubble_outline_rounded,
       },
       {
         'label': appState.translate('More', 'ተጨማሪ'),
-        'icon': Icons.menu_rounded,
-        'unselectedIcon': Icons.menu_rounded,
+        'icon': Icons.grid_view_outlined,
+        'activeIcon': Icons.grid_view_outlined,
       },
     ];
 
@@ -70,22 +71,12 @@ class _MainShellState extends State<MainShell> {
         children: _pages,
       ),
       bottomNavigationBar: Container(
-        padding: EdgeInsets.only(
-          left: 12,
-          right: 12,
-          top: 10,
-          bottom: math.max(MediaQuery.of(context).padding.bottom, 16.0),
-        ),
         decoration: BoxDecoration(
           color: navBg,
           border: Border(top: BorderSide(color: borderCol, width: 1.2)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.08),
-              blurRadius: 18,
-              offset: const Offset(0, -3),
-            ),
-          ],
+        ),
+        padding: EdgeInsets.only(
+          bottom: math.max(MediaQuery.of(context).padding.bottom, 12.0),
         ),
         child: SafeArea(
           top: false,
@@ -96,25 +87,37 @@ class _MainShellState extends State<MainShell> {
               final item = navItems[index];
               final isActive = _currentIndex == index;
 
-              return InkWell(
-                onTap: () {
-                  setState(() => _currentIndex = index);
-                },
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
+              return Expanded(
+                child: InkWell(
+                  onTap: () {
+                    setState(() => _currentIndex = index);
+                  },
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // Active Indicator Line at the top of the tab
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: 28,
+                        height: 2.5,
+                        decoration: BoxDecoration(
+                          color: isActive ? AppColors.accent : Colors.transparent,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Tab Icon
                       Icon(
-                        (isActive ? item['icon'] : item['unselectedIcon']) as IconData,
+                        (isActive ? item['activeIcon'] : item['icon']) as IconData,
                         size: 22,
                         color: isActive ? AppColors.accent : inactiveCol,
                       ),
                       const SizedBox(height: 4),
+
+                      // Tab Label
                       Text(
                         item['label'] as String,
                         style: GoogleFonts.plusJakartaSans(
