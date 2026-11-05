@@ -875,18 +875,18 @@ class AppState extends ChangeNotifier {
 
     final demoStudent = Student(
       id: 'std_demo',
-      code: 'ST-2024-0042',
-      name: 'habtemariam',
+      code: 'ST_0001',
+      name: 'habtemariam delelew',
       avatar: _availableAvatars[0],
       progressPercent: 0.20,
       totalReports: 0,
-      nextSession: 'No sessions today',
+      nextSession: 'Not scheduled',
       therapistName: 'Sara',
       programName: 'Pediatric Care Program',
       dob: 'April 12, 2013',
       age: '13',
       gender: 'Male',
-      primaryDiagnosis: 'Autism spectrum',
+      primaryDiagnosis: 'Autism spectrum disorder',
       secondaryDiagnosis: '',
       supportLevel: 'Inactive',
       riskLevel: 'Low',
@@ -908,7 +908,42 @@ class AppState extends ChangeNotifier {
       milestones: const [],
     );
 
-    _students = [demoStudent];
+    final simeonStudent = Student(
+      id: 'std_simeon',
+      code: 'ST_0002',
+      name: 'Simeon',
+      avatar: _availableAvatars[1],
+      progressPercent: 0.65,
+      totalReports: 4,
+      nextSession: 'Wed, 10:00 AM',
+      therapistName: 'Sara',
+      programName: 'Speech & Communication',
+      dob: 'July 19, 2017',
+      age: '9',
+      gender: 'Male',
+      primaryDiagnosis: 'Speech & Language Delay',
+      secondaryDiagnosis: '',
+      supportLevel: 'Active',
+      riskLevel: 'Low',
+      recentScoreChange: 5.0,
+      medicalPrecautions: const [],
+      allergies: const [],
+      sensoryProfile: const [],
+      reinforcers: const [],
+      registrationInfo: demoRegistration,
+      therapyBreakdown: const TherapyBreakdown(
+        speech: 75.0,
+        behavioral: 60.0,
+        academic: 60.0,
+        maintenance: 80.0,
+      ),
+      progressHistory: const [
+        ProgressPoint(sessionIndex: 1, label: 'Wk 1', score: 65, date: 'Aug 10'),
+      ],
+      milestones: const [],
+    );
+
+    _students = [demoStudent, simeonStudent];
     _selectedStudent = demoStudent;
     _parentName = 'habte';
 
@@ -916,9 +951,9 @@ class AppState extends ChangeNotifier {
       parentName: 'habte',
       child: ParentChildSummary(
         id: 'std_demo',
-        fullName: 'habtemariam',
+        fullName: 'habtemariam delelew',
         firstName: 'habtemariam',
-        lastName: '',
+        lastName: 'delelew',
         age: 13,
         status: 'Inactive',
         progressMessage: 'Care plan on file',
@@ -957,6 +992,48 @@ class AppState extends ChangeNotifier {
     );
 
     _sessionNotes = [
+      SessionNote(
+        id: 'sn_demo_sara',
+        sessionId: 'sess_aug_11',
+        studentId: 'std_demo',
+        date: 'Aug 11, 2026',
+        time: '09:00 AM - 10:00 AM',
+        durationMinutes: 60,
+        therapistName: 'Sara',
+        therapistSpecialization: 'Clinical Pediatric Specialist',
+        discipline: 'Speech & Communication Therapy',
+        room: 'Therapy Suite 2',
+        summary: 'Had a great session today! We focused on requesting preferred items and taking turns during play.',
+        activitiesCompleted: const [
+          'Requesting preferred items and toys',
+          'Turn taking games during structured floor play',
+          'Sensory tactile exploration and cooperative interaction',
+        ],
+        studentResponse: 'High engagement and clear verbal intent.',
+        behaviorObservations: 'Calm, cooperative, and attentive throughout activities.',
+        parentRecommendations: const [
+          'Continue encouraging vocal manding for snack and play items.',
+          'Practice turn-taking routines at dinner time.',
+        ],
+        nextSessionFocus: 'Further spontaneous phrase expansion.',
+        overallProgress: 'improved',
+        status: 'approved',
+        parentVisible: true,
+        skillsTargets: const [
+          SkillTarget(
+            title: 'Expressive language & requesting items',
+            outcome: 'Target met across 5 discrete trials',
+            isTargetMet: true,
+            category: 'Speech',
+          ),
+          SkillTarget(
+            title: 'Following multi-step verbal prompts',
+            outcome: '80% consistency during playtime',
+            isTargetMet: true,
+            category: 'Speech',
+          ),
+        ],
+      ),
       SessionNote(
         id: 'sn_1',
         sessionId: 'sess_1',
