@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/app_state.dart';
+import '../../widgets/clinical_video_player.dart';
 
 class ParentVideoModelingView extends StatefulWidget {
   const ParentVideoModelingView({super.key});
@@ -20,9 +21,6 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
     'Occupational',
   ];
 
-  final Set<String> _practicedGuideIds = {};
-  final Set<String> _bookmarkedGuideIds = {};
-
   final List<Map<String, dynamic>> _guides = const [
     {
       'id': 'guide_1',
@@ -33,6 +31,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
       'actionType': 'Watch the guide',
       'duration': '4:15',
       'hasVideo': true,
+      'videoUrl': 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
       'isFeatured': true,
       'source': 'Care team',
       'accentColor': Color(0xFF1B382B),
@@ -82,6 +81,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
       'actionType': 'Watch the guide',
       'duration': '3:10',
       'hasVideo': true,
+      'videoUrl': 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
       'isFeatured': false,
       'source': 'OT Specialist',
       'accentColor': Color(0xFF2D2140),
@@ -100,6 +100,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
   ];
 
   void _openGuideDetail(BuildContext context, Map<String, dynamic> guide) {
+    final appState = Provider.of<AppState>(context, listen: false);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgCol = isDark ? AppColors.darkBg : AppColors.lightBg;
     final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;

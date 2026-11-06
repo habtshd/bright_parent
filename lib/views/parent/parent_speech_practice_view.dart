@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/app_state.dart';
+import '../../services/speech_audio_service.dart';
 
 class ParentSpeechPracticeView extends StatefulWidget {
   const ParentSpeechPracticeView({super.key});
@@ -14,8 +16,23 @@ class ParentSpeechPracticeView extends StatefulWidget {
 class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
   String _selectedCategory = 'All words';
   final List<String> _categories = ['All words', 'Toys & play', 'Mealtime', 'Everyday'];
-  final Set<String> _practicedCards = {};
   final Set<String> _expandedCards = {};
+  StreamSubscription<AudioPlaybackState>? _audioSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _audioSub = SpeechAudioService().onPlaybackStateChanged.listen((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _audioSub?.cancel();
+    SpeechAudioService().stop();
+    super.dispose();
+  }
 
   final List<Map<String, dynamic>> _vocabCards = const [
     {
@@ -197,6 +214,7 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
     final heroBorder = isDark ? AppColors.darkHeroBorder : AppColors.lightHeroBorder;
     final greenCol = isDark ? AppColors.success : AppColors.lightSuccess;
 
+    final practicedCards = appState.practicedSpeechWordIds;
     final filtered = _vocabCards.where((c) {
       if (_selectedCategory == 'All words') return true;
       return c['category'] == _selectedCategory;
@@ -405,7 +423,7 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
                                       textBaseline: TextBaseline.alphabetic,
                                       children: [
                                         Text(
-                                          '${_practicedCards.length}',
+                                          '${practicedCards.length}',
                                           style: GoogleFonts.plusJakartaSans(
                                             fontSize: 28,
                                             fontWeight: FontWeight.w800,
@@ -453,7 +471,7 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
                                   child: LinearProgressIndicator(
                                     value: _vocabCards.isEmpty
                                         ? 0.0
-                                        : (_practicedCards.length / _vocabCards.length),
+                                        : (practicedCards.length / _vocabCards.length),
                                     minHeight: 5,
                                     backgroundColor: isDark
                                         ? const Color(0xFF33372C)
@@ -465,9 +483,9 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
 
                                 // Status text
                                 Text(
-                                  _practicedCards.isEmpty
+                                  practicedCards.isEmpty
                                       ? 'No words marked yet'
-                                      : '${_practicedCards.length} of ${_vocabCards.length} words practiced today',
+                                      : '${practicedCards.length} of ${_vocabCards.length} words practiced today',
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w500,
@@ -551,12 +569,23 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
                   // ── Word Cards List ──────────────────────────────────────
                   ...filtered.map((card) {
                     final cardId = card['id'] as String;
-                    final isDone = _practicedCards.contains(cardId);
+                    final isDone = practicedCards.contains(cardId);
                     final isExpanded = _expandedCards.contains(cardId);
                     final iconBg = isDark
                         ? (card['iconBgDark'] as Color)
                         : (card['iconBgLight'] as Color);
                     final iconColor = card['iconColor'] as Color;
+
+                    final isPlayingEn = SpeechAudioService().currentlyPlayingWordId == cardId &&
+                        SpeechAudioService().playbackState == AudioPlaybackState.playing;
+                    final isLoadingEn = SpeechAudioService().currentlyPlayingWordId == cardId &&
+                        SpeechAudioService().playbackState == AudioPlaybackState.loading;
+
+                    final amId = '${cardId}_am';
+                    final isPlayingAm = SpeechAudioService().currentlyPlayingWordId == amId &&
+                        SpeechAudioService().playbackState == AudioPlaybackState.playing;
+                    final isLoadingAm = SpeechAudioService().currentlyPlayingWordId == amId &&
+                        SpeechAudioService().playbackState == AudioPlaybackState.loading;
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 14),
@@ -599,13 +628,47 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      card['word'] as String,
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w800,
-                                        color: textPrim,
-                                      ),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          card['word'] as String,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w800,
+                                            color: textPrim,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        InkWell(
+                                          onTap: () async {
+                                            await SpeechAudioService().speakWord(
+                                              id: cardId,
+                                              text: card['word'] as String,
+                                              language: 'en-US',
+                                            );
+                                          },
+                                          borderRadius: BorderRadius.circular(16),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(4.0),
+                                            child: isLoadingEn
+                                                ? SizedBox(
+                                                    width: 16,
+                                                    height: 16,
+                                                    child: CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: accentCol,
+                                                    ),
+                                                  )
+                                                : Icon(
+                                                    isPlayingEn
+                                                        ? Icons.stop_circle_rounded
+                                                        : Icons.volume_up_rounded,
+                                                    size: 20,
+                                                    color: isPlayingEn ? accentCol : textSec,
+                                                  ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
@@ -621,21 +684,65 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
                               ),
 
                               // Amharic Translation Pill
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: isDark ? const Color(0xFF151B20) : const Color(0xFFE8ECE6),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: isDark ? const Color(0xFF232A31) : const Color(0xFFD6DDD4),
+                              InkWell(
+                                onTap: () async {
+                                  final supported = await SpeechAudioService().speakWord(
+                                    id: amId,
+                                    text: card['wordAmharic'] as String,
+                                    language: 'am-ET',
+                                  );
+                                  if (!supported && context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Amharic voice is not installed on this device. You can download Ethiopian Amharic voice data in device Text-to-Speech settings.',
+                                          style: GoogleFonts.plusJakartaSans(fontSize: 12),
+                                        ),
+                                        duration: const Duration(seconds: 3),
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  }
+                                },
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: isPlayingAm
+                                        ? accentCol.withValues(alpha: 0.22)
+                                        : (isDark ? const Color(0xFF151B20) : const Color(0xFFE8ECE6)),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: isPlayingAm
+                                          ? accentCol
+                                          : (isDark ? const Color(0xFF232A31) : const Color(0xFFD6DDD4)),
+                                    ),
                                   ),
-                                ),
-                                child: Text(
-                                  card['wordAmharic'] as String,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: isDark ? const Color(0xFF9FA9B3) : const Color(0xFF577C5E),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (isLoadingAm) ...[
+                                        SizedBox(
+                                          width: 10,
+                                          height: 10,
+                                          child: CircularProgressIndicator(strokeWidth: 1.5, color: accentCol),
+                                        ),
+                                        const SizedBox(width: 5),
+                                      ] else if (isPlayingAm) ...[
+                                        Icon(Icons.volume_up_rounded, size: 12, color: accentCol),
+                                        const SizedBox(width: 4),
+                                      ],
+                                      Text(
+                                        card['wordAmharic'] as String,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: isPlayingAm
+                                              ? accentCol
+                                              : (isDark ? const Color(0xFF9FA9B3) : const Color(0xFF577C5E)),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -687,13 +794,7 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
                               // Mark Practiced Button (Yellow in prototype)
                               InkWell(
                                 onTap: () {
-                                  setState(() {
-                                    if (isDone) {
-                                      _practicedCards.remove(cardId);
-                                    } else {
-                                      _practicedCards.add(cardId);
-                                    }
-                                  });
+                                  appState.toggleSpeechWordPracticed(cardId);
                                 },
                                 borderRadius: BorderRadius.circular(12),
                                 child: AnimatedContainer(
@@ -779,9 +880,9 @@ class _ParentSpeechPracticeViewState extends State<ParentSpeechPracticeView> {
                   }),
                   const SizedBox(height: 16),
 
-                  // ── Bottom Prototype Note & Footer ───────────────────────
+                  // ── Bottom Clinician Note & Footer ───────────────────────
                   Text(
-                    'Prototype note: only the three word cards visible in your reference are included here. Your screenshot shows a six-word target; the remaining cards should load from the clinician\'s assigned activities.',
+                    'Brightside Speech & Language Curriculum · Practice targets assigned by your lead clinician.',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11.5,
                       color: textMuted.withValues(alpha: 0.7),

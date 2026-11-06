@@ -582,6 +582,9 @@ class AppState extends ChangeNotifier {
     _dashboardData = null;
     _checkedHomePractice.clear();
     _lastNotification = null;
+    _practicedSpeechWordIds.clear();
+    _practicedVideoGuideIds.clear();
+    _bookmarkedVideoGuideIds.clear();
   }
 
   /// Safe Session Restoration from Hardware-Backed Secure Storage
@@ -744,6 +747,18 @@ class AppState extends ChangeNotifier {
       if (savedPracticed != null) {
         _checkedHomePractice.addAll(savedPracticed);
       }
+      final savedSpeech = prefs.getStringList('practiced_speech_words');
+      if (savedSpeech != null) {
+        _practicedSpeechWordIds.addAll(savedSpeech);
+      }
+      final savedGuides = prefs.getStringList('practiced_video_guides');
+      if (savedGuides != null) {
+        _practicedVideoGuideIds.addAll(savedGuides);
+      }
+      final savedBookmarks = prefs.getStringList('bookmarked_video_guides');
+      if (savedBookmarks != null) {
+        _bookmarkedVideoGuideIds.addAll(savedBookmarks);
+      }
       notifyListeners();
     } catch (e) {
       debugPrint('[AppState] _loadPrefs error: $e');
@@ -756,6 +771,9 @@ class AppState extends ChangeNotifier {
       await prefs.setBool('is_dark_mode', _themeMode == ThemeMode.dark);
       await prefs.setString('language', _language == AppLanguage.amharic ? 'amharic' : 'english');
       await prefs.setStringList('checked_home_practice', _checkedHomePractice.toList());
+      await prefs.setStringList('practiced_speech_words', _practicedSpeechWordIds.toList());
+      await prefs.setStringList('practiced_video_guides', _practicedVideoGuideIds.toList());
+      await prefs.setStringList('bookmarked_video_guides', _bookmarkedVideoGuideIds.toList());
       // Explicitly remove plaintext auth_token from SharedPreferences
       await prefs.remove('auth_token');
     } catch (e) {
@@ -840,6 +858,53 @@ class AppState extends ChangeNotifier {
 
   int getCompletedHomePracticeCount(String noteId, List<String> recommendations) {
     return recommendations.where((r) => isHomePracticeChecked(noteId, r)).length;
+  }
+
+  // --- Clinical Speech Practice Tracking ---
+  final Set<String> _practicedSpeechWordIds = {};
+  Set<String> get practicedSpeechWordIds => Set.unmodifiable(_practicedSpeechWordIds);
+
+  bool isSpeechWordPracticed(String wordId) => _practicedSpeechWordIds.contains(wordId);
+
+  void toggleSpeechWordPracticed(String wordId) {
+    if (_practicedSpeechWordIds.contains(wordId)) {
+      _practicedSpeechWordIds.remove(wordId);
+    } else {
+      _practicedSpeechWordIds.add(wordId);
+    }
+    _savePrefs();
+    notifyListeners();
+  }
+
+  // --- Clinical Video Modeling Tracking ---
+  final Set<String> _practicedVideoGuideIds = {};
+  final Set<String> _bookmarkedVideoGuideIds = {};
+
+  Set<String> get practicedVideoGuideIds => Set.unmodifiable(_practicedVideoGuideIds);
+  Set<String> get bookmarkedVideoGuideIds => Set.unmodifiable(_bookmarkedVideoGuideIds);
+
+  bool isVideoGuidePracticed(String guideId) => _practicedVideoGuideIds.contains(guideId);
+
+  void toggleVideoGuidePracticed(String guideId) {
+    if (_practicedVideoGuideIds.contains(guideId)) {
+      _practicedVideoGuideIds.remove(guideId);
+    } else {
+      _practicedVideoGuideIds.add(guideId);
+    }
+    _savePrefs();
+    notifyListeners();
+  }
+
+  bool isVideoGuideBookmarked(String guideId) => _bookmarkedVideoGuideIds.contains(guideId);
+
+  void toggleVideoGuideBookmarked(String guideId) {
+    if (_bookmarkedVideoGuideIds.contains(guideId)) {
+      _bookmarkedVideoGuideIds.remove(guideId);
+    } else {
+      _bookmarkedVideoGuideIds.add(guideId);
+    }
+    _savePrefs();
+    notifyListeners();
   }
 
   void addSessionFeedback({
