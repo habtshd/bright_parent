@@ -351,26 +351,74 @@ class AppState extends ChangeNotifier {
     await ApiService().markAllNotificationsAsRead();
   }
 
-  void payInvoice(String invoiceId) {
-    final idx = _invoices.indexWhere((i) => i.id == invoiceId);
-    if (idx != -1) {
-      final current = _invoices[idx];
-      _invoices[idx] = InvoiceItem(
-        id: current.id,
-        invoiceNumber: current.invoiceNumber,
-        studentId: current.studentId,
-        title: current.title,
-        billingPeriod: current.billingPeriod,
-        amountETB: current.amountETB,
-        status: 'PAID',
-        dueDate: current.dueDate,
-        paidAt: 'Just now (Telebirr)',
-        receiptNumber: 'RCT-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-        paymentMethod: 'Telebirr via Chapa Gateway',
-        chapaReference: 'CHP_TXN_${DateTime.now().millisecondsSinceEpoch}',
-      );
+  bool _isLoadingInvoices = false;
+  bool get isLoadingInvoices => _isLoadingInvoices;
+  String? _invoicesError;
+  String? get invoicesError => _invoicesError;
+  bool _isInitializingPayment = false;
+  bool get isInitializingPayment => _isInitializingPayment;
+
+  Future<void> loadInvoices({bool silent = false}) async {
+    if (!silent) {
+      _isLoadingInvoices = true;
+      _invoicesError = null;
       notifyListeners();
     }
+    final invResult = await ApiService().getParentInvoices();
+    _isLoadingInvoices = false;
+    if (invResult.isSuccess && invResult.data != null) {
+      _invoices = invResult.data!.map((inv) {
+        if (inv is Map<String, dynamic>) {
+          return InvoiceItem.fromJson(inv);
+        }
+        return null;
+      }).whereType<InvoiceItem>().toList();
+      _invoicesError = null;
+    } else {
+      if (!silent) {
+        _invoicesError = invResult.errorMessage ?? invResult.errorType.userSafeMessage;
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<ApiResult<Map<String, dynamic>>> initializeInvoicePayment(String invoiceId, {String? returnUrl}) async {
+    _isInitializingPayment = true;
+    notifyListeners();
+    final result = await ApiService().initializePayment(
+      invoiceId: invoiceId,
+      returnUrl: returnUrl,
+    );
+    _isInitializingPayment = false;
+    notifyListeners();
+    return result;
+  }
+
+  Future<ApiResult<PaymentVerificationResult>> verifyInvoicePayment(String txRef) async {
+    final result = await ApiService().verifyPayment(txRef);
+    if (result.isSuccess && result.data != null) {
+      final verification = result.data!;
+      if (verification.isSuccess) {
+        final invId = verification.invoiceId;
+        final idx = _invoices.indexWhere((i) => i.id == invId || i.chapaReference == txRef);
+        if (idx != -1) {
+          final existing = _invoices[idx];
+          _invoices[idx] = existing.copyWith(
+            status: 'PAID',
+            receiptNumber: verification.receiptNumber ?? existing.receiptNumber,
+            paidAt: verification.paidAt != null
+                ? '${verification.paidAt!.day}/${verification.paidAt!.month}/${verification.paidAt!.year}'
+                : 'Confirmed',
+            paymentMethod: verification.paymentMethod,
+            chapaReference: verification.txRef,
+          );
+        }
+        // Refresh invoices in background
+        loadInvoices(silent: true);
+        notifyListeners();
+      }
+    }
+    return result;
   }
 
   // --- Therapist Workload Metrics ---
@@ -382,6 +430,9 @@ class AppState extends ChangeNotifier {
   // --- Authentication State ---
   bool _isAuthenticated = false;
   bool get isAuthenticated => _isAuthenticated;
+
+  String _userId = '';
+  String get userId => _userId;
 
   String _parentName = '';
   String get parentName => _parentName;
@@ -412,12 +463,20 @@ class AppState extends ChangeNotifier {
 
       final user = result.data!['user'];
       if (user != null && user is Map) {
+        if (user['id'] != null) {
+          _userId = user['id'].toString();
+        }
         if (user['name'] != null || user['fullName'] != null) {
           _parentName = (user['fullName'] ?? user['name']).toString();
         }
         if (user['email'] != null) {
           _parentEmail = user['email'].toString();
         }
+        SecureStorageService().saveParentProfile(
+          id: _userId,
+          name: _parentName,
+          email: _parentEmail,
+        );
       }
       _savePrefs();
       await loadParentData();
@@ -453,12 +512,20 @@ class AppState extends ChangeNotifier {
 
       final user = result.data!['user'];
       if (user != null && user is Map) {
+        if (user['id'] != null) {
+          _userId = user['id'].toString();
+        }
         if (user['name'] != null || user['fullName'] != null) {
           _parentName = (user['fullName'] ?? user['name']).toString();
         }
         if (user['email'] != null) {
           _parentEmail = user['email'].toString();
         }
+        SecureStorageService().saveParentProfile(
+          id: _userId,
+          name: _parentName,
+          email: _parentEmail,
+        );
       }
       _savePrefs();
       await loadParentData();
@@ -491,6 +558,7 @@ class AppState extends ChangeNotifier {
 
   /// Wipes all in-memory private clinical and family state
   void _clearPrivateSessionState() {
+    _userId = '';
     _students = [];
     _selectedStudent = null;
     _sessionNotes = [];
@@ -500,7 +568,13 @@ class AppState extends ChangeNotifier {
     _adviceList = [];
     _homeSupportArticles = [];
     _invoices = [];
+    _isLoadingInvoices = false;
+    _invoicesError = null;
+    _isInitializingPayment = false;
     _notifications = [];
+    _conversations = [];
+    _isLoadingConversations = false;
+    _conversationsError = null;
     _announcements.clear();
     _dashboardData = null;
     _checkedHomePractice.clear();
@@ -561,6 +635,9 @@ class AppState extends ChangeNotifier {
   Future<void> _restoreCachedProfile() async {
     final profile = await SecureStorageService().getParentProfile();
     if (profile != null) {
+      if (profile['id'] != null && profile['id']!.isNotEmpty) {
+        _userId = profile['id']!;
+      }
       if (profile['name'] != null && profile['name']!.isNotEmpty) {
         _parentName = profile['name']!;
       }
@@ -575,6 +652,7 @@ class AppState extends ChangeNotifier {
     _networkState = NetworkState.idle;
     _apiError = null;
     _lastErrorType = null;
+    _userId = '';
     _parentName = '';
     _parentEmail = '';
     _parentPhone = '';
@@ -585,6 +663,61 @@ class AppState extends ChangeNotifier {
 
     _savePrefs();
     notifyListeners();
+  }
+
+  // ── Conversation & Messaging State ──────────────────────────────────────────
+  List<ChatConversation> _conversations = [];
+  List<ChatConversation> get conversations => _conversations;
+  bool _isLoadingConversations = false;
+  bool get isLoadingConversations => _isLoadingConversations;
+  String? _conversationsError;
+  String? get conversationsError => _conversationsError;
+
+  Future<void> loadConversations({bool silent = false}) async {
+    if (!silent) {
+      _isLoadingConversations = true;
+      _conversationsError = null;
+      notifyListeners();
+    }
+    final result = await ApiService().getConversations();
+    _isLoadingConversations = false;
+    if (result.isSuccess && result.data != null) {
+      _conversations = (result.data as List)
+          .whereType<Map<String, dynamic>>()
+          .map((c) => ChatConversation.fromJson(c, currentUserId: _userId))
+          .toList();
+      _conversations.sort((a, b) => b.lastMessageDate.compareTo(a.lastMessageDate));
+      _conversationsError = null;
+    } else {
+      if (!silent) {
+        _conversationsError = result.errorMessage ?? result.errorType.userSafeMessage;
+      }
+    }
+    notifyListeners();
+  }
+
+  void updateConversationLastMessage(String conversationId, ChatMessage msg) {
+    final index = _conversations.indexWhere((c) => c.id == conversationId);
+    if (index != -1) {
+      final existing = _conversations[index];
+      _conversations[index] = existing.copyWith(
+        lastMessage: msg.text,
+        lastMessageTime: msg.formattedTime,
+        lastMessageDate: msg.createdAt,
+      );
+      final conv = _conversations.removeAt(index);
+      _conversations.insert(0, conv);
+      notifyListeners();
+    }
+  }
+
+  Future<void> markConversationRead(String conversationId) async {
+    final index = _conversations.indexWhere((c) => c.id == conversationId);
+    if (index != -1) {
+      _conversations[index] = _conversations[index].copyWith(unread: 0);
+      notifyListeners();
+    }
+    await ApiService().markConversationAsRead(conversationId);
   }
 
   Future<void> _loadPrefs() async {
@@ -875,6 +1008,9 @@ class AppState extends ChangeNotifier {
     _adviceList = [];
     _homeSupportArticles = [];
     _invoices = [];
+    _isLoadingInvoices = false;
+    _invoicesError = null;
+    _isInitializingPayment = false;
     _notifications = [];
   }
 
@@ -1146,6 +1282,9 @@ class AppState extends ChangeNotifier {
             _parentPhone = settings['phone'].toString();
           }
         }
+
+        // Pre-fetch parent conversations silently in the background
+        loadConversations(silent: true);
 
         _networkState = NetworkState.success;
         _apiError = null;

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../core/config/api_config.dart';
 import '../core/network/api_result.dart';
+import '../models/models.dart';
 import 'secure_storage_service.dart';
 
 /// Centralized HTTP API client for Brightside Parent application.
@@ -942,6 +943,122 @@ class ApiService {
         'content': content,
       },
       parser: (json) => json is Map<String, dynamic> ? json : {},
+    );
+  }
+
+  /// Initialize Chapa Payment Checkout for an Invoice
+  Future<ApiResult<Map<String, dynamic>>> initializePayment({
+    required String invoiceId,
+    String? returnUrl,
+  }) async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    final body = {
+      'invoiceId': invoiceId,
+      'orderId': invoiceId,
+      if (returnUrl != null && returnUrl.isNotEmpty) 'returnUrl': returnUrl,
+    };
+
+    final primary = await _post<Map<String, dynamic>>(
+      'payments/initialize',
+      body: body,
+      parser: (json) {
+        if (json is Map<String, dynamic>) {
+          return {
+            'success': json['success'] == true,
+            'checkoutUrl': json['checkoutUrl']?.toString() ?? json['data']?['checkoutUrl']?.toString() ?? '',
+            'txRef': json['txRef']?.toString() ?? json['data']?['txRef']?.toString() ?? '',
+            'isReused': json['isReused'] == true,
+          };
+        }
+        return {'success': false, 'checkoutUrl': '', 'txRef': ''};
+      },
+    );
+
+    if (primary.isSuccess) return primary;
+
+    if (primary.statusCode == 404) {
+      return _post<Map<String, dynamic>>(
+        'v1/payments/initialize',
+        body: body,
+        parser: (json) {
+          if (json is Map<String, dynamic>) {
+            return {
+              'success': json['success'] == true,
+              'checkoutUrl': json['checkoutUrl']?.toString() ?? json['data']?['checkoutUrl']?.toString() ?? '',
+              'txRef': json['txRef']?.toString() ?? json['data']?['txRef']?.toString() ?? '',
+              'isReused': json['isReused'] == true,
+            };
+          }
+          return {'success': false, 'checkoutUrl': '', 'txRef': ''};
+        },
+      );
+    }
+
+    return primary;
+  }
+
+  /// Verify Transaction with Backend & Chapa Server-Side
+  Future<ApiResult<PaymentVerificationResult>> verifyPayment(String txRef) async {
+    final cleanRef = Uri.encodeComponent(txRef.trim());
+    final primary = await _get<PaymentVerificationResult>(
+      'payments/verify/$cleanRef',
+      parser: (json) {
+        if (json is Map && json['data'] is Map) {
+          return PaymentVerificationResult.fromJson(json['data'] as Map<String, dynamic>);
+        }
+        if (json is Map<String, dynamic>) {
+          return PaymentVerificationResult.fromJson(json);
+        }
+        return PaymentVerificationResult(
+          status: PaymentStatus.failed,
+          txRef: txRef,
+          amount: 0.0,
+          currency: 'ETB',
+          paymentMethod: 'Chapa',
+          message: 'Malformed response from verification server',
+        );
+      },
+    );
+
+    if (primary.isSuccess) return primary;
+
+    if (primary.statusCode == 404) {
+      return _get<PaymentVerificationResult>(
+        'v1/payments/verify/$cleanRef',
+        parser: (json) {
+          if (json is Map && json['data'] is Map) {
+            return PaymentVerificationResult.fromJson(json['data'] as Map<String, dynamic>);
+          }
+          if (json is Map<String, dynamic>) {
+            return PaymentVerificationResult.fromJson(json);
+          }
+          return PaymentVerificationResult(
+            status: PaymentStatus.failed,
+            txRef: txRef,
+            amount: 0.0,
+            currency: 'ETB',
+            paymentMethod: 'Chapa',
+            message: 'Malformed response from verification server',
+          );
+        },
+      );
+    }
+
+    return primary;
+  }
+
+  /// List Supported Banks and Mobile Money Providers
+  Future<ApiResult<List<dynamic>>> getPaymentBanks() async {
+    return _get<List<dynamic>>(
+      'payments/banks',
+      parser: (json) {
+        if (json is Map && json['data'] is List) return json['data'] as List;
+        if (json is List) return json;
+        return [];
+      },
     );
   }
 }

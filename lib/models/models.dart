@@ -875,6 +875,36 @@ class InvoiceItem {
     this.chapaReference,
   });
 
+  InvoiceItem copyWith({
+    String? id,
+    String? invoiceNumber,
+    String? studentId,
+    String? title,
+    String? billingPeriod,
+    double? amountETB,
+    String? status,
+    String? dueDate,
+    String? paidAt,
+    String? receiptNumber,
+    String? paymentMethod,
+    String? chapaReference,
+  }) {
+    return InvoiceItem(
+      id: id ?? this.id,
+      invoiceNumber: invoiceNumber ?? this.invoiceNumber,
+      studentId: studentId ?? this.studentId,
+      title: title ?? this.title,
+      billingPeriod: billingPeriod ?? this.billingPeriod,
+      amountETB: amountETB ?? this.amountETB,
+      status: status ?? this.status,
+      dueDate: dueDate ?? this.dueDate,
+      paidAt: paidAt ?? this.paidAt,
+      receiptNumber: receiptNumber ?? this.receiptNumber,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      chapaReference: chapaReference ?? this.chapaReference,
+    );
+  }
+
   factory InvoiceItem.fromJson(Map<String, dynamic> json) {
     String? paidAtStr = json['paidAt']?.toString();
     String? receipt;
@@ -1459,14 +1489,18 @@ class ChatConversation {
 
     if (json['participantDetails'] is List) {
       final details = json['participantDetails'] as List;
-      final other = details.firstWhere(
-        (p) => p is Map && p['id']?.toString() != currentUserId,
-        orElse: () => details.isNotEmpty ? details.first : {},
-      );
-      if (other is Map) {
-        otherId = other['id']?.toString() ?? '';
-        otherName = other['name']?.toString() ?? otherName;
-        final rawRole = other['role']?.toString().toUpperCase() ?? '';
+      dynamic otherMatch;
+      for (final p in details) {
+        if (p is Map && p['id']?.toString() != currentUserId) {
+          otherMatch = p;
+          break;
+        }
+      }
+      otherMatch ??= (details.isNotEmpty ? details.first : null);
+      if (otherMatch is Map) {
+        otherId = otherMatch['id']?.toString() ?? '';
+        otherName = otherMatch['name']?.toString() ?? otherName;
+        final rawRole = otherMatch['role']?.toString().toUpperCase() ?? '';
         if (rawRole.contains('THERAPIST')) {
           otherRole = 'Lead Therapist · Pediatric ABA Care';
         } else if (rawRole.contains('DOCTOR') || rawRole.contains('SPEECH')) {
@@ -1575,5 +1609,87 @@ class ChatConversation {
     };
   }
 }
+
+// ── Payment & Transaction Domain Models ──────────────────────────────────────
+
+enum PaymentStatus {
+  pending,
+  success,
+  failed,
+  cancelled,
+}
+
+class PaymentVerificationResult {
+  final PaymentStatus status;
+  final String txRef;
+  final double amount;
+  final String currency;
+  final String paymentMethod;
+  final String? receiptNumber;
+  final String? invoiceId;
+  final String? invoiceNumber;
+  final String? invoiceStatus;
+  final DateTime? paidAt;
+  final String message;
+
+  const PaymentVerificationResult({
+    required this.status,
+    required this.txRef,
+    required this.amount,
+    required this.currency,
+    required this.paymentMethod,
+    this.receiptNumber,
+    this.invoiceId,
+    this.invoiceNumber,
+    this.invoiceStatus,
+    this.paidAt,
+    this.message = '',
+  });
+
+  bool get isSuccess => status == PaymentStatus.success;
+  bool get isPending => status == PaymentStatus.pending;
+  bool get isFailed => status == PaymentStatus.failed;
+  bool get isCancelled => status == PaymentStatus.cancelled;
+
+  factory PaymentVerificationResult.fromJson(Map<String, dynamic> json) {
+    final rawStatus = (json['status']?.toString() ?? 'PENDING').toUpperCase();
+    PaymentStatus status;
+    if (rawStatus == 'SUCCESS' || rawStatus == 'COMPLETED' || rawStatus == 'PAID') {
+      status = PaymentStatus.success;
+    } else if (rawStatus == 'PENDING' || rawStatus == 'PROCESSING') {
+      status = PaymentStatus.pending;
+    } else if (rawStatus == 'CANCELLED' || rawStatus == 'CANCELED') {
+      status = PaymentStatus.cancelled;
+    } else {
+      status = PaymentStatus.failed;
+    }
+
+    final inv = json['invoice'] is Map ? json['invoice'] as Map : null;
+    final double amount = (json['amount'] is num)
+        ? (json['amount'] as num).toDouble()
+        : (double.tryParse(json['amount']?.toString() ?? '') ?? 0.0);
+
+    DateTime? paidAt;
+    final rawPaidAt = inv?['paidAt']?.toString() ?? json['updatedAt']?.toString();
+    if (rawPaidAt != null && rawPaidAt.isNotEmpty) {
+      paidAt = DateTime.tryParse(rawPaidAt)?.toLocal();
+    }
+
+    return PaymentVerificationResult(
+      status: status,
+      txRef: json['txRef']?.toString() ?? '',
+      amount: amount,
+      currency: json['currency']?.toString() ?? 'ETB',
+      paymentMethod: json['paymentMethod']?.toString() ?? 'Telebirr via Chapa',
+      receiptNumber: json['receiptNumber']?.toString(),
+      invoiceId: inv?['id']?.toString(),
+      invoiceNumber: inv?['invoiceNumber']?.toString(),
+      invoiceStatus: inv?['status']?.toString(),
+      paidAt: paidAt,
+      message: json['message']?.toString() ?? '',
+    );
+  }
+}
+
 
 
