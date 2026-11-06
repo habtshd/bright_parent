@@ -286,7 +286,7 @@ class _SessionNotesViewState extends State<SessionNotesView> {
                     ),
                   ),
                   Text(
-                    'Sara',
+                    child.therapistName.isNotEmpty ? child.therapistName : 'Care Team',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,

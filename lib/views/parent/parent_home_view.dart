@@ -118,32 +118,38 @@ class ParentHomeView extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
 
-                      // "H" Avatar Circle
-                      InkWell(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const StudentProfileView()),
+                      // Dynamic Avatar Circle
+                      Builder(
+                        builder: (context) {
+                          final pName = appState.dashboardData?.parentName ?? appState.parentName;
+                          final initial = pName.trim().isNotEmpty ? pName.trim()[0].toUpperCase() : 'H';
+                          return InkWell(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const StudentProfileView()),
+                              );
+                            },
+                            borderRadius: BorderRadius.circular(19),
+                            child: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: accentCol,
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                initial,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: accentInkCol,
+                                ),
+                              ),
+                            ),
                           );
                         },
-                        borderRadius: BorderRadius.circular(19),
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: accentCol,
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            'H',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: accentInkCol,
-                            ),
-                          ),
-                        ),
                       ),
                     ],
                   ),
@@ -444,79 +450,166 @@ class ParentHomeView extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
 
-                    // ── Nothing Scheduled Yet Card ────────────────────────
-                    InkWell(
-                      onTap: () {
-                        if (onNavigateToTab != null) {
-                          onNavigateToTab!(1);
-                        } else {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ScheduleView(),
-                            ),
-                          );
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: surfaceCol,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: borderCol,
-                            width: 1.2,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 48,
-                              height: 48,
+                    // ── Coming Up Session / Empty State ─────────────────
+                    Builder(
+                      builder: (context) {
+                        final upcoming = appState.dashboardData?.upcomingSession;
+                        final firstSession = appState.sessions.isNotEmpty ? appState.sessions.first : null;
+                        final hasSession = upcoming != null || firstSession != null;
+
+                        if (hasSession) {
+                          final timeStr = upcoming?.formattedTime ??
+                              '${firstSession?.dayOfWeek ?? 'Upcoming'} · ${firstSession?.time ?? ''}';
+                          final titleStr = upcoming?.therapistName != null
+                              ? 'Session with ${upcoming!.therapistName}'
+                              : (firstSession?.therapyType ?? 'Therapy Session');
+                          final locationStr = upcoming?.location ?? firstSession?.room ?? 'Therapy Suite';
+
+                          return InkWell(
+                            onTap: () {
+                              if (onNavigateToTab != null) {
+                                onNavigateToTab!(1);
+                              } else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => const ScheduleView()),
+                                );
+                              }
+                            },
+                            borderRadius: BorderRadius.circular(20),
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: surface2Col,
-                                borderRadius: BorderRadius.circular(14),
+                                color: surfaceCol,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: borderCol, width: 1.2),
                               ),
-                              child: Icon(
-                                Icons.calendar_today_outlined,
-                                color: accentCol,
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(
                                 children: [
-                                  Text(
-                                    'Nothing scheduled yet',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      color: textPrim,
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: surface2Col,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: Icon(
+                                      Icons.calendar_month_rounded,
+                                      color: accentCol,
+                                      size: 22,
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    'Your upcoming sessions will show here.',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w400,
-                                      color: textSec,
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          titleStr,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
+                                            color: textPrim,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '$timeStr · $locationStr',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w400,
+                                            color: textSec,
+                                          ),
+                                        ),
+                                      ],
                                     ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: textMuted,
+                                    size: 22,
                                   ),
                                 ],
                               ),
                             ),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              color: textMuted,
-                              size: 22,
+                          );
+                        }
+
+                        // Clean Empty State matching Image 1
+                        return InkWell(
+                          onTap: () {
+                            if (onNavigateToTab != null) {
+                              onNavigateToTab!(1);
+                            } else {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const ScheduleView(),
+                                ),
+                              );
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: surfaceCol,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: borderCol,
+                                width: 1.2,
+                              ),
                             ),
-                          ],
-                        ),
-                      ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: surface2Col,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Icon(
+                                    Icons.calendar_today_outlined,
+                                    color: accentCol,
+                                    size: 22,
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Nothing scheduled yet',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: textPrim,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Your upcoming sessions will show here.',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w400,
+                                          color: textSec,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: textMuted,
+                                  size: 22,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 18),
 

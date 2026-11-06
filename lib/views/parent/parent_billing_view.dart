@@ -99,9 +99,13 @@ class _ParentBillingViewState extends State<ParentBillingView> {
 
             // Scrollable Content
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                children: [
+              child: RefreshIndicator(
+                onRefresh: () => appState.loadParentData(),
+                color: AppColors.accent,
+                backgroundColor: surfaceCol,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                  children: [
                   // 2. Chapa Payment Gateway Hero Card
             Container(
               padding: const EdgeInsets.all(18),
@@ -405,6 +409,7 @@ class _ParentBillingViewState extends State<ParentBillingView> {
           ],
         ),
       ),
+    ),
     ],
   ),
 ),

@@ -73,6 +73,17 @@ class Milestone {
     required this.date,
     this.category = 'General',
   });
+
+  factory Milestone.fromJson(Map<String, dynamic> json) {
+    return Milestone(
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString() ?? json['name']?.toString() ?? 'Developmental Milestone',
+      description: json['description']?.toString() ?? '',
+      isCompleted: json['isCompleted'] == true || json['awardedAt'] != null || json['achievedAt'] != null,
+      date: json['awardedAt']?.toString() ?? json['achievedAt']?.toString() ?? json['date']?.toString() ?? '',
+      category: json['category']?.toString() ?? 'General',
+    );
+  }
 }
 
 /// 4-Category Therapy Breakdown in Distinct Colors
@@ -363,6 +374,35 @@ class CarePlanGoal {
       taskBreakdown: taskBreakdown ?? this.taskBreakdown,
     );
   }
+
+  factory CarePlanGoal.fromJson(Map<String, dynamic> json, {String studentId = ''}) {
+    final statusStr = (json['status']?.toString() ?? '').toUpperCase();
+    GoalProgressState state = GoalProgressState.inProgress;
+    if (statusStr == 'COMPLETED' || statusStr == 'ACHIEVED') {
+      state = GoalProgressState.achieved;
+    } else if (statusStr == 'CONSISTENT') {
+      state = GoalProgressState.consistent;
+    } else if (statusStr == 'NOT_STARTED') {
+      state = GoalProgressState.notStarted;
+    }
+
+    return CarePlanGoal(
+      id: json['id']?.toString() ?? '',
+      studentId: json['studentId']?.toString() ?? studentId,
+      title: json['title']?.toString() ?? 'Therapy Target',
+      description: json['description']?.toString() ?? json['summary']?.toString() ?? '',
+      domain: json['category']?.toString() ?? json['domain']?.toString() ?? 'Speech',
+      state: state,
+      baselineScore: (json['baselineScore'] as num?)?.toDouble() ?? 20.0,
+      currentScore: (json['currentScore'] as num?)?.toDouble() ?? (state == GoalProgressState.achieved ? 100.0 : 65.0),
+      targetScore: (json['targetScore'] as num?)?.toDouble() ?? 80.0,
+      targetCriteria: json['targetCriteria']?.toString() ?? json['targetDate']?.toString() ?? 'Clinical Target',
+      lastEvaluatedDate: json['lastEvaluatedDate']?.toString() ?? json['updatedAt']?.toString() ?? 'Active Cycle',
+      taskBreakdown: json['taskBreakdown'] is List
+          ? (json['taskBreakdown'] as List).map((e) => e.toString()).toList()
+          : const [],
+    );
+  }
 }
 
 /// Progress Badge Definition & Student Award
@@ -410,6 +450,22 @@ class StudentBadgeAward {
     required this.therapistName,
     this.isCelebrated = false,
   });
+
+  factory StudentBadgeAward.fromJson(Map<String, dynamic> json, {String studentId = ''}) {
+    return StudentBadgeAward(
+      id: json['id']?.toString() ?? '',
+      studentId: json['studentId']?.toString() ?? studentId,
+      badgeKey: json['badgeKey']?.toString() ?? json['badge']?['key']?.toString() ?? 'star',
+      badgeName: json['badgeName']?.toString() ?? json['badge']?['name']?.toString() ?? json['title']?.toString() ?? 'Weekly Achievement',
+      badgeDescription: json['badgeDescription']?.toString() ?? json['badge']?['description']?.toString() ?? json['description']?.toString() ?? '',
+      therapistNote: json['therapistNote']?.toString() ?? json['note']?.toString() ?? '',
+      awardedDate: json['awardedAt']?.toString() ?? json['date']?.toString() ?? '',
+      weekStartDate: json['weekStartDate']?.toString() ?? '',
+      weekEndDate: json['weekEndDate']?.toString() ?? '',
+      therapistName: json['therapistName']?.toString() ?? json['therapist']?['name']?.toString() ?? 'Lead Clinician',
+      isCelebrated: json['isCelebrated'] == true,
+    );
+  }
 }
 
 /// Therapist Advice Item
@@ -435,6 +491,20 @@ class TherapistAdviceItem {
     this.parentVisible = true,
     this.isArchived = false,
   });
+
+  factory TherapistAdviceItem.fromJson(Map<String, dynamic> json, {String studentId = ''}) {
+    return TherapistAdviceItem(
+      id: json['id']?.toString() ?? '',
+      studentId: json['studentId']?.toString() ?? studentId,
+      title: json['title']?.toString() ?? 'Clinical Guidance',
+      body: json['body']?.toString() ?? json['advice']?.toString() ?? '',
+      relatedSkill: json['relatedSkill']?.toString() ?? json['skill']?.toString() ?? 'Therapy Target',
+      date: json['date']?.toString() ?? json['createdAt']?.toString() ?? '',
+      authorName: json['authorName']?.toString() ?? json['therapist']?['name']?.toString() ?? 'Therapist',
+      parentVisible: json['parentVisible'] != false,
+      isArchived: json['isArchived'] == true,
+    );
+  }
 }
 
 /// Home Support Article Item
@@ -756,6 +826,16 @@ class CenterAnnouncement {
     required this.date,
     required this.tag,
   });
+
+  factory CenterAnnouncement.fromJson(Map<String, dynamic> json) {
+    return CenterAnnouncement(
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString() ?? 'Announcement',
+      content: json['body']?.toString() ?? json['content']?.toString() ?? '',
+      date: json['createdAt']?.toString() ?? json['date']?.toString() ?? '',
+      tag: json['priority']?.toString() ?? json['tag']?.toString() ?? 'General',
+    );
+  }
 }
 
 class InvoiceItem {
@@ -786,6 +866,45 @@ class InvoiceItem {
     this.paymentMethod,
     this.chapaReference,
   });
+
+  factory InvoiceItem.fromJson(Map<String, dynamic> json) {
+    String? paidAtStr = json['paidAt']?.toString();
+    String? receipt;
+    String? method;
+    String? chapaRef;
+
+    if (json['payments'] is List && (json['payments'] as List).isNotEmpty) {
+      final p = (json['payments'] as List).first;
+      if (p is Map<String, dynamic>) {
+        paidAtStr ??= p['createdAt']?.toString();
+        receipt = p['receiptNumber']?.toString() ?? p['id']?.toString();
+        method = p['paymentMethod']?.toString() ?? 'Telebirr via Chapa';
+        chapaRef = p['txRef']?.toString() ?? p['chapaReference']?.toString();
+      }
+    }
+
+    final double amount = (json['amount'] is num)
+        ? (json['amount'] as num).toDouble()
+        : (double.tryParse(json['amount']?.toString() ?? '') ??
+            (json['amountETB'] is num ? (json['amountETB'] as num).toDouble() : 0.0));
+
+    final String rawStatus = (json['status']?.toString() ?? 'PENDING').toUpperCase();
+
+    return InvoiceItem(
+      id: json['id']?.toString() ?? '',
+      invoiceNumber: json['invoiceNumber']?.toString() ?? 'INV-${(json['id']?.toString() ?? '000000').substring(0, 6)}',
+      studentId: json['studentId']?.toString() ?? '',
+      title: json['title']?.toString() ?? json['description']?.toString() ?? 'Monthly Tuition & Therapy',
+      billingPeriod: json['billingPeriod']?.toString() ?? 'Current Period',
+      amountETB: amount,
+      status: rawStatus == 'COMPLETED' ? 'PAID' : rawStatus,
+      dueDate: json['dueDate']?.toString() ?? 'Due upon receipt',
+      paidAt: paidAtStr,
+      receiptNumber: receipt,
+      paymentMethod: method,
+      chapaReference: chapaRef,
+    );
+  }
 }
 
 class ParentNotificationItem {
@@ -806,6 +925,30 @@ class ParentNotificationItem {
     this.isRead = false,
     this.targetId,
   });
+
+  factory ParentNotificationItem.fromJson(Map<String, dynamic> json) {
+    String cat = 'note';
+    final type = (json['type']?.toString() ?? json['category']?.toString() ?? '').toLowerCase();
+    if (type.contains('sched') || type.contains('session')) {
+      cat = 'schedule';
+    } else if (type.contains('award') || type.contains('badge') || type.contains('milestone')) {
+      cat = 'award';
+    } else if (type.contains('bill') || type.contains('pay') || type.contains('invoice')) {
+      cat = 'billing';
+    } else if (type.contains('msg') || type.contains('message') || type.contains('chat')) {
+      cat = 'message';
+    }
+
+    return ParentNotificationItem(
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString() ?? 'Notification',
+      message: json['text']?.toString() ?? json['message']?.toString() ?? json['body']?.toString() ?? '',
+      timeAgo: json['createdAt']?.toString() ?? json['timeAgo']?.toString() ?? 'Recently',
+      category: cat,
+      isRead: json['read'] == true || json['isRead'] == true,
+      targetId: json['sessionId']?.toString() ?? json['reportId']?.toString() ?? json['targetId']?.toString(),
+    );
+  }
 
   ParentNotificationItem copyWith({
     String? id,

@@ -14,19 +14,40 @@ class ScheduleView extends StatefulWidget {
 
 class _ScheduleViewState extends State<ScheduleView> {
   int _selectedPerspectiveIndex = 0; // 0: Clinical, 1: Parents
-  int _selectedDayIndex = 3; // 0: Mon 2, 1: Tue 3, 2: Wed 4, 3: Thu 5 (Today), 4: Fri 6, 5: Sat 7, 6: Sun 8
+  late int _selectedDayIndex;
+  late final List<Map<String, dynamic>> _weekDays;
 
   final List<String> _perspectives = const ['Clinical', 'Parents'];
 
-  final List<Map<String, dynamic>> _weekDays = const [
-    {'day': 'M', 'date': 2, 'full': 'Monday, Nov 2', 'isToday': false},
-    {'day': 'T', 'date': 3, 'full': 'Tuesday, Nov 3', 'isToday': false},
-    {'day': 'W', 'date': 4, 'full': 'Wednesday, Nov 4', 'isToday': false},
-    {'day': 'T', 'date': 5, 'full': 'Thursday, Nov 5', 'isToday': true},
-    {'day': 'F', 'date': 6, 'full': 'Friday, Nov 6', 'isToday': false},
-    {'day': 'S', 'date': 7, 'full': 'Saturday, Nov 7', 'isToday': false},
-    {'day': 'S', 'date': 8, 'full': 'Sunday, Nov 8', 'isToday': false},
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _initWeekDays();
+  }
+
+  void _initWeekDays() {
+    final now = DateTime.now();
+    final monday = now.subtract(Duration(days: now.weekday - 1));
+    final days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    final initials = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    _weekDays = List.generate(7, (i) {
+      final date = monday.add(Duration(days: i));
+      final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
+      final monthName = months[date.month - 1];
+      return {
+        'day': initials[i],
+        'dayName': days[i],
+        'date': date.day,
+        'full': '${days[i]}, $monthName ${date.day}',
+        'isToday': isToday,
+      };
+    });
+
+    _selectedDayIndex = now.weekday - 1;
+    if (_selectedDayIndex < 0 || _selectedDayIndex >= 7) _selectedDayIndex = 0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -271,169 +292,230 @@ class _ScheduleViewState extends State<ScheduleView> {
                   ),
               ],
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
 
-            // 5. Empty State: No sessions today (Matching screenshot exactly)
-            Center(
-              child: Column(
-                children: [
-                  Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFF242220),
-                      border: Border.all(
-                        color: const Color(0xFF6B5825),
-                        width: 1.4,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.calendar_today_outlined,
-                      size: 34,
-                      color: AppColors.accent,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'No sessions today',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: textPrim,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      'Sessions booked by $therapistName appear here when scheduled.',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13.5,
-                        height: 1.45,
-                        color: textMuted,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 32),
+            // 5. Real Sessions / Empty State for Selected Day
+            Builder(
+              builder: (context) {
+                final dayName = (selectedDay['dayName'] as String? ?? '').toLowerCase();
+                final daySessions = appState.sessions.where((s) {
+                  final sDay = s.dayOfWeek.toLowerCase();
+                  return sDay == dayName || (dayName.length >= 3 && sDay.startsWith(dayName.substring(0, 3)));
+                }).toList();
 
-            // 6. Preview Card: "What a booked session looks like"
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: surfaceCol,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: borderCol, width: 1.2),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'What a booked session looks like',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: textPrim,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
+                if (daySessions.isNotEmpty) {
+                  return Column(
+                    children: daySessions.map((session) {
+                      final isConfirmed = session.status.toLowerCase() == 'confirmed';
+                      final isCompleted = session.status.toLowerCase() == 'completed';
 
-                  // Inset Session Box
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: surfaceSubtle,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFF1E243A)),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Left Accent Bar
-                        Container(
-                          width: 3.5,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: AppColors.accent,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: surfaceCol,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: borderCol, width: 1.2),
                         ),
-                        const SizedBox(width: 14),
-
-                        // Time Column
-                        Column(
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              '10:00',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.accent,
-                              ),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Left accent indicator
+                                Container(
+                                  width: 4,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: isCompleted
+                                        ? const Color(0xFF10B981)
+                                        : isConfirmed
+                                            ? AppColors.accent
+                                            : const Color(0xFF38BDF8),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+
+                                // Time Column
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      session.time,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.accent,
+                                      ),
+                                    ),
+                                    Text(
+                                      session.room,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                        color: textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(width: 16),
+
+                                // Details
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        session.therapyType,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: textPrim,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        'With ${session.therapistName}',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 12.5,
+                                          color: textMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              'AM',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: textMuted,
-                              ),
+                            const SizedBox(height: 14),
+
+                            // Confirmation Button or Status Pill
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                if (isConfirmed || isCompleted)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF122822),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.check_circle_rounded, size: 13, color: Color(0xFF10B981)),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          isCompleted ? 'Completed' : 'Confirmed by you',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: const Color(0xFF10B981),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                else
+                                  ElevatedButton(
+                                    onPressed: () async {
+                                      final res = await appState.confirmSession(session.id, 'confirmed');
+                                      if (context.mounted && res.isSuccess) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('Session attendance confirmed with clinic.'),
+                                            duration: Duration(seconds: 2),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.accent,
+                                      foregroundColor: AppColors.accentInk,
+                                      elevation: 0,
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.check_rounded, size: 15),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'Confirm attendance',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
                             ),
                           ],
                         ),
-                        const SizedBox(width: 16),
+                      );
+                    }).toList(),
+                  );
+                }
 
-                        // Session Details Column
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'ABA therapy session',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: textPrim,
-                                ),
+                // Empty State: No sessions today
+                return Column(
+                  children: [
+                    Center(
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 76,
+                            height: 76,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF242220),
+                              border: Border.all(
+                                color: const Color(0xFF6B5825),
+                                width: 1.4,
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                '60 min · $therapistName · $childFirstName',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12.5,
-                                  color: textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF122822),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  'Confirmed',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF10B981),
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
+                            child: const Icon(
+                              Icons.calendar_today_outlined,
+                              size: 34,
+                              color: AppColors.accent,
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 18),
+                          Text(
+                            'No sessions today',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: textPrim,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Text(
+                              'Sessions booked by $therapistName appear here when scheduled.',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13.5,
+                                height: 1.45,
+                                color: textMuted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                );
+              },
             ),
           ],
         ),

@@ -443,6 +443,8 @@ class _ChatConversationScreenState extends State<_ChatConversationScreen> {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
 
+    final convId = widget.conversation['id']?.toString() ?? '';
+
     setState(() {
       _messages.add({
         'sender': 'Me',
@@ -452,6 +454,13 @@ class _ChatConversationScreenState extends State<_ChatConversationScreen> {
       });
       _messageController.clear();
     });
+
+    if (convId.isNotEmpty && !convId.startsWith('conv_')) {
+      ApiService().sendConversationMessage(convId, text).catchError((e) {
+        debugPrint('[Chat] Failed to sync message to server: $e');
+        return ApiResult<Map<String, dynamic>>.failure(errorType: ApiErrorType.unknown);
+      });
+    }
   }
 
   @override

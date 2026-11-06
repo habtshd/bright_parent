@@ -663,4 +663,210 @@ class ApiService {
       parser: (json) => json is Map<String, dynamic> ? json : {},
     );
   }
+
+  /// Fetch Parent Portal Settings
+  Future<ApiResult<Map<String, dynamic>>> getParentSettings() async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _get<Map<String, dynamic>>(
+      'parent/me/settings',
+      parser: (json) => json is Map<String, dynamic> ? json : {},
+    );
+  }
+
+  /// Fetch Invoices and Payment History for Authenticated Parent
+  Future<ApiResult<List<dynamic>>> getParentInvoices() async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    final primary = await _get<List<dynamic>>(
+      'payments/invoices',
+      parser: (json) {
+        if (json is List) return json;
+        if (json is Map && json['data'] is List) return json['data'] as List;
+        if (json is Map && json['invoices'] is List) return json['invoices'] as List;
+        return [];
+      },
+    );
+
+    if (primary.isSuccess) return primary;
+
+    if (primary.statusCode == 404) {
+      return _get<List<dynamic>>(
+        'v1/payments/invoices',
+        parser: (json) {
+          if (json is List) return json;
+          if (json is Map && json['data'] is List) return json['data'] as List;
+          return [];
+        },
+      );
+    }
+
+    return primary;
+  }
+
+  /// Fetch In-App Notifications for Authenticated User
+  Future<ApiResult<List<dynamic>>> getNotifications() async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _get<List<dynamic>>(
+      'notifications',
+      parser: (json) {
+        if (json is List) return json;
+        if (json is Map && json['data'] is List) return json['data'] as List;
+        if (json is Map && json['notifications'] is List) return json['notifications'] as List;
+        return [];
+      },
+    );
+  }
+
+  /// Mark a specific notification as read
+  Future<ApiResult<bool>> markNotificationAsRead(String id) async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    final uri = _resolveUri('notifications/$id/read');
+    try {
+      final response = await _client.patch(uri, headers: _headers).timeout(ApiConfig.requestTimeout);
+      return ApiResult.success(response.statusCode >= 200 && response.statusCode < 300);
+    } catch (e) {
+      return _handleException<bool>(e, 'notifications/$id/read');
+    }
+  }
+
+  /// Mark all notifications as read
+  Future<ApiResult<bool>> markAllNotificationsAsRead() async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    final uri = _resolveUri('notifications/read-all');
+    try {
+      final response = await _client.patch(uri, headers: _headers).timeout(ApiConfig.requestTimeout);
+      return ApiResult.success(response.statusCode >= 200 && response.statusCode < 300);
+    } catch (e) {
+      return _handleException<bool>(e, 'notifications/read-all');
+    }
+  }
+
+  /// Fetch Center Announcements
+  Future<ApiResult<List<dynamic>>> getAnnouncements() async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _get<List<dynamic>>(
+      'announcements',
+      parser: (json) {
+        if (json is List) return json;
+        if (json is Map && json['data'] is List) return json['data'] as List;
+        return [];
+      },
+    );
+  }
+
+  /// Confirm or respond to an upcoming therapy session
+  Future<ApiResult<bool>> confirmSession(
+    String sessionId, {
+    required String confirmationStatus,
+    String? comment,
+  }) async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    final body = {
+      'confirmationStatus': confirmationStatus,
+      if (comment != null && comment.isNotEmpty) 'comment': comment,
+    };
+
+    return _post<bool>(
+      'parent/me/sessions/$sessionId/confirm',
+      body: body,
+      parser: (_) => true,
+    );
+  }
+
+  /// Fetch badges for linked children
+  Future<ApiResult<List<dynamic>>> getChildrenBadges() async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _get<List<dynamic>>(
+      'parent/children/badges',
+      parser: (json) {
+        if (json is List) return json;
+        if (json is Map && json['data'] is List) return json['data'] as List;
+        return [];
+      },
+    );
+  }
+
+  /// Fetch schedule and reminders for parent
+  Future<ApiResult<Map<String, dynamic>>> getParentSchedule() async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _get<Map<String, dynamic>>(
+      'parent/me/schedule',
+      parser: (json) => json is Map<String, dynamic> ? json : {},
+    );
+  }
+
+  /// Fetch Conversations for Authenticated User
+  Future<ApiResult<List<dynamic>>> getConversations() async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _get<List<dynamic>>(
+      'conversations',
+      parser: (json) {
+        if (json is List) return json;
+        if (json is Map && json['data'] is List) return json['data'] as List;
+        return [];
+      },
+    );
+  }
+
+  /// Fetch Messages in a Conversation
+  Future<ApiResult<List<dynamic>>> getConversationMessages(String conversationId) async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _get<List<dynamic>>(
+      'conversations/$conversationId/messages',
+      parser: (json) {
+        if (json is List) return json;
+        if (json is Map && json['data'] is List) return json['data'] as List;
+        if (json is Map && json['messages'] is List) return json['messages'] as List;
+        return [];
+      },
+    );
+  }
+
+  /// Send Message in a Conversation
+  Future<ApiResult<Map<String, dynamic>>> sendConversationMessage(
+    String conversationId,
+    String content,
+  ) async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _post<Map<String, dynamic>>(
+      'conversations/$conversationId/messages',
+      body: {'content': content},
+      parser: (json) => json is Map<String, dynamic> ? json : {},
+    );
+  }
 }

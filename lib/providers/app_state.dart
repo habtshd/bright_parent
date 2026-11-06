@@ -631,6 +631,19 @@ class AppState extends ChangeNotifier {
   void selectStudent(Student student) {
     _selectedStudent = student;
     notifyListeners();
+    loadChildReview(student.id);
+  }
+
+  Future<void> loadChildReview(String studentId) async {
+    try {
+      final revResult = await ApiService().getChildReview(studentId);
+      if (revResult.isSuccess && revResult.data != null) {
+        _applyChildReview(studentId, revResult.data!);
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('[AppState] loadChildReview error: $e');
+    }
   }
 
   void updateStudentAvatar(String studentId, StudentAvatar avatar) {
@@ -687,6 +700,15 @@ class AppState extends ChangeNotifier {
       final updatedList = [newFeedback, ...note.feedbackList];
       _sessionNotes[index] = note.copyWith(feedbackList: updatedList);
       notifyListeners();
+
+      // Submit feedback asynchronously to backend if online
+      ApiService().submitSessionNoteComment(
+        noteId: sessionNoteId,
+        comment: feedbackText,
+      ).catchError((e) {
+        debugPrint('[AppState] Failed to sync session note comment: $e');
+        return ApiResult<Map<String, dynamic>>.failure(errorType: ApiErrorType.unknown);
+      });
     }
   }
 
@@ -1061,6 +1083,63 @@ class AppState extends ChangeNotifier {
           }).whereType<HomeSupportArticleItem>().toList();
         }
 
+        // Query detailed clinical review dossier for selected child
+        if (_selectedStudent != null) {
+          final revResult = await ApiService().getChildReview(_selectedStudent!.id);
+          if (revResult.isSuccess && revResult.data != null) {
+            _applyChildReview(_selectedStudent!.id, revResult.data!);
+          }
+        }
+
+        // Query invoices and statements from backend
+        final invResult = await ApiService().getParentInvoices();
+        if (invResult.isSuccess && invResult.data != null && invResult.data!.isNotEmpty) {
+          _invoices = invResult.data!.map((inv) {
+            if (inv is Map<String, dynamic>) {
+              return InvoiceItem.fromJson(inv);
+            }
+            return null;
+          }).whereType<InvoiceItem>().toList();
+        }
+
+        // Query notifications from backend
+        final notifResult = await ApiService().getNotifications();
+        if (notifResult.isSuccess && notifResult.data != null && notifResult.data!.isNotEmpty) {
+          _notifications = notifResult.data!.map((n) {
+            if (n is Map<String, dynamic>) {
+              return ParentNotificationItem.fromJson(n);
+            }
+            return null;
+          }).whereType<ParentNotificationItem>().toList();
+        }
+
+        // Query announcements from backend
+        final annResult = await ApiService().getAnnouncements();
+        if (annResult.isSuccess && annResult.data != null && annResult.data!.isNotEmpty) {
+          _announcements.clear();
+          _announcements.addAll(annResult.data!.map((a) {
+            if (a is Map<String, dynamic>) {
+              return CenterAnnouncement.fromJson(a);
+            }
+            return null;
+          }).whereType<CenterAnnouncement>());
+        }
+
+        // Query parent profile settings from backend
+        final setRes = await ApiService().getParentSettings();
+        if (setRes.isSuccess && setRes.data != null) {
+          final settings = setRes.data!;
+          if (settings['fullName'] != null && settings['fullName'].toString().isNotEmpty) {
+            _parentName = settings['fullName'].toString();
+          }
+          if (settings['email'] != null && settings['email'].toString().isNotEmpty) {
+            _parentEmail = settings['email'].toString();
+          }
+          if (settings['phone'] != null && settings['phone'].toString().isNotEmpty) {
+            _parentPhone = settings['phone'].toString();
+          }
+        }
+
         _networkState = NetworkState.success;
         _apiError = null;
         _lastErrorType = null;
@@ -1079,6 +1158,126 @@ class AppState extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Apply parsed child review dossier to local state
+  void _applyChildReview(String studentId, Map<String, dynamic> review) {
+    // 1. Therapy Plan & Care Plan Goals
+    if (review['therapyPlan'] is Map && (review['therapyPlan'] as Map)['goals'] is List) {
+      final goalsList = (review['therapyPlan'] as Map)['goals'] as List;
+      _carePlanGoals = goalsList.map((g) {
+        if (g is Map<String, dynamic>) {
+          return CarePlanGoal.fromJson(g, studentId: studentId);
+        }
+        return null;
+      }).whereType<CarePlanGoal>().toList();
+    }
+
+    // 2. Badges
+    if (review['latestBadge'] is Map<String, dynamic>) {
+      final b = StudentBadgeAward.fromJson(review['latestBadge'] as Map<String, dynamic>, studentId: studentId);
+      _badgeAwards = [b];
+    }
+
+    // 3. Therapist Advice
+    if (review['therapistAdvice'] is List) {
+      final advList = review['therapistAdvice'] as List;
+      _adviceList = advList.map((a) {
+        if (a is Map<String, dynamic>) {
+          return TherapistAdviceItem.fromJson(a, studentId: studentId);
+        }
+        return null;
+      }).whereType<TherapistAdviceItem>().toList();
+    }
+
+    // 4. Detailed Student Dossier Enrichment
+    final sMap = review['student'] is Map<String, dynamic> ? review['student'] as Map<String, dynamic> : null;
+    final milestonesList = review['milestones'] is List ? review['milestones'] as List : null;
+
+    final studentIndex = _students.indexWhere((s) => s.id == studentId);
+    if (studentIndex != -1) {
+      var current = _students[studentIndex];
+
+      List<Milestone> parsedMilestones = current.milestones;
+      if (milestonesList != null) {
+        parsedMilestones = milestonesList.map((m) {
+          if (m is Map<String, dynamic>) return Milestone.fromJson(m);
+          return null;
+        }).whereType<Milestone>().toList();
+      }
+
+      TherapyBreakdown breakdown = current.therapyBreakdown;
+      if (review['progress'] is Map<String, dynamic>) {
+        final prog = review['progress'] as Map<String, dynamic>;
+        breakdown = TherapyBreakdown(
+          speech: (prog['speechScore'] as num?)?.toDouble() ?? breakdown.speech,
+          behavioral: (prog['behavioralScore'] as num?)?.toDouble() ?? breakdown.behavioral,
+          academic: (prog['academicScore'] as num?)?.toDouble() ?? breakdown.academic,
+          maintenance: (prog['maintenanceScore'] as num?)?.toDouble() ?? breakdown.maintenance,
+        );
+      }
+
+      final precautions = sMap?['medicalPrecautions'] is List
+          ? (sMap!['medicalPrecautions'] as List).map((e) => e.toString()).toList()
+          : current.medicalPrecautions;
+      final allergies = sMap?['allergies'] is List
+          ? (sMap!['allergies'] as List).map((e) => e.toString()).toList()
+          : current.allergies;
+      final sensory = sMap?['sensoryProfile'] is List
+          ? (sMap!['sensoryProfile'] as List).map((e) => e.toString()).toList()
+          : current.sensoryProfile;
+      final reinforcers = sMap?['reinforcers'] is List
+          ? (sMap!['reinforcers'] as List).map((e) => e.toString()).toList()
+          : current.reinforcers;
+
+      current = current.copyWith(
+        dob: sMap?['dob']?.toString() ?? current.dob,
+        gender: sMap?['gender']?.toString() ?? current.gender,
+        primaryDiagnosis: sMap?['primaryDiagnosis']?.toString() ?? current.primaryDiagnosis,
+        supportLevel: sMap?['supportLevel']?.toString() ?? current.supportLevel,
+        milestones: parsedMilestones,
+        therapyBreakdown: breakdown,
+        medicalPrecautions: precautions,
+        allergies: allergies,
+        sensoryProfile: sensory,
+        reinforcers: reinforcers,
+      );
+
+      _students[studentIndex] = current;
+      if (_selectedStudent?.id == studentId) {
+        _selectedStudent = current;
+      }
+    }
+  }
+
+  /// Confirm or decline a session with backend sync
+  Future<ApiResult<bool>> confirmSession(String sessionId, String status, {String? comment}) async {
+    final res = await ApiService().confirmSession(sessionId, confirmationStatus: status, comment: comment);
+    if (res.isSuccess) {
+      final idx = _sessions.indexWhere((s) => s.id == sessionId);
+      if (idx != -1) {
+        _sessions[idx] = _sessions[idx].copyWith(status: status);
+        notifyListeners();
+      }
+    }
+    return res;
+  }
+
+  /// Mark single notification as read
+  Future<void> markNotificationAsRead(String notificationId) async {
+    final idx = _notifications.indexWhere((n) => n.id == notificationId);
+    if (idx != -1) {
+      _notifications[idx] = _notifications[idx].copyWith(isRead: true);
+      notifyListeners();
+    }
+    await ApiService().markNotificationAsRead(notificationId);
+  }
+
+  /// Mark all notifications as read
+  Future<void> markAllNotificationsAsRead() async {
+    _notifications = _notifications.map((n) => n.copyWith(isRead: true)).toList();
+    notifyListeners();
+    await ApiService().markAllNotificationsAsRead();
   }
 
   /// Explicitly Load Demo Clinic Profile for Offline Testing
