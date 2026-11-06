@@ -56,14 +56,12 @@ class _ScheduleViewState extends State<ScheduleView> {
 
     final bgCol = isDark ? AppColors.darkBg : AppColors.lightBg;
     final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final surfaceSubtle = isDark ? AppColors.darkSurfaceSubtle : AppColors.lightSurfaceSubtle;
     final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
     final child = appState.selectedStudent;
     final therapistName = child.therapistName.isNotEmpty ? child.therapistName : 'Sara';
-    final childFirstName = child.name.isNotEmpty ? child.name.split(' ').first.toLowerCase() : 'habtemariam';
 
     final selectedDay = _weekDays[_selectedDayIndex];
     final isToday = selectedDay['isToday'] as bool;

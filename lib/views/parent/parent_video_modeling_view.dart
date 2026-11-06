@@ -110,7 +110,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
     final accentCol = isDark ? AppColors.accent : AppColors.lightAccent;
     final accentInkCol = isDark ? AppColors.accentInk : AppColors.lightAccentInk;
-    final greenCol = isDark ? AppColors.green : AppColors.lightGreen;
+    final greenCol = isDark ? AppColors.success : AppColors.lightSuccess;
 
     showModalBottomSheet(
       context: context,
@@ -440,28 +440,29 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                     child: SizedBox(
                       width: double.infinity,
                       height: 48,
-                      child: ElevatedButton.styleFrom(
-                        backgroundColor: isPracticed ? greenCol : accentCol,
-                        foregroundColor: isPracticed
-                            ? (isDark ? const Color(0xFF111418) : Colors.white)
-                            : accentInkCol,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isPracticed ? greenCol : accentCol,
+                          foregroundColor: isPracticed
+                              ? (isDark ? const Color(0xFF111418) : Colors.white)
+                              : accentInkCol,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          if (isPracticed) {
-                            _practicedGuideIds.remove(guideId);
-                          } else {
-                            _practicedGuideIds.add(guideId);
-                          }
-                        });
-                        setModalState(() {});
-                      },
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        onPressed: () {
+                          setState(() {
+                            if (isPracticed) {
+                              _practicedGuideIds.remove(guideId);
+                            } else {
+                              _practicedGuideIds.add(guideId);
+                            }
+                          });
+                          setModalState(() {});
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
                             isPracticed ? Icons.check_circle_rounded : Icons.check_rounded,

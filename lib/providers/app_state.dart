@@ -336,17 +336,19 @@ class AppState extends ChangeNotifier {
 
   bool get hasNetworkError => _networkState.hasError;
 
-  void markNotificationAsRead(String id) {
+  Future<void> markNotificationAsRead(String id) async {
     final idx = _notifications.indexWhere((n) => n.id == id);
     if (idx != -1) {
       _notifications[idx] = _notifications[idx].copyWith(isRead: true);
       notifyListeners();
     }
+    await ApiService().markNotificationAsRead(id);
   }
 
-  void markAllNotificationsAsRead() {
+  Future<void> markAllNotificationsAsRead() async {
     _notifications = _notifications.map((n) => n.copyWith(isRead: true)).toList();
     notifyListeners();
+    await ApiService().markAllNotificationsAsRead();
   }
 
   void payInvoice(String invoiceId) {
@@ -386,6 +388,9 @@ class AppState extends ChangeNotifier {
 
   String _parentEmail = '';
   String get parentEmail => _parentEmail;
+
+  String _parentPhone = '';
+  String get parentPhone => _parentPhone;
 
   Future<bool> login(String identifier, String password) async {
     _networkState = NetworkState.loading;
@@ -496,6 +501,7 @@ class AppState extends ChangeNotifier {
     _homeSupportArticles = [];
     _invoices = [];
     _notifications = [];
+    _announcements.clear();
     _dashboardData = null;
     _checkedHomePractice.clear();
   }
@@ -571,6 +577,7 @@ class AppState extends ChangeNotifier {
     _lastErrorType = null;
     _parentName = '';
     _parentEmail = '';
+    _parentPhone = '';
 
     ApiService().clearSession();
     await SecureStorageService().clearAuthSession();
@@ -707,7 +714,7 @@ class AppState extends ChangeNotifier {
         comment: feedbackText,
       ).catchError((e) {
         debugPrint('[AppState] Failed to sync session note comment: $e');
-        return ApiResult<Map<String, dynamic>>.failure(errorType: ApiErrorType.unknown);
+        return ApiResult<bool>.failure(errorType: ApiErrorType.unknown);
       });
     }
   }
@@ -1261,23 +1268,6 @@ class AppState extends ChangeNotifier {
       }
     }
     return res;
-  }
-
-  /// Mark single notification as read
-  Future<void> markNotificationAsRead(String notificationId) async {
-    final idx = _notifications.indexWhere((n) => n.id == notificationId);
-    if (idx != -1) {
-      _notifications[idx] = _notifications[idx].copyWith(isRead: true);
-      notifyListeners();
-    }
-    await ApiService().markNotificationAsRead(notificationId);
-  }
-
-  /// Mark all notifications as read
-  Future<void> markAllNotificationsAsRead() async {
-    _notifications = _notifications.map((n) => n.copyWith(isRead: true)).toList();
-    notifyListeners();
-    await ApiService().markAllNotificationsAsRead();
   }
 
   /// Explicitly Load Demo Clinic Profile for Offline Testing
