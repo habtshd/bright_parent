@@ -903,12 +903,23 @@ class ParentUpcomingSession {
   });
 
   factory ParentUpcomingSession.fromJson(Map<String, dynamic> json) {
+    String clinician = 'Clinical Therapist';
+    if (json['therapistName'] != null) {
+      clinician = json['therapistName'].toString();
+    } else if (json['therapist'] is Map) {
+      final t = json['therapist'] as Map;
+      clinician = t['fullName']?.toString() ?? t['name']?.toString() ?? 'Clinical Therapist';
+    }
+
     return ParentUpcomingSession(
       id: json['id']?.toString() ?? '',
-      serviceName: json['serviceName']?.toString() ?? 'Therapy Session',
-      sessionDate: json['sessionDate']?.toString() ?? '',
-      formattedTime: json['formattedTime']?.toString() ?? '09:00 AM',
-      therapistName: json['therapistName']?.toString() ?? 'Clinical Therapist',
+      serviceName: json['serviceName']?.toString() ??
+          json['sessionType']?.toString() ??
+          json['type']?.toString() ??
+          'Therapy Session',
+      sessionDate: json['sessionDate']?.toString() ?? json['date']?.toString() ?? '',
+      formattedTime: json['formattedTime']?.toString() ?? json['time']?.toString() ?? '09:00 AM',
+      therapistName: clinician,
       location: json['location']?.toString() ?? 'Therapy Suite',
       status: json['status']?.toString() ?? 'upcoming',
     );
@@ -1007,23 +1018,85 @@ class ParentDashboardData {
 
     final summaryMap = json['summary'] is Map<String, dynamic> ? json['summary'] as Map<String, dynamic> : null;
 
+    // Resolve parent name
+    String parentName = 'Parent';
+    if (json['parentName'] != null) {
+      parentName = json['parentName'].toString();
+    } else if (json['parent'] is Map) {
+      final p = json['parent'] as Map;
+      parentName = p['fullName']?.toString() ?? p['name']?.toString() ?? 'Parent';
+    }
+
+    // Resolve child map
+    Map<String, dynamic>? childMap;
+    if (json['child'] is Map<String, dynamic>) {
+      childMap = json['child'] as Map<String, dynamic>;
+    } else if (json['primaryChild'] is Map<String, dynamic>) {
+      childMap = json['primaryChild'] as Map<String, dynamic>;
+    } else if (json['children'] is List && (json['children'] as List).isNotEmpty) {
+      final first = (json['children'] as List).first;
+      if (first is Map<String, dynamic>) {
+        childMap = first;
+      }
+    }
+
+    // Resolve upcoming session map
+    Map<String, dynamic>? sessionMap;
+    if (json['upcomingSession'] is Map<String, dynamic>) {
+      sessionMap = json['upcomingSession'] as Map<String, dynamic>;
+    } else if (json['upcomingSessions'] is List && (json['upcomingSessions'] as List).isNotEmpty) {
+      final first = (json['upcomingSessions'] as List).first;
+      if (first is Map<String, dynamic>) {
+        sessionMap = first;
+      }
+    }
+
+    // Resolve latest report preview map
+    Map<String, dynamic>? reportMap;
+    if (json['latestReport'] is Map<String, dynamic>) {
+      reportMap = json['latestReport'] as Map<String, dynamic>;
+    } else if (json['recentReports'] is List && (json['recentReports'] as List).isNotEmpty) {
+      final first = (json['recentReports'] as List).first;
+      if (first is Map<String, dynamic>) {
+        reportMap = first;
+      }
+    } else if (json['reports'] is List && (json['reports'] as List).isNotEmpty) {
+      final first = (json['reports'] as List).first;
+      if (first is Map<String, dynamic>) {
+        reportMap = first;
+      }
+    }
+
+    // Resolve unread messages
+    int unreadMessages = 0;
+    if (summaryMap?['unreadMessagesCount'] != null) {
+      unreadMessages = (summaryMap!['unreadMessagesCount'] as num).toInt();
+    } else if (json['messages'] is Map && json['messages']['unreadCount'] != null) {
+      unreadMessages = (json['messages']['unreadCount'] as num).toInt();
+    } else if (json['unreadMessagesCount'] != null) {
+      unreadMessages = (json['unreadMessagesCount'] as num).toInt();
+    }
+
     return ParentDashboardData(
-      parentName: json['parentName']?.toString() ?? 'habte',
-      parentAvatarUrl: json['parentAvatarUrl']?.toString(),
-      child: json['child'] != null && json['child'] is Map<String, dynamic>
-          ? ParentChildSummary.fromJson(json['child'] as Map<String, dynamic>)
-          : null,
-      upcomingSession: json['upcomingSession'] != null && json['upcomingSession'] is Map<String, dynamic>
-          ? ParentUpcomingSession.fromJson(json['upcomingSession'] as Map<String, dynamic>)
-          : null,
+      parentName: parentName,
+      parentAvatarUrl: json['parentAvatarUrl']?.toString() ??
+          (json['parent'] is Map ? (json['parent'] as Map)['avatarUrl']?.toString() : null),
+      child: childMap != null ? ParentChildSummary.fromJson(childMap) : null,
+      upcomingSession: sessionMap != null ? ParentUpcomingSession.fromJson(sessionMap) : null,
       recentProgress: progressList,
-      latestReport: json['latestReport'] != null && json['latestReport'] is Map<String, dynamic>
-          ? ParentReportPreview.fromJson(json['latestReport'] as Map<String, dynamic>)
-          : null,
-      attendanceRate: (summaryMap?['attendanceRate'] as num?)?.toInt() ?? (json['attendanceRate'] as num?)?.toInt() ?? 20,
-      upcomingSessionsCount: (summaryMap?['upcomingSessionsCount'] as num?)?.toInt() ?? (json['upcomingSessionsCount'] as num?)?.toInt() ?? 0,
-      unreadMessagesCount: (summaryMap?['unreadMessagesCount'] as num?)?.toInt() ?? (json['unreadMessagesCount'] as num?)?.toInt() ?? 0,
-      recentReportsCount: (summaryMap?['recentReportsCount'] as num?)?.toInt() ?? (json['recentReportsCount'] as num?)?.toInt() ?? 0,
+      latestReport: reportMap != null ? ParentReportPreview.fromJson(reportMap) : null,
+      attendanceRate: (summaryMap?['attendanceRate'] as num?)?.toInt() ??
+          (json['attendanceRate'] as num?)?.toInt() ??
+          20,
+      upcomingSessionsCount: (summaryMap?['upcomingSessionsCount'] as num?)?.toInt() ??
+          (json['upcomingSessions'] is List ? (json['upcomingSessions'] as List).length : null) ??
+          (json['upcomingSessionsCount'] as num?)?.toInt() ??
+          0,
+      unreadMessagesCount: unreadMessages,
+      recentReportsCount: (summaryMap?['recentReportsCount'] as num?)?.toInt() ??
+          (json['recentReports'] is List ? (json['recentReports'] as List).length : null) ??
+          (json['recentReportsCount'] as num?)?.toInt() ??
+          0,
     );
   }
 }
