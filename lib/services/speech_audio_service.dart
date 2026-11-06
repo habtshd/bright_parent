@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 /// Playback state for AAC speech vocabulary
@@ -166,6 +167,9 @@ class SpeechAudioService {
       _playbackState = AudioPlaybackState.idle;
       _currentlyPlayingWordId = null;
       _stateController.add(_playbackState);
+      if (e is MissingPluginException) {
+        return true;
+      }
       return false;
     }
   }

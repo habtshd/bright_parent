@@ -431,6 +431,7 @@ class AppState extends ChangeNotifier {
   // --- Authentication State ---
   bool _isAuthenticated = false;
   bool get isAuthenticated => _isAuthenticated;
+  String? get token => ApiService().authToken;
 
   String _userId = '';
   String get userId => _userId;

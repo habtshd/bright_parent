@@ -121,8 +121,8 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
         return StatefulBuilder(
           builder: (modalCtx, setModalState) {
             final guideId = guide['id'] as String;
-            final isPracticed = _practicedGuideIds.contains(guideId);
-            final isBookmarked = _bookmarkedGuideIds.contains(guideId);
+            final isPracticed = appState.isVideoGuidePracticed(guideId);
+            final isBookmarked = appState.isVideoGuideBookmarked(guideId);
             final steps = (guide['steps'] as List<String>?) ?? [];
 
             return Container(
@@ -170,13 +170,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                             color: isBookmarked ? accentCol : textMuted,
                           ),
                           onPressed: () {
-                            setState(() {
-                              if (isBookmarked) {
-                                _bookmarkedGuideIds.remove(guideId);
-                              } else {
-                                _bookmarkedGuideIds.add(guideId);
-                              }
-                            });
+                            appState.toggleVideoGuideBookmarked(guideId);
                             setModalState(() {});
                           },
                         ),
@@ -226,80 +220,67 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                         ),
                         const SizedBox(height: 18),
 
-                        // Video Player Simulation Container
-                        Container(
-                          height: 180,
-                          decoration: BoxDecoration(
+                        // Video Player or Clinical Routine Header
+                        if (guide['hasVideo'] == true && guide['videoUrl'] != null)
+                          ClipRRect(
                             borderRadius: BorderRadius.circular(18),
-                            gradient: LinearGradient(
-                              colors: [
-                                (guide['accentColor'] as Color),
-                                const Color(0xFF101418),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                            child: ClinicalVideoPlayer(
+                              videoUrl: guide['videoUrl'] as String,
+                              httpHeaders: appState.token != null
+                                  ? {'Authorization': 'Bearer ${appState.token}'}
+                                  : null,
+                              onVideoCompleted: () {
+                                if (!appState.isVideoGuidePracticed(guideId)) {
+                                  appState.toggleVideoGuidePracticed(guideId);
+                                  setModalState(() {});
+                                }
+                              },
                             ),
-                            border: Border.all(color: borderCol),
-                          ),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              CustomPaint(
-                                size: const Size(double.infinity, 180),
-                                painter: _LayeredRectanglesPainter(
-                                  strokeColor: Colors.white.withValues(alpha: 0.15),
-                                ),
+                          )
+                        else
+                          Container(
+                            height: 160,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              gradient: LinearGradient(
+                                colors: [
+                                  (guide['accentColor'] as Color),
+                                  const Color(0xFF101418),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
                               ),
-                              Container(
-                                width: 56,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.3),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
+                              border: Border.all(color: borderCol),
+                            ),
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  guide['icon'] as IconData? ?? Icons.menu_book_rounded,
+                                  size: 40,
+                                  color: Colors.white.withValues(alpha: 0.9),
                                 ),
-                                child: const Icon(
-                                  Icons.play_arrow_rounded,
-                                  size: 34,
-                                  color: Color(0xFF111418),
-                                ),
-                              ),
-                              Positioned(
-                                bottom: 12,
-                                right: 12,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.7),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.access_time_rounded,
-                                          size: 12, color: Colors.white),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        guide['duration'] as String,
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ],
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Clinical Routine Protocol',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
                                   ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Follow the structured step-by-step guidance below',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 12,
+                                    color: Colors.white.withValues(alpha: 0.75),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
                         const SizedBox(height: 20),
 
                         // Clinician note
@@ -453,13 +434,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                           ),
                         ),
                         onPressed: () {
-                          setState(() {
-                            if (isPracticed) {
-                              _practicedGuideIds.remove(guideId);
-                            } else {
-                              _practicedGuideIds.add(guideId);
-                            }
-                          });
+                          appState.toggleVideoGuidePracticed(guideId);
                           setModalState(() {});
                         },
                         child: Row(
@@ -523,7 +498,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
     );
 
     final featuredId = featured['id'] as String;
-    final isFeaturedBookmarked = _bookmarkedGuideIds.contains(featuredId);
+    final isFeaturedBookmarked = appState.isVideoGuideBookmarked(featuredId);
 
     return Scaffold(
       backgroundColor: bgCol,
@@ -570,12 +545,13 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                   // Bookmark icon
                   InkWell(
                     onTap: () {
+                      final count = appState.bookmarkedVideoGuideIds.length;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            _bookmarkedGuideIds.isEmpty
+                            count == 0
                                 ? 'No bookmarked guides yet. Tap bookmark on any guide.'
-                                : '${_bookmarkedGuideIds.length} guides saved for quick review.',
+                                : '$count ${count == 1 ? "guide" : "guides"} saved for quick review.',
                           ),
                           duration: const Duration(seconds: 2),
                         ),
@@ -585,9 +561,13 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Icon(
-                        Icons.bookmark_outline_rounded,
+                        appState.bookmarkedVideoGuideIds.isEmpty
+                            ? Icons.bookmark_outline_rounded
+                            : Icons.bookmark_rounded,
                         size: 21,
-                        color: textSec,
+                        color: appState.bookmarkedVideoGuideIds.isEmpty
+                            ? textSec
+                            : accentCol,
                       ),
                     ),
                   ),
@@ -711,7 +691,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                '${_practicedGuideIds.length} of ${_guides.length} guides practiced',
+                                '${appState.practicedVideoGuideIds.length} of ${_guides.length} guides practiced',
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
@@ -724,7 +704,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
 
                         // Right 0/3 Counter
                         Text(
-                          '${_practicedGuideIds.length}/${_guides.length}',
+                          '${appState.practicedVideoGuideIds.length}/${_guides.length}',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
@@ -983,13 +963,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                                   // Bookmark Button
                                   InkWell(
                                     onTap: () {
-                                      setState(() {
-                                        if (isFeaturedBookmarked) {
-                                          _bookmarkedGuideIds.remove(featuredId);
-                                        } else {
-                                          _bookmarkedGuideIds.add(featuredId);
-                                        }
-                                      });
+                                      appState.toggleVideoGuideBookmarked(featuredId);
                                     },
                                     borderRadius: BorderRadius.circular(14),
                                     child: Container(
@@ -1086,7 +1060,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                   // Guide Cards List
                   ...filtered.map((guide) {
                     final guideId = guide['id'] as String;
-                    final isPracticed = _practicedGuideIds.contains(guideId);
+                    final isPracticed = appState.isVideoGuidePracticed(guideId);
                     final iconBg = guide['accentColor'] as Color;
 
                     return Padding(
