@@ -367,3 +367,4 @@ class _ClinicalVideoPlayerState extends State<ClinicalVideoPlayer> {
     );
   }
 }
+
