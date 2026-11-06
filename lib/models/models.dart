@@ -1,3 +1,5 @@
+export 'notification_payload.dart';
+
 import 'package:flutter/material.dart';
 
 enum UserRole {

@@ -363,3 +363,4 @@ class _PaymentConfirmationViewState extends State<PaymentConfirmationView> {
     return '$hour:$minute $ampm';
   }
 }
+

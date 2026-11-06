@@ -10,7 +10,12 @@ import '../../providers/app_state.dart';
 import '../../services/api_service.dart';
 
 class ParentMessagesView extends StatefulWidget {
-  const ParentMessagesView({super.key});
+  final String? initialConversationId;
+
+  const ParentMessagesView({
+    super.key,
+    this.initialConversationId,
+  });
 
   @override
   State<ParentMessagesView> createState() => _ParentMessagesViewState();
@@ -20,18 +25,30 @@ class _ParentMessagesViewState extends State<ParentMessagesView> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   int _selectedFilterIndex = 0;
+  bool _handledInitialConversation = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final appState = Provider.of<AppState>(context, listen: false);
       if (appState.isAuthenticated &&
           appState.conversations.isEmpty &&
           !appState.isLoadingConversations) {
-        appState.loadConversations();
+        await appState.loadConversations();
       }
+      _checkInitialConversation();
     });
+  }
+
+  void _checkInitialConversation() {
+    if (_handledInitialConversation || widget.initialConversationId == null || !mounted) return;
+    final appState = Provider.of<AppState>(context, listen: false);
+    final target = appState.conversations.where((c) => c.id == widget.initialConversationId).firstOrNull;
+    if (target != null) {
+      _handledInitialConversation = true;
+      _openChat(target);
+    }
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/network/api_result.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
+import '../services/notification_service.dart';
 import '../services/secure_storage_service.dart';
 
 class AppState extends ChangeNotifier {
@@ -480,6 +481,7 @@ class AppState extends ChangeNotifier {
       }
       _savePrefs();
       await loadParentData();
+      NotificationService().registerDeviceToken();
       notifyListeners();
       return true;
     }
@@ -529,6 +531,7 @@ class AppState extends ChangeNotifier {
       }
       _savePrefs();
       await loadParentData();
+      NotificationService().registerDeviceToken();
       notifyListeners();
       return true;
     }
@@ -578,6 +581,7 @@ class AppState extends ChangeNotifier {
     _announcements.clear();
     _dashboardData = null;
     _checkedHomePractice.clear();
+    _lastNotification = null;
   }
 
   /// Safe Session Restoration from Hardware-Backed Secure Storage
@@ -606,6 +610,7 @@ class AppState extends ChangeNotifier {
             _isAuthenticated = true;
             await _restoreCachedProfile();
             await loadParentData();
+            NotificationService().registerDeviceToken();
             notifyListeners();
             return true;
           }
@@ -622,6 +627,7 @@ class AppState extends ChangeNotifier {
       _isAuthenticated = true;
       await _restoreCachedProfile();
       await loadParentData();
+      NotificationService().registerDeviceToken();
       notifyListeners();
       return true;
     } catch (e) {
@@ -657,6 +663,7 @@ class AppState extends ChangeNotifier {
     _parentEmail = '';
     _parentPhone = '';
 
+    await NotificationService().unregisterDeviceOnLogout();
     ApiService().clearSession();
     await SecureStorageService().clearAuthSession();
     _clearPrivateSessionState();
@@ -764,6 +771,22 @@ class AppState extends ChangeNotifier {
     ApiService().onSessionExpired = () {
       logout();
     };
+
+    // Listen to incoming push notifications dispatched while the app is active
+    NotificationService().onNotificationReceived.listen((notif) {
+      _lastNotification = notif;
+      final item = ParentNotificationItem(
+        id: notif.id,
+        title: notif.displayTitle,
+        message: notif.displayBody,
+        timeAgo: 'Just now',
+        category: notif.category.name,
+        isRead: false,
+        targetId: notif.conversationId ?? notif.sessionId ?? notif.reportId ?? notif.announcementId ?? notif.invoiceId,
+      );
+      _notifications.insert(0, item);
+      notifyListeners();
+    });
 
     restoreSession();
   }
@@ -1727,5 +1750,49 @@ class AppState extends ChangeNotifier {
     ];
 
     notifyListeners();
+  }
+
+  // ── Push Notification State (Firebase Cloud Messaging) ──────────────────────
+
+  bool _notificationsEnabled = true;
+  bool get notificationsEnabled => _notificationsEnabled;
+
+  BrightsideNotification? _lastNotification;
+  BrightsideNotification? get lastNotification => _lastNotification;
+
+  bool get isFirebaseConfigured => NotificationService().isFirebaseConfigured;
+  String get firebaseConfigStatus => NotificationService().configStatus;
+  String? get deviceFcmToken => NotificationService().currentDeviceToken;
+
+  void clearUnreadNotifications() {
+    for (int i = 0; i < _notifications.length; i++) {
+      _notifications[i] = _notifications[i].copyWith(isRead: true);
+    }
+    notifyListeners();
+  }
+
+  void toggleNotifications(bool enabled) {
+    _notificationsEnabled = enabled;
+    notifyListeners();
+  }
+
+  Future<bool> registerDevicePushToken({String? explicitToken}) async {
+    final success = await NotificationService().registerDeviceToken(explicitToken: explicitToken);
+    notifyListeners();
+    return success;
+  }
+
+  Future<bool> requestPushPermissions() async {
+    final granted = await NotificationService().requestNotificationPermissions();
+    if (granted) {
+      _notificationsEnabled = true;
+      await registerDevicePushToken();
+    }
+    notifyListeners();
+    return granted;
+  }
+
+  Future<ApiResult<Map<String, dynamic>>> sendTestPushNotification() async {
+    return await ApiService().sendTestPushNotification();
   }
 }

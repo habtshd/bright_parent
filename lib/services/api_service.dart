@@ -184,6 +184,37 @@ class ApiService {
     }
   }
 
+  Future<ApiResult<T>> _delete<T>(
+    String path, {
+    Map<String, dynamic>? body,
+    required T Function(dynamic json) parser,
+    Duration? timeout,
+    bool isRetry = false,
+  }) async {
+    final uri = _resolveUri(path);
+    try {
+      final response = await _client
+          .delete(
+            uri,
+            headers: _headers,
+            body: body != null ? jsonEncode(body) : null,
+          )
+          .timeout(timeout ?? ApiConfig.requestTimeout);
+
+      if (response.statusCode == 401 && !isRetry && !path.contains('auth/')) {
+        final renewed = await _attemptTokenRefresh();
+        if (renewed) {
+          return await _delete<T>(path, body: body, parser: parser, timeout: timeout, isRetry: true);
+        }
+        _notifySessionExpired();
+      }
+
+      return _processResponse<T>(response, parser);
+    } catch (e) {
+      return _handleException<T>(e, path);
+    }
+  }
+
   Future<bool> _attemptTokenRefresh() async {
     if (_isRefreshing || _refreshToken == null || _refreshToken!.isEmpty) {
       return false;
@@ -1059,6 +1090,59 @@ class ApiService {
         if (json is List) return json;
         return [];
       },
+    );
+  }
+
+  // ── Push Notification & Device Token Integration (FCM) ──────────────────────
+
+  /// Registers the device's FCM push token with the authenticated user's account
+  Future<ApiResult<Map<String, dynamic>>> registerFcmToken(String token) async {
+    final cleanToken = token.trim();
+    if (cleanToken.isEmpty) {
+      return ApiResult.failure(
+        errorType: ApiErrorType.badRequest,
+        message: 'Push notification token cannot be empty',
+        statusCode: 400,
+      );
+    }
+
+    return _post<Map<String, dynamic>>(
+      'users/me/fcm-token',
+      body: {
+        'fcmToken': cleanToken,
+        'token': cleanToken,
+      },
+      parser: (json) => json is Map<String, dynamic> ? json : {'success': true},
+    );
+  }
+
+  /// Removes the device's FCM push token from the backend account upon logout
+  Future<ApiResult<Map<String, dynamic>>> unregisterFcmToken(String token) async {
+    final cleanToken = token.trim();
+    if (cleanToken.isEmpty) {
+      return ApiResult.failure(
+        errorType: ApiErrorType.badRequest,
+        message: 'Push notification token cannot be empty',
+        statusCode: 400,
+      );
+    }
+
+    return _delete<Map<String, dynamic>>(
+      'users/me/fcm-token',
+      body: {
+        'fcmToken': cleanToken,
+        'token': cleanToken,
+      },
+      parser: (json) => json is Map<String, dynamic> ? json : {'success': true},
+    );
+  }
+
+  /// Dispatches a test push notification to this user's registered devices
+  Future<ApiResult<Map<String, dynamic>>> sendTestPushNotification() async {
+    return _post<Map<String, dynamic>>(
+      'users/me/test-push',
+      body: {},
+      parser: (json) => json is Map<String, dynamic> ? json : {'success': true},
     );
   }
 }

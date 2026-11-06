@@ -424,7 +424,9 @@ class SettingsView extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      'Get notified 1 hour before scheduled therapy',
+                                      appState.isFirebaseConfigured
+                                          ? 'Push alerts for sessions, reports & messages'
+                                          : 'Firebase awaiting google-services.json',
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 11.5,
                                         color: textMuted,
@@ -434,13 +436,47 @@ class SettingsView extends StatelessWidget {
                                 ),
                               ),
                               Switch(
-                                value: true,
+                                value: appState.notificationsEnabled,
                                 activeThumbColor: AppColors.accent,
                                 activeTrackColor: AppColors.accent.withValues(alpha: 0.3),
-                                onChanged: (val) {},
+                                onChanged: (val) async {
+                                  appState.toggleNotifications(val);
+                                  if (val) {
+                                    await appState.requestPushPermissions();
+                                  }
+                                },
                               ),
                             ],
                           ),
+                        ),
+                        Divider(color: borderCol, height: 1, indent: 56),
+                        _buildSettingsRow(
+                          icon: Icons.send_to_mobile_rounded,
+                          iconColor: const Color(0xFF38BDF8),
+                          title: 'Test Push Notification',
+                          subtitle: 'Trigger a real verification alert via server FCM',
+                          trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.accent),
+                          onTap: () async {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Requesting test push notification from backend...'),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                            final res = await appState.sendTestPushNotification();
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  res.isSuccess
+                                      ? 'Test push dispatched to registered device!'
+                                      : (res.errorMessage ?? 'Could not send test push.'),
+                                ),
+                                backgroundColor: res.isSuccess ? AppColors.success : const Color(0xFFDC2626),
+                              ),
+                            );
+                          },
                         ),
                         _BiometricSettingTile(
                           borderCol: borderCol,

@@ -22,6 +22,7 @@ class SecureStorageService {
   static const String _keyRefreshToken = 'bp_secure_refresh_token';
   static const String _keyParentProfile = 'bp_secure_parent_profile';
   static const String _keyBiometricsEnabled = 'bp_biometrics_enabled';
+  static const String _keyFcmToken = 'bp_secure_fcm_token';
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage(
     aOptions: AndroidOptions(
@@ -91,12 +92,37 @@ class SecureStorageService {
     return null;
   }
 
+  /// Saves the active Firebase Cloud Messaging device push token
+  Future<void> saveFcmToken(String token) async {
+    await _storage.write(key: _keyFcmToken, value: token);
+  }
+
+  /// Retrieves the saved Firebase Cloud Messaging device push token
+  Future<String?> getFcmToken() async {
+    try {
+      return await _storage.read(key: _keyFcmToken);
+    } catch (e) {
+      debugPrint('[SecureStorageService] Error reading FCM token: $e');
+      return null;
+    }
+  }
+
+  /// Removes the device push token upon logout
+  Future<void> deleteFcmToken() async {
+    try {
+      await _storage.delete(key: _keyFcmToken);
+    } catch (e) {
+      debugPrint('[SecureStorageService] Error deleting FCM token: $e');
+    }
+  }
+
   /// Clears all authentication credentials and sensitive session tokens
   Future<void> clearAuthSession() async {
     try {
       await _storage.delete(key: _keyAuthToken);
       await _storage.delete(key: _keyRefreshToken);
       await _storage.delete(key: _keyParentProfile);
+      await _storage.delete(key: _keyFcmToken);
     } catch (e) {
       debugPrint('[SecureStorageService] Error clearing auth session: $e');
     }
