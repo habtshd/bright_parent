@@ -11,3 +11,4 @@ storePassword=YOUR_KEYSTORE_PASSWORD
 keyPassword=YOUR_KEY_PASSWORD
 keyAlias=bright_parent_key
 storeFile=../bright_parent.jks
+

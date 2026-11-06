@@ -6,6 +6,9 @@
 -keep class io.flutter.** { *; }
 -keep class io.flutter.plugins.** { *; }
 
+# Suppress Flutter engine Play Core deferred components warnings
+-dontwarn com.google.android.play.core.**
+
 # Flutter Secure Storage (Android Keystore integration)
 -keep class androidx.security.crypto.** { *; }
 -keep class com.it_nomads.fluttersecurestorage.** { *; }
