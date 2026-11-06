@@ -1,0 +1,13 @@
+# Example Android Release Signing Properties Template
+# -----------------------------------------------------
+# To sign production APKs/AABs for Google Play Store release:
+# 1. Generate a production keystore (if not already created):
+#    keytool -genkey -v -keystore bright_parent.jks -keyalg RSA -keysize 2048 -validity 10000 -alias bright_parent_key
+# 2. Copy this file to `android/key.properties` (never commit key.properties to source control):
+#    cp android/key.properties.example android/key.properties
+# 3. Fill in the real credentials below:
+
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=bright_parent_key
+storeFile=../bright_parent.jks
