@@ -462,7 +462,11 @@ class StudentBadgeAward {
       awardedDate: json['awardedAt']?.toString() ?? json['date']?.toString() ?? '',
       weekStartDate: json['weekStartDate']?.toString() ?? '',
       weekEndDate: json['weekEndDate']?.toString() ?? '',
-      therapistName: json['therapistName']?.toString() ?? json['therapist']?['name']?.toString() ?? 'Lead Clinician',
+      therapistName: json['therapistName']?.toString() ??
+          (json['therapist'] is Map
+              ? (json['therapist']['fullName'] ?? json['therapist']['name'])?.toString()
+              : null) ??
+          'Lead Clinician',
       isCelebrated: json['isCelebrated'] == true,
     );
   }
@@ -497,10 +501,14 @@ class TherapistAdviceItem {
       id: json['id']?.toString() ?? '',
       studentId: json['studentId']?.toString() ?? studentId,
       title: json['title']?.toString() ?? 'Clinical Guidance',
-      body: json['body']?.toString() ?? json['advice']?.toString() ?? '',
+      body: json['body']?.toString() ?? json['content']?.toString() ?? json['advice']?.toString() ?? '',
       relatedSkill: json['relatedSkill']?.toString() ?? json['skill']?.toString() ?? 'Therapy Target',
       date: json['date']?.toString() ?? json['createdAt']?.toString() ?? '',
-      authorName: json['authorName']?.toString() ?? json['therapist']?['name']?.toString() ?? 'Therapist',
+      authorName: json['authorName']?.toString() ??
+          (json['therapist'] is Map
+              ? (json['therapist']['fullName'] ?? json['therapist']['name'])?.toString()
+              : null) ??
+          'Therapist',
       parentVisible: json['parentVisible'] != false,
       isArchived: json['isArchived'] == true,
     );
@@ -895,7 +903,7 @@ class InvoiceItem {
       invoiceNumber: json['invoiceNumber']?.toString() ?? 'INV-${(json['id']?.toString() ?? '000000').substring(0, 6)}',
       studentId: json['studentId']?.toString() ?? '',
       title: json['title']?.toString() ?? json['description']?.toString() ?? 'Monthly Tuition & Therapy',
-      billingPeriod: json['billingPeriod']?.toString() ?? 'Current Period',
+      billingPeriod: json['billingPeriod']?.toString() ?? json['month']?.toString() ?? 'Current Period',
       amountETB: amount,
       status: rawStatus == 'COMPLETED' ? 'PAID' : rawStatus,
       dueDate: json['dueDate']?.toString() ?? 'Due upon receipt',
@@ -1259,4 +1267,313 @@ class ParentDocumentViewModel {
     this.filePath,
   });
 }
+
+// ── Messaging Domain Models ──────────────────────────────────────────────────
+
+enum MessageDeliveryStatus {
+  sending,
+  sent,
+  read,
+  failed,
+}
+
+class ChatMessage {
+  final String id;
+  final String senderId;
+  final String senderName;
+  final String text;
+  final DateTime createdAt;
+  final String formattedTime;
+  final bool isMe;
+  final MessageDeliveryStatus status;
+
+  const ChatMessage({
+    required this.id,
+    required this.senderId,
+    required this.senderName,
+    required this.text,
+    required this.createdAt,
+    required this.formattedTime,
+    required this.isMe,
+    required this.status,
+  });
+
+  ChatMessage copyWith({
+    String? id,
+    String? senderId,
+    String? senderName,
+    String? text,
+    DateTime? createdAt,
+    String? formattedTime,
+    bool? isMe,
+    MessageDeliveryStatus? status,
+  }) {
+    return ChatMessage(
+      id: id ?? this.id,
+      senderId: senderId ?? this.senderId,
+      senderName: senderName ?? this.senderName,
+      text: text ?? this.text,
+      createdAt: createdAt ?? this.createdAt,
+      formattedTime: formattedTime ?? this.formattedTime,
+      isMe: isMe ?? this.isMe,
+      status: status ?? this.status,
+    );
+  }
+
+  factory ChatMessage.fromJson(Map<String, dynamic> json, {String currentUserId = ''}) {
+    final senderId = json['senderId']?.toString() ?? '';
+    final isMe = (currentUserId.isNotEmpty && senderId == currentUserId) ||
+        json['isMe'] == true ||
+        json['type'] == 'sent' ||
+        (json['sender']?.toString().toLowerCase() == 'me');
+
+    final rawDate = json['createdAt']?.toString() ?? json['time']?.toString() ?? '';
+    DateTime dt;
+    try {
+      dt = rawDate.isNotEmpty ? DateTime.parse(rawDate).toLocal() : DateTime.now();
+    } catch (_) {
+      dt = DateTime.now();
+    }
+
+    final rawStatus = json['readStatus']?.toString().toUpperCase() ??
+        (json['read'] == true ? 'READ' : 'UNREAD');
+    MessageDeliveryStatus status = MessageDeliveryStatus.sent;
+    if (rawStatus == 'READ') {
+      status = MessageDeliveryStatus.read;
+    } else if (rawStatus == 'FAILED') {
+      status = MessageDeliveryStatus.failed;
+    } else if (rawStatus == 'SENDING') {
+      status = MessageDeliveryStatus.sending;
+    }
+
+    return ChatMessage(
+      id: json['id']?.toString() ?? '',
+      senderId: senderId,
+      senderName: isMe ? 'Me' : (json['sender']?.toString() ?? json['senderName']?.toString() ?? 'Clinician'),
+      text: json['content']?.toString() ?? json['body']?.toString() ?? json['text']?.toString() ?? '',
+      createdAt: dt,
+      formattedTime: _formatTime(dt),
+      isMe: isMe,
+      status: status,
+    );
+  }
+
+  static String _formatTime(DateTime dt) {
+    final now = DateTime.now();
+    final isToday = dt.year == now.year && dt.month == now.month && dt.day == now.day;
+    final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final minute = dt.minute.toString().padLeft(2, '0');
+    final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+    final timeStr = '$hour:$minute $ampm';
+
+    if (isToday) return timeStr;
+
+    final yesterday = now.subtract(const Duration(days: 1));
+    if (dt.year == yesterday.year && dt.month == yesterday.month && dt.day == yesterday.day) {
+      return 'Yesterday $timeStr';
+    }
+
+    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${months[dt.month - 1]} ${dt.day}, $timeStr';
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'senderId': senderId,
+      'sender': senderName,
+      'text': text,
+      'isMe': isMe,
+      'time': formattedTime,
+      'status': status.name,
+      'createdAt': createdAt.toIso8601String(),
+    };
+  }
+}
+
+class ChatConversation {
+  final String id;
+  final String name;
+  final String role;
+  final Color avatarColor;
+  final String initial;
+  final String lastMessage;
+  final String lastMessageTime;
+  final DateTime lastMessageDate;
+  final int unread;
+  final String filterCategory;
+  final String otherParticipantId;
+  final List<ChatMessage> messages;
+
+  const ChatConversation({
+    required this.id,
+    required this.name,
+    required this.role,
+    required this.avatarColor,
+    required this.initial,
+    required this.lastMessage,
+    required this.lastMessageTime,
+    required this.lastMessageDate,
+    required this.unread,
+    required this.filterCategory,
+    required this.otherParticipantId,
+    this.messages = const [],
+  });
+
+  ChatConversation copyWith({
+    String? id,
+    String? name,
+    String? role,
+    Color? avatarColor,
+    String? initial,
+    String? lastMessage,
+    String? lastMessageTime,
+    DateTime? lastMessageDate,
+    int? unread,
+    String? filterCategory,
+    String? otherParticipantId,
+    List<ChatMessage>? messages,
+  }) {
+    return ChatConversation(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      role: role ?? this.role,
+      avatarColor: avatarColor ?? this.avatarColor,
+      initial: initial ?? this.initial,
+      lastMessage: lastMessage ?? this.lastMessage,
+      lastMessageTime: lastMessageTime ?? this.lastMessageTime,
+      lastMessageDate: lastMessageDate ?? this.lastMessageDate,
+      unread: unread ?? this.unread,
+      filterCategory: filterCategory ?? this.filterCategory,
+      otherParticipantId: otherParticipantId ?? this.otherParticipantId,
+      messages: messages ?? this.messages,
+    );
+  }
+
+  factory ChatConversation.fromJson(Map<String, dynamic> json, {String currentUserId = ''}) {
+    final convId = json['id']?.toString() ?? '';
+
+    String otherName = json['title']?.toString() ?? '';
+    String otherRole = 'Clinical Care';
+    String otherId = '';
+
+    if (json['participantDetails'] is List) {
+      final details = json['participantDetails'] as List;
+      final other = details.firstWhere(
+        (p) => p is Map && p['id']?.toString() != currentUserId,
+        orElse: () => details.isNotEmpty ? details.first : {},
+      );
+      if (other is Map) {
+        otherId = other['id']?.toString() ?? '';
+        otherName = other['name']?.toString() ?? otherName;
+        final rawRole = other['role']?.toString().toUpperCase() ?? '';
+        if (rawRole.contains('THERAPIST')) {
+          otherRole = 'Lead Therapist · Pediatric ABA Care';
+        } else if (rawRole.contains('DOCTOR') || rawRole.contains('SPEECH')) {
+          otherRole = 'Speech & Language Pathologist';
+        } else if (rawRole.contains('ADMIN') || rawRole.contains('RECEPTION')) {
+          otherRole = 'Clinic Reception & Scheduling';
+        } else {
+          otherRole = 'Clinical Care Team';
+        }
+      }
+    } else if (json['participants'] is List) {
+      final pList = json['participants'] as List;
+      if (pList.isNotEmpty) {
+        otherName = pList.first.toString();
+      }
+    }
+
+    if (otherName.isEmpty) otherName = 'Brightside Clinician';
+
+    // Derive initials
+    String initial = 'BC';
+    final parts = otherName.trim().split(RegExp(r'\s+'));
+    if (parts.length >= 2 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
+      initial = '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    } else if (parts.isNotEmpty && parts[0].isNotEmpty) {
+      initial = parts[0][0].toUpperCase();
+    }
+
+    // Role-based avatar color
+    Color avatarColor = const Color(0xFFF2C955);
+    if (otherRole.contains('Therapist') || otherRole.contains('ABA')) {
+      avatarColor = const Color(0xFFF2C955);
+    } else if (otherRole.contains('Speech') || otherRole.contains('Pathologist') || otherRole.contains('DOCTOR')) {
+      avatarColor = const Color(0xFF10B981);
+    } else {
+      avatarColor = const Color(0xFF3B82F6);
+    }
+
+    // Messages
+    List<ChatMessage> parsedMessages = [];
+    String lastMsgText = json['lastMessagePreview']?.toString() ?? '';
+    DateTime lastMsgDate = DateTime.now();
+    String lastMsgTime = 'Just now';
+
+    if (json['messages'] is List && (json['messages'] as List).isNotEmpty) {
+      final mList = json['messages'] as List;
+      parsedMessages = mList
+          .map((m) => m is Map<String, dynamic> ? ChatMessage.fromJson(m, currentUserId: currentUserId) : null)
+          .whereType<ChatMessage>()
+          .toList();
+
+      if (parsedMessages.isNotEmpty) {
+        final last = parsedMessages.last;
+        lastMsgText = last.text;
+        lastMsgDate = last.createdAt;
+        lastMsgTime = _formatPreviewTime(last.createdAt);
+      }
+    }
+
+    return ChatConversation(
+      id: convId,
+      name: otherName,
+      role: otherRole,
+      avatarColor: avatarColor,
+      initial: initial,
+      lastMessage: lastMsgText.isNotEmpty ? lastMsgText : 'Conversation active',
+      lastMessageTime: lastMsgTime,
+      lastMessageDate: lastMsgDate,
+      unread: (json['unreadCount'] as num?)?.toInt() ?? 0,
+      filterCategory: otherName.contains('Sara') ? 'Sara (Lead)' : (otherName.contains('Mitchell') ? 'Dr. Mitchell' : (otherRole.contains('Reception') ? 'Reception' : otherName)),
+      otherParticipantId: otherId,
+      messages: parsedMessages,
+    );
+  }
+
+  static String _formatPreviewTime(DateTime dt) {
+    final now = DateTime.now();
+    final isToday = dt.year == now.year && dt.month == now.month && dt.day == now.day;
+    if (isToday) {
+      final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+      final minute = dt.minute.toString().padLeft(2, '0');
+      final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+      return '$hour:$minute $ampm';
+    }
+    final yesterday = now.subtract(const Duration(days: 1));
+    if (dt.year == yesterday.year && dt.month == yesterday.month && dt.day == yesterday.day) {
+      return 'Yesterday';
+    }
+    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${months[dt.month - 1]} ${dt.day}';
+  }
+
+  Map<String, dynamic> toLegacyMap() {
+    return {
+      'id': id,
+      'name': name,
+      'role': role,
+      'avatarColor': avatarColor,
+      'initial': initial,
+      'lastMessage': lastMessage,
+      'time': lastMessageTime,
+      'unread': unread,
+      'filterCategory': filterCategory,
+      'otherParticipantId': otherParticipantId,
+      'messages': messages.map((m) => m.toMap()).toList(),
+    };
+  }
+}
+
 

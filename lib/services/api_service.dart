@@ -854,6 +854,31 @@ class ApiService {
     );
   }
 
+  /// Fetch Paginated Messages in a Conversation
+  Future<ApiResult<Map<String, dynamic>>> getConversationMessagesPaginated(
+    String conversationId, {
+    String? cursor,
+    int limit = 30,
+  }) async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    String path = 'conversations/$conversationId/messages?limit=$limit';
+    if (cursor != null && cursor.isNotEmpty) {
+      path += '&cursor=${Uri.encodeComponent(cursor)}';
+    }
+
+    return _get<Map<String, dynamic>>(
+      path,
+      parser: (json) {
+        if (json is Map<String, dynamic>) return json;
+        if (json is List) return {'messages': json, 'hasMore': false, 'nextCursor': null};
+        return {'messages': [], 'hasMore': false, 'nextCursor': null};
+      },
+    );
+  }
+
   /// Send Message in a Conversation
   Future<ApiResult<Map<String, dynamic>>> sendConversationMessage(
     String conversationId,
@@ -866,6 +891,56 @@ class ApiService {
     return _post<Map<String, dynamic>>(
       'conversations/$conversationId/messages',
       body: {'content': content},
+      parser: (json) => json is Map<String, dynamic> ? json : {},
+    );
+  }
+
+  /// Mark Conversation As Read
+  Future<ApiResult<bool>> markConversationAsRead(String conversationId) async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _post<bool>(
+      'conversations/$conversationId/read',
+      body: {},
+      parser: (_) => true,
+    );
+  }
+
+  /// Fetch Message Recipients Available to Authenticated Parent
+  Future<ApiResult<List<dynamic>>> getMessageRecipients() async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _get<List<dynamic>>(
+      'messages/recipients',
+      parser: (json) {
+        if (json is Map && json['recipients'] is List) {
+          return json['recipients'] as List;
+        }
+        if (json is List) return json;
+        return [];
+      },
+    );
+  }
+
+  /// Send Direct Message (initiates a new direct thread if needed)
+  Future<ApiResult<Map<String, dynamic>>> sendDirectMessage({
+    required String recipientId,
+    required String content,
+  }) async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _post<Map<String, dynamic>>(
+      'messages',
+      body: {
+        'receiverId': recipientId,
+        'content': content,
+      },
       parser: (json) => json is Map<String, dynamic> ? json : {},
     );
   }

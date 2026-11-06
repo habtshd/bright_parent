@@ -486,13 +486,14 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
                       ),
                     ),
                   ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  );
   }
 
   @override
