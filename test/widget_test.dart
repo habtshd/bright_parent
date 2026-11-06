@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bright_parent/main.dart';
 import 'package:bright_parent/providers/app_state.dart';
 import 'package:bright_parent/views/main_shell.dart';
 
 void main() {
+  setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('Brightside Parent App loads onboarding slideshow smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(const BrightsideParentApp());
 

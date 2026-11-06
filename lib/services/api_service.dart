@@ -5,16 +5,16 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../core/config/api_config.dart';
 import '../core/network/api_result.dart';
+import 'secure_storage_service.dart';
 
 /// Centralized HTTP API client for Brightside Parent application.
 ///
-/// Features:
+/// Security & Architecture:
 /// - Environment-based compile-time URL resolution (`ApiConfig`)
-/// - Granular network error categorization (no internet, timeout, server down)
-/// - Configurable request timeouts
-/// - Bearer token injection
-/// - Resilient route resolution (/api/parent/me and /api/parent-portal)
-/// - Safe error sanitization preventing technical leakages to UI
+/// - Automatic JWT token refresh on HTTP 401 with retry
+/// - Storage of tokens in Android Keystore / iOS Keychain via `SecureStorageService`
+/// - Safe error sanitization preventing credential/PII leaks in logs
+/// - Granular network state categorization
 class ApiService {
   static final ApiService _instance = ApiService._internal();
   factory ApiService() => _instance;
@@ -23,6 +23,11 @@ class ApiService {
   http.Client _client = http.Client();
   String? _authToken;
   String? _refreshToken;
+
+  /// Callback dispatched when session has expired and cannot be refreshed
+  VoidCallback? onSessionExpired;
+
+  bool _isRefreshing = false;
 
   /// Visible for testing to inject mock HTTP clients
   @visibleForTesting
@@ -64,18 +69,51 @@ class ApiService {
     return headers;
   }
 
-  // ── Core Network Dispatchers ────────────────────────────────────────────────
+  /// Validates whether a JWT access token is expired based on its standard exp claim
+  static bool isTokenExpired(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return true;
+
+      String normalized = parts[1].replaceAll('-', '+').replaceAll('_', '/');
+      while (normalized.length % 4 != 0) {
+        normalized += '=';
+      }
+      final payloadString = utf8.decode(base64Decode(normalized));
+      final payload = jsonDecode(payloadString) as Map<String, dynamic>;
+
+      if (payload['exp'] == null) return false;
+      final expSeconds = payload['exp'] as int;
+      final expTime = DateTime.fromMillisecondsSinceEpoch(expSeconds * 1000);
+
+      // Refresh 30 seconds before expiration to prevent edge-case 401s in flight
+      return DateTime.now().isAfter(expTime.subtract(const Duration(seconds: 30)));
+    } catch (_) {
+      return true;
+    }
+  }
+
+  // ── Core Network Dispatchers with 401 Token Refresh ─────────────────────────
 
   Future<ApiResult<T>> _get<T>(
     String path, {
     required T Function(dynamic json) parser,
     Duration? timeout,
+    bool isRetry = false,
   }) async {
     final uri = _resolveUri(path);
     try {
       final response = await _client
           .get(uri, headers: _headers)
           .timeout(timeout ?? ApiConfig.requestTimeout);
+
+      if (response.statusCode == 401 && !isRetry && !path.contains('auth/')) {
+        final renewed = await _attemptTokenRefresh();
+        if (renewed) {
+          return await _get<T>(path, parser: parser, timeout: timeout, isRetry: true);
+        }
+        _notifySessionExpired();
+      }
 
       return _processResponse<T>(response, parser);
     } catch (e) {
@@ -88,6 +126,7 @@ class ApiService {
     Map<String, dynamic>? body,
     required T Function(dynamic json) parser,
     Duration? timeout,
+    bool isRetry = false,
   }) async {
     final uri = _resolveUri(path);
     try {
@@ -98,6 +137,14 @@ class ApiService {
             body: body != null ? jsonEncode(body) : null,
           )
           .timeout(timeout ?? ApiConfig.requestTimeout);
+
+      if (response.statusCode == 401 && !isRetry && !path.contains('auth/')) {
+        final renewed = await _attemptTokenRefresh();
+        if (renewed) {
+          return await _post<T>(path, body: body, parser: parser, timeout: timeout, isRetry: true);
+        }
+        _notifySessionExpired();
+      }
 
       return _processResponse<T>(response, parser);
     } catch (e) {
@@ -110,6 +157,7 @@ class ApiService {
     Map<String, dynamic>? body,
     required T Function(dynamic json) parser,
     Duration? timeout,
+    bool isRetry = false,
   }) async {
     final uri = _resolveUri(path);
     try {
@@ -121,10 +169,46 @@ class ApiService {
           )
           .timeout(timeout ?? ApiConfig.requestTimeout);
 
+      if (response.statusCode == 401 && !isRetry && !path.contains('auth/')) {
+        final renewed = await _attemptTokenRefresh();
+        if (renewed) {
+          return await _put<T>(path, body: body, parser: parser, timeout: timeout, isRetry: true);
+        }
+        _notifySessionExpired();
+      }
+
       return _processResponse<T>(response, parser);
     } catch (e) {
       return _handleException<T>(e, path);
     }
+  }
+
+  Future<bool> _attemptTokenRefresh() async {
+    if (_isRefreshing || _refreshToken == null || _refreshToken!.isEmpty) {
+      return false;
+    }
+    _isRefreshing = true;
+    try {
+      final refreshRes = await refreshAuthSession();
+      if (refreshRes.isSuccess && _authToken != null && _authToken!.isNotEmpty) {
+        await SecureStorageService().saveAuthTokens(
+          token: _authToken!,
+          refreshToken: _refreshToken,
+        );
+        return true;
+      }
+    } catch (_) {
+      // Do not log refresh error details or credentials
+    } finally {
+      _isRefreshing = false;
+    }
+    return false;
+  }
+
+  void _notifySessionExpired() {
+    clearSession();
+    SecureStorageService().clearAuthSession();
+    onSessionExpired?.call();
   }
 
   // ── Response Parsing & Error Handling ───────────────────────────────────────
@@ -156,7 +240,6 @@ class ApiService {
         final data = parser(decoded);
         return ApiResult.success(data, statusCode: statusCode);
       } catch (e) {
-        debugPrint('[ApiService] JSON parse error: $e');
         return ApiResult.failure(
           errorType: ApiErrorType.formatError,
           statusCode: statusCode,
@@ -221,8 +304,6 @@ class ApiService {
   }
 
   ApiResult<T> _handleException<T>(Object error, String path) {
-    debugPrint('[ApiService] Request failed on $path: $error');
-
     if (error is TimeoutException) {
       return ApiResult.failure(
         errorType: ApiErrorType.timeout,
@@ -288,6 +369,21 @@ class ApiService {
     if (result.isSuccess && result.data != null) {
       _authToken = result.data!['token'] as String?;
       _refreshToken = result.data!['refreshToken'] as String?;
+
+      if (_authToken != null) {
+        await SecureStorageService().saveAuthTokens(
+          token: _authToken!,
+          refreshToken: _refreshToken,
+        );
+      }
+      if (result.data!['user'] is Map) {
+        final u = result.data!['user'] as Map;
+        await SecureStorageService().saveParentProfile(
+          id: u['id']?.toString() ?? '',
+          name: (u['fullName'] ?? u['name'])?.toString() ?? '',
+          email: u['email']?.toString() ?? '',
+        );
+      }
     }
     return result;
   }
@@ -303,6 +399,21 @@ class ApiService {
     if (result.isSuccess && result.data != null) {
       _authToken = result.data!['token'] as String?;
       _refreshToken = result.data!['refreshToken'] as String?;
+
+      if (_authToken != null) {
+        await SecureStorageService().saveAuthTokens(
+          token: _authToken!,
+          refreshToken: _refreshToken,
+        );
+      }
+      if (result.data!['user'] is Map) {
+        final u = result.data!['user'] as Map;
+        await SecureStorageService().saveParentProfile(
+          id: u['id']?.toString() ?? '',
+          name: (u['fullName'] ?? u['name'])?.toString() ?? '',
+          email: u['email']?.toString() ?? '',
+        );
+      }
     }
     return result;
   }
@@ -326,6 +437,12 @@ class ApiService {
       _authToken = result.data!['token'] as String?;
       if (result.data!['refreshToken'] != null) {
         _refreshToken = result.data!['refreshToken'] as String?;
+      }
+      if (_authToken != null) {
+        await SecureStorageService().saveAuthTokens(
+          token: _authToken!,
+          refreshToken: _refreshToken,
+        );
       }
     }
     return result;
@@ -360,7 +477,6 @@ class ApiService {
 
     if (primary.isSuccess) return primary;
 
-    // Fallback to alias route if 404
     if (primary.statusCode == 404) {
       return _get<Map<String, dynamic>>(
         'parent-portal/dashboard',
@@ -533,5 +649,18 @@ class ApiService {
     }
 
     return primary;
+  }
+
+  /// Update Parent Portal Settings
+  Future<ApiResult<Map<String, dynamic>>> updateParentSettings(Map<String, dynamic> settings) async {
+    if (_authToken == null) {
+      return ApiResult.failure(errorType: ApiErrorType.unauthorized);
+    }
+
+    return _put<Map<String, dynamic>>(
+      'parent/me/settings',
+      body: settings,
+      parser: (json) => json is Map<String, dynamic> ? json : {},
+    );
   }
 }

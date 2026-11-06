@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bright_parent/providers/app_state.dart';
 import 'package:bright_parent/views/parent/parent_home_view.dart';
 import 'package:bright_parent/views/parent/parent_more_hub_view.dart';
@@ -23,6 +25,12 @@ Widget _createTestWidget(Widget child, AppState appState) {
 }
 
 void main() {
+  setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('All Pages Static Header & Design Tokens Tests', () {
     late AppState appState;
 

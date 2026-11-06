@@ -8,6 +8,8 @@ import '../avatar_picker_dialog.dart';
 import '../welcome/parent_slideshow_view.dart';
 import '../parent/parent_billing_view.dart';
 import '../auth/parent_login_view.dart';
+import '../../services/biometric_service.dart';
+import '../../services/secure_storage_service.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
@@ -440,6 +442,11 @@ class SettingsView extends StatelessWidget {
                             ],
                           ),
                         ),
+                        _BiometricSettingTile(
+                          borderCol: borderCol,
+                          textPrim: textPrim,
+                          textMuted: textMuted,
+                        ),
                       ],
                     ),
                   ),
@@ -575,6 +582,123 @@ class SettingsView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _BiometricSettingTile extends StatefulWidget {
+  final Color borderCol;
+  final Color textPrim;
+  final Color textMuted;
+
+  const _BiometricSettingTile({
+    required this.borderCol,
+    required this.textPrim,
+    required this.textMuted,
+  });
+
+  @override
+  State<_BiometricSettingTile> createState() => _BiometricSettingTileState();
+}
+
+class _BiometricSettingTileState extends State<_BiometricSettingTile> {
+  bool _isAvailable = false;
+  bool _isEnabled = false;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadState();
+  }
+
+  Future<void> _loadState() async {
+    final available = await BiometricService().canCheckBiometrics();
+    final enabled = await SecureStorageService().isBiometricsEnabled();
+    if (mounted) {
+      setState(() {
+        _isAvailable = available;
+        _isEnabled = enabled;
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _toggleBiometrics(bool value) async {
+    if (value) {
+      // Prompt user to verify biometrics or device PIN before enabling
+      final success = await BiometricService().authenticate(
+        localizedReason: 'Confirm fingerprint or face recognition to enable biometric lock.',
+      );
+      if (success) {
+        await SecureStorageService().setBiometricsEnabled(true);
+        if (mounted) setState(() => _isEnabled = true);
+      }
+    } else {
+      await SecureStorageService().setBiometricsEnabled(false);
+      if (mounted) setState(() => _isEnabled = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoading || !_isAvailable) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      children: [
+        Divider(color: widget.borderCol, height: 1, indent: 56),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.fingerprint_rounded,
+                  color: AppColors.accent,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Biometric App Lock',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: widget.textPrim,
+                      ),
+                    ),
+                    Text(
+                      'Unlock family portal with fingerprint or Face ID',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        color: widget.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                value: _isEnabled,
+                activeThumbColor: AppColors.accent,
+                activeTrackColor: AppColors.accent.withValues(alpha: 0.3),
+                onChanged: _toggleBiometrics,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

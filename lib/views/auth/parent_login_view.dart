@@ -5,6 +5,8 @@ import '../../core/theme/app_colors.dart';
 import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../main_shell.dart';
+import '../../services/biometric_service.dart';
+import '../../services/secure_storage_service.dart';
 
 class ParentLoginView extends StatefulWidget {
   const ParentLoginView({super.key});
@@ -14,10 +16,51 @@ class ParentLoginView extends StatefulWidget {
 }
 
 class _ParentLoginViewState extends State<ParentLoginView> {
-  final TextEditingController _identifierController = TextEditingController(text: 'eleanor.davies@brightside.org');
-  final TextEditingController _passwordController = TextEditingController(text: 'Brightside2026!');
+  final TextEditingController _identifierController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
+  bool _canUseBiometricUnlock = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkBiometricStatus();
+  }
+
+  Future<void> _checkBiometricStatus() async {
+    final hasActiveBio = await BiometricService().isBiometricUnlockActive();
+    final token = await SecureStorageService().getAuthToken();
+    if (mounted && hasActiveBio && token != null && token.isNotEmpty) {
+      setState(() => _canUseBiometricUnlock = true);
+    }
+  }
+
+  Future<void> _unlockWithBiometrics() async {
+    final success = await BiometricService().authenticate(
+      localizedReason: 'Unlock Brightside Parent to view your family space.',
+    );
+    if (success && mounted) {
+      setState(() => _isLoading = true);
+      final appState = Provider.of<AppState>(context, listen: false);
+      final restored = await appState.restoreSession();
+      if (mounted) setState(() => _isLoading = false);
+
+      if (restored && mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const MainShell()),
+        );
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Session expired. Please sign in with your credentials.'),
+            backgroundColor: Color(0xFFBE123C),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -52,9 +95,9 @@ class _ParentLoginViewState extends State<ParentLoginView> {
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Unable to connect to clinic server. Tap Quick Demo Login to continue offline.'),
-            backgroundColor: Color(0xFFBE123C),
+          SnackBar(
+            content: Text(appState.apiError ?? 'Unable to connect to clinic server. Please check your credentials.'),
+            backgroundColor: const Color(0xFFBE123C),
           ),
         );
       }
@@ -64,14 +107,23 @@ class _ParentLoginViewState extends State<ParentLoginView> {
   void _quickDemoLogin() async {
     setState(() => _isLoading = true);
     final appState = Provider.of<AppState>(context, listen: false);
-    await appState.quickDemoLogin();
+    final success = await appState.quickDemoLogin();
     setState(() => _isLoading = false);
 
     if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const MainShell()),
-      );
+      if (success) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const MainShell()),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(appState.apiError ?? 'Unable to connect to clinic server.'),
+            backgroundColor: const Color(0xFFBE123C),
+          ),
+        );
+      }
     }
   }
 
@@ -279,6 +331,29 @@ class _ParentLoginViewState extends State<ParentLoginView> {
                                   ),
                           ),
                         ),
+                        if (_canUseBiometricUnlock) ...[
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: OutlinedButton.icon(
+                              onPressed: _isLoading ? null : _unlockWithBiometrics,
+                              icon: const Icon(Icons.fingerprint_rounded, size: 22, color: AppColors.accentDark),
+                              label: Text(
+                                'Unlock with Biometrics',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.accentDark,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: AppColors.accentDark, width: 1.2),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 12),
 
                         // Quick Demo Login Button

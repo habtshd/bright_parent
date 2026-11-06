@@ -156,7 +156,7 @@ class _ParentVideoModelingViewState extends State<ParentVideoModelingView> {
           color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
         ),
         title: Text(
-          appState.translate('Video Guides', 'የቪዲዮ መመሪያዎች'),
+          appState.translate('Video guides', 'የቪዲዮ መመሪያዎች'),
           style: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w800,

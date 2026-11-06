@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/network/api_result.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
+import '../services/secure_storage_service.dart';
 
 class AppState extends ChangeNotifier {
   // --- Theme Mode ---
@@ -326,6 +328,14 @@ class AppState extends ChangeNotifier {
   String? _apiError;
   String? get apiError => _apiError;
 
+  NetworkState _networkState = NetworkState.idle;
+  NetworkState get networkState => _networkState;
+
+  ApiErrorType? _lastErrorType;
+  ApiErrorType? get lastErrorType => _lastErrorType;
+
+  bool get hasNetworkError => _networkState.hasError;
+
   void markNotificationAsRead(String id) {
     final idx = _notifications.indexWhere((n) => n.id == id);
     if (idx != -1) {
@@ -368,65 +378,114 @@ class AppState extends ChangeNotifier {
   int get pendingReportsCount => _sessions.where((s) => s.isCompleted && !s.hasReport).length;
 
   // --- Authentication State ---
-  bool _isAuthenticated = true;
+  bool _isAuthenticated = false;
   bool get isAuthenticated => _isAuthenticated;
 
-  String _parentName = 'habte';
+  String _parentName = '';
   String get parentName => _parentName;
 
-  String _parentEmail = 'habte@brightside.org';
+  String _parentEmail = '';
   String get parentEmail => _parentEmail;
 
   Future<bool> login(String identifier, String password) async {
+    _networkState = NetworkState.loading;
+    _isLoading = true;
+    _apiError = null;
+    notifyListeners();
+
+    // Clear any residual data from previous session
+    _clearPrivateSessionState();
+
     final result = await ApiService().login(identifier: identifier, password: password);
-    if (result != null) {
+    _isLoading = false;
+
+    if (result.isSuccess && result.data != null) {
       _isAuthenticated = true;
-      if (result['user'] != null && result['user']['name'] != null) {
-        _parentName = result['user']['name'] as String;
-      }
-      if (result['user'] != null && result['user']['email'] != null) {
-        _parentEmail = result['user']['email'] as String;
+      _networkState = NetworkState.success;
+      _lastErrorType = null;
+      _apiError = null;
+
+      final user = result.data!['user'];
+      if (user != null && user is Map) {
+        if (user['name'] != null || user['fullName'] != null) {
+          _parentName = (user['fullName'] ?? user['name']).toString();
+        }
+        if (user['email'] != null) {
+          _parentEmail = user['email'].toString();
+        }
       }
       _savePrefs();
       await loadParentData();
       notifyListeners();
       return true;
     }
-    if (identifier.isNotEmpty && password.isNotEmpty) {
-      _isAuthenticated = true;
-      _parentEmail = identifier;
-      _savePrefs();
-      await loadParentData();
-      notifyListeners();
-      return true;
-    }
+
+    _isAuthenticated = false;
+    _networkState = _mapErrorTypeToNetworkState(result.errorType);
+    _lastErrorType = result.errorType;
+    _apiError = result.errorMessage ?? result.errorType.userSafeMessage;
+    notifyListeners();
     return false;
   }
 
   Future<bool> quickDemoLogin() async {
-    final result = await ApiService().quickParentLogin();
-    if (result != null) {
-      _isAuthenticated = true;
-      if (result['user'] != null && result['user']['name'] != null) {
-        _parentName = result['user']['name'] as String;
-      }
-      if (result['user'] != null && result['user']['email'] != null) {
-        _parentEmail = result['user']['email'] as String;
-      }
-    } else {
-      _isAuthenticated = true;
-      _parentName = 'Eleanor Davies';
-      _parentEmail = 'eleanor.davies@brightside.org';
-    }
-    _savePrefs();
-    await loadParentData();
+    _networkState = NetworkState.loading;
+    _isLoading = true;
+    _apiError = null;
     notifyListeners();
-    return true;
+
+    // Clear any residual data from previous session
+    _clearPrivateSessionState();
+
+    final result = await ApiService().quickParentLogin();
+    _isLoading = false;
+
+    if (result.isSuccess && result.data != null) {
+      _isAuthenticated = true;
+      _networkState = NetworkState.success;
+      _lastErrorType = null;
+      _apiError = null;
+
+      final user = result.data!['user'];
+      if (user != null && user is Map) {
+        if (user['name'] != null || user['fullName'] != null) {
+          _parentName = (user['fullName'] ?? user['name']).toString();
+        }
+        if (user['email'] != null) {
+          _parentEmail = user['email'].toString();
+        }
+      }
+      _savePrefs();
+      await loadParentData();
+      notifyListeners();
+      return true;
+    }
+
+    _isAuthenticated = false;
+    _networkState = _mapErrorTypeToNetworkState(result.errorType);
+    _lastErrorType = result.errorType;
+    _apiError = result.errorMessage ?? result.errorType.userSafeMessage;
+    notifyListeners();
+    return false;
   }
 
-  void logout() {
-    _isAuthenticated = false;
-    ApiService().setAuthToken(null);
+  NetworkState _mapErrorTypeToNetworkState(ApiErrorType type) {
+    switch (type) {
+      case ApiErrorType.noInternet:
+        return NetworkState.noInternet;
+      case ApiErrorType.timeout:
+        return NetworkState.timeout;
+      case ApiErrorType.serverUnavailable:
+        return NetworkState.serverUnavailable;
+      case ApiErrorType.unauthorized:
+        return NetworkState.unauthorized;
+      default:
+        return NetworkState.error;
+    }
+  }
+
+  /// Wipes all in-memory private clinical and family state
+  void _clearPrivateSessionState() {
     _students = [];
     _selectedStudent = null;
     _sessionNotes = [];
@@ -437,6 +496,86 @@ class AppState extends ChangeNotifier {
     _homeSupportArticles = [];
     _invoices = [];
     _notifications = [];
+    _dashboardData = null;
+    _checkedHomePractice.clear();
+  }
+
+  /// Safe Session Restoration from Hardware-Backed Secure Storage
+  Future<bool> restoreSession() async {
+    try {
+      // 1. One-time migration: purge any legacy plaintext tokens from SharedPreferences
+      await SecureStorageService().migrateLegacyTokensFromSharedPreferences();
+
+      // 2. Read tokens from Secure Storage (Android Keystore / iOS Keychain)
+      final storedToken = await SecureStorageService().getAuthToken();
+      final storedRefreshToken = await SecureStorageService().getRefreshToken();
+
+      if (storedToken == null || storedToken.isEmpty) {
+        _isAuthenticated = false;
+        notifyListeners();
+        return false;
+      }
+
+      // 3. Expiration Check
+      final isExpired = ApiService.isTokenExpired(storedToken);
+      if (isExpired) {
+        if (storedRefreshToken != null && storedRefreshToken.isNotEmpty) {
+          ApiService().setRefreshToken(storedRefreshToken);
+          final refreshRes = await ApiService().refreshAuthSession();
+          if (refreshRes.isSuccess && ApiService().authToken != null) {
+            _isAuthenticated = true;
+            await _restoreCachedProfile();
+            await loadParentData();
+            notifyListeners();
+            return true;
+          }
+        }
+
+        // Expired and cannot be renewed: wipe session
+        await logout();
+        return false;
+      }
+
+      // 4. Token is valid: restore authenticated state
+      ApiService().setAuthToken(storedToken);
+      ApiService().setRefreshToken(storedRefreshToken);
+      _isAuthenticated = true;
+      await _restoreCachedProfile();
+      await loadParentData();
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('[AppState] restoreSession error: $e');
+      _isAuthenticated = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<void> _restoreCachedProfile() async {
+    final profile = await SecureStorageService().getParentProfile();
+    if (profile != null) {
+      if (profile['name'] != null && profile['name']!.isNotEmpty) {
+        _parentName = profile['name']!;
+      }
+      if (profile['email'] != null && profile['email']!.isNotEmpty) {
+        _parentEmail = profile['email']!;
+      }
+    }
+  }
+
+  Future<void> logout() async {
+    _isAuthenticated = false;
+    _networkState = NetworkState.idle;
+    _apiError = null;
+    _lastErrorType = null;
+    _parentName = '';
+    _parentEmail = '';
+
+    ApiService().clearSession();
+    await SecureStorageService().clearAuthSession();
+    _clearPrivateSessionState();
+
     _savePrefs();
     notifyListeners();
   }
@@ -458,10 +597,6 @@ class AppState extends ChangeNotifier {
       if (savedPracticed != null) {
         _checkedHomePractice.addAll(savedPracticed);
       }
-      final savedToken = prefs.getString('auth_token');
-      if (savedToken != null && savedToken.isNotEmpty) {
-        ApiService().setAuthToken(savedToken);
-      }
       notifyListeners();
     } catch (e) {
       debugPrint('[AppState] _loadPrefs error: $e');
@@ -474,11 +609,8 @@ class AppState extends ChangeNotifier {
       await prefs.setBool('is_dark_mode', _themeMode == ThemeMode.dark);
       await prefs.setString('language', _language == AppLanguage.amharic ? 'amharic' : 'english');
       await prefs.setStringList('checked_home_practice', _checkedHomePractice.toList());
-      if (ApiService().authToken != null) {
-        await prefs.setString('auth_token', ApiService().authToken!);
-      } else {
-        await prefs.remove('auth_token');
-      }
+      // Explicitly remove plaintext auth_token from SharedPreferences
+      await prefs.remove('auth_token');
     } catch (e) {
       debugPrint('[AppState] _savePrefs error: $e');
     }
@@ -487,6 +619,13 @@ class AppState extends ChangeNotifier {
   AppState() {
     _initializeData();
     _loadPrefs();
+
+    // Auto-logout when API receives 401 and refresh token fails
+    ApiService().onSessionExpired = () {
+      logout();
+    };
+
+    restoreSession();
   }
 
   void selectStudent(Student student) {
@@ -710,17 +849,89 @@ class AppState extends ChangeNotifier {
     _notifications = [];
   }
 
+  Student _mapChildJsonToStudent(Map<String, dynamic> c) {
+    final avatarIndex = (_students.length % _availableAvatars.length);
+    final avatar = _availableAvatars[avatarIndex];
+    final childId = c['id']?.toString() ?? 'STU-001';
+    final childName = c['fullName']?.toString() ?? c['name']?.toString() ?? 'Child';
+    final diagnosis = c['primaryDiagnosis']?.toString() ?? 'Autism Spectrum Support';
+
+    String clinician = 'Assigned Clinician';
+    if (c['assignedTherapist'] is Map) {
+      final t = c['assignedTherapist'] as Map;
+      clinician = t['fullName']?.toString() ?? t['name']?.toString() ?? 'Assigned Clinician';
+    }
+
+    return Student(
+      id: childId,
+      code: c['systemId']?.toString() ?? 'STU-$childId',
+      name: childName,
+      avatar: avatar,
+      progressPercent: 0.75,
+      totalReports: 1,
+      nextSession: 'Upcoming Session',
+      therapistName: clinician,
+      programName: diagnosis,
+      dob: c['dob']?.toString() ?? '',
+      age: c['age'] != null ? 'Age ${c['age']}' : 'Child',
+      gender: c['gender']?.toString() ?? 'Child',
+      primaryDiagnosis: diagnosis,
+      secondaryDiagnosis: c['diagnosisLevel']?.toString() ?? 'Clinical Support',
+      supportLevel: 'Active Therapy',
+      riskLevel: 'Low',
+      recentScoreChange: 4.5,
+      medicalPrecautions: const [],
+      allergies: const [],
+      sensoryProfile: const [],
+      reinforcers: const [],
+      registrationInfo: StudentRegistrationInfo(
+        studentCode: c['systemId']?.toString() ?? 'STU-$childId',
+        enrollmentDate: c['enrolledDate']?.toString() ?? 'Current Cycle',
+        enrollmentStatus: c['status']?.toString() ?? 'Active',
+        carePlanCycle: '2026-2027',
+        primaryParentName: _parentName,
+        parentRelationship: 'Parent/Guardian',
+        parentPhone: '',
+        parentEmail: _parentEmail,
+        emergencyContactName: '',
+        emergencyContactPhone: '',
+        leadTherapist: clinician,
+        supervisingDirector: 'Brightside Clinical Director',
+        room: 'Therapy Suite',
+        weeklyFrequency: 'Regular Sessions',
+      ),
+      therapyBreakdown: const TherapyBreakdown(speech: 75, behavioral: 70, academic: 65, maintenance: 80),
+      progressHistory: const [],
+      milestones: const [],
+    );
+  }
+
   /// Live Backend API Sync for Parent Portal
   Future<void> loadParentData() async {
+    _networkState = NetworkState.loading;
     _isLoading = true;
     _apiError = null;
     notifyListeners();
 
     try {
-      final dashJson = await ApiService().getParentDashboard();
-      if (dashJson != null) {
+      final dashResult = await ApiService().getParentDashboard();
+      if (dashResult.isSuccess && dashResult.data != null) {
+        final dashJson = dashResult.data!;
         _dashboardData = ParentDashboardData.fromJson(dashJson);
-        if (_dashboardData?.child != null) {
+
+        final childrenList = dashJson['children'];
+        if (childrenList is List && childrenList.isNotEmpty) {
+          _students = childrenList.map((cJson) {
+            if (cJson is Map<String, dynamic>) {
+              return _mapChildJsonToStudent(cJson);
+            }
+            return null;
+          }).whereType<Student>().toList();
+
+          if (_students.isNotEmpty) {
+            _selectedStudent = _students.first;
+          }
+        } else if (_dashboardData?.child != null) {
           final c = _dashboardData!.child!;
           final st = Student(
             id: c.id,
@@ -767,83 +978,102 @@ class AppState extends ChangeNotifier {
           _students = [st];
           _selectedStudent = st;
         }
-      }
 
-      // Query sessions from backend
-      final sessList = await ApiService().getParentSessions();
-      if (sessList != null && sessList.isNotEmpty) {
-        _sessions = sessList.map((s) {
-          if (s is Map<String, dynamic>) {
-            return TherapySession(
-              id: s['id']?.toString() ?? '',
-              studentId: s['studentId']?.toString() ?? _selectedStudent?.id ?? '',
-              studentName: _selectedStudent?.name ?? 'Child',
-              studentCode: _selectedStudent?.code ?? 'STU-001',
-              therapistName: s['therapistName']?.toString() ?? 'Therapist',
-              therapyType: s['serviceName']?.toString() ?? s['therapyType']?.toString() ?? 'Therapy Session',
-              room: s['location']?.toString() ?? 'Suite',
-              dayOfWeek: s['dayOfWeek']?.toString() ?? 'Monday',
-              time: s['formattedTime']?.toString() ?? s['time']?.toString() ?? '09:00 AM',
-              status: s['status']?.toString() ?? 'scheduled',
-            );
-          }
-          return null;
-        }).whereType<TherapySession>().toList();
-      }
+        // Query sessions from backend
+        final sessResult = await ApiService().getParentSessions();
+        if (sessResult.isSuccess && sessResult.data != null && sessResult.data!.isNotEmpty) {
+          _sessions = sessResult.data!.map((s) {
+            if (s is Map<String, dynamic>) {
+              return TherapySession(
+                id: s['id']?.toString() ?? '',
+                studentId: s['studentId']?.toString() ?? _selectedStudent?.id ?? '',
+                studentName: _selectedStudent?.name ?? 'Child',
+                studentCode: _selectedStudent?.code ?? 'STU-001',
+                therapistName: s['therapistName']?.toString() ??
+                    (s['therapist'] is Map ? (s['therapist']['fullName'] ?? s['therapist']['name'])?.toString() : null) ??
+                    'Therapist',
+                therapyType: s['serviceName']?.toString() ??
+                    s['therapyType']?.toString() ??
+                    s['sessionType']?.toString() ??
+                    'Therapy Session',
+                room: s['location']?.toString() ?? 'Suite',
+                dayOfWeek: s['dayOfWeek']?.toString() ?? 'Monday',
+                time: s['formattedTime']?.toString() ?? s['time']?.toString() ?? '09:00 AM',
+                status: s['status']?.toString() ?? 'scheduled',
+              );
+            }
+            return null;
+          }).whereType<TherapySession>().toList();
+        }
 
-      // Query reports from backend
-      final repList = await ApiService().getParentReports();
-      if (repList != null && repList.isNotEmpty) {
-        _sessionNotes = repList.map((r) {
-          if (r is Map<String, dynamic>) {
-            return SessionNote(
-              id: r['id']?.toString() ?? '',
-              sessionId: r['sessionId']?.toString() ?? '',
-              studentId: r['studentId']?.toString() ?? _selectedStudent?.id ?? '',
-              date: r['date']?.toString() ?? r['generatedDate']?.toString() ?? '',
-              time: r['time']?.toString() ?? '',
-              durationMinutes: 45,
-              therapistName: r['authorName']?.toString() ?? r['therapistName']?.toString() ?? 'Clinician',
-              therapistSpecialization: 'Pediatric Clinician',
-              discipline: r['therapyType']?.toString() ?? 'Developmental Therapy',
-              room: 'Therapy Suite',
-              summary: r['summary']?.toString() ?? '',
-              activitiesCompleted: const ['Clinical Intervention', 'Engagement Exercises'],
-              studentResponse: r['studentResponse']?.toString() ?? 'Active participation',
-              behaviorObservations: r['behaviorObservations']?.toString() ?? 'Positive engagement',
-              parentRecommendations: (r['parentRecommendations'] is List)
-                  ? (r['parentRecommendations'] as List).map((e) => e.toString()).toList()
-                  : const ['Practice recommended routine at home.'],
-              nextSessionFocus: r['nextSessionFocus']?.toString() ?? 'Continued goal progression',
-              overallProgress: r['overallProgress']?.toString() ?? 'improved',
-              skillsTargets: const [],
-              status: r['status']?.toString() ?? 'approved',
-            );
-          }
-          return null;
-        }).whereType<SessionNote>().toList();
-      }
+        // Query reports from backend
+        final repResult = await ApiService().getParentReports();
+        if (repResult.isSuccess && repResult.data != null && repResult.data!.isNotEmpty) {
+          _sessionNotes = repResult.data!.map((r) {
+            if (r is Map<String, dynamic>) {
+              return SessionNote(
+                id: r['id']?.toString() ?? '',
+                sessionId: r['sessionId']?.toString() ?? '',
+                studentId: r['studentId']?.toString() ?? _selectedStudent?.id ?? '',
+                date: r['date']?.toString() ?? r['generatedDate']?.toString() ?? '',
+                time: r['time']?.toString() ?? '',
+                durationMinutes: 45,
+                therapistName: r['authorName']?.toString() ??
+                    r['therapistName']?.toString() ??
+                    (r['therapist'] is Map ? (r['therapist']['fullName'] ?? r['therapist']['name'])?.toString() : null) ??
+                    'Clinician',
+                therapistSpecialization: 'Pediatric Clinician',
+                discipline: r['therapyType']?.toString() ?? r['type']?.toString() ?? 'Developmental Therapy',
+                room: 'Therapy Suite',
+                summary: r['summary']?.toString() ?? r['parentSafeSummary']?.toString() ?? '',
+                activitiesCompleted: const ['Clinical Intervention', 'Engagement Exercises'],
+                studentResponse: r['studentResponse']?.toString() ?? 'Active participation',
+                behaviorObservations: r['behaviorObservations']?.toString() ?? 'Positive engagement',
+                parentRecommendations: (r['parentRecommendations'] is List)
+                    ? (r['parentRecommendations'] as List).map((e) => e.toString()).toList()
+                    : const ['Practice recommended routine at home.'],
+                nextSessionFocus: r['nextSessionFocus']?.toString() ?? 'Continued goal progression',
+                overallProgress: r['overallProgress']?.toString() ?? 'improved',
+                skillsTargets: const [],
+                status: r['status']?.toString() ?? 'approved',
+              );
+            }
+            return null;
+          }).whereType<SessionNote>().toList();
+        }
 
-      // Query articles from backend
-      final artList = await ApiService().getHomeSupportArticles();
-      if (artList != null && artList.isNotEmpty) {
-        _homeSupportArticles = artList.map((a) {
-          if (a is Map<String, dynamic>) {
-            return HomeSupportArticleItem(
-              id: a['id']?.toString() ?? '',
-              title: a['title']?.toString() ?? 'Therapy Guide',
-              category: a['category']?.toString() ?? 'Home Practice',
-              summary: a['summary']?.toString() ?? '',
-              content: a['content']?.toString() ?? '',
-              readTimeMinutes: a['readTimeMinutes']?.toString() ?? '4 min',
-              assignedToStudentId: _selectedStudent?.id,
-            );
-          }
-          return null;
-        }).whereType<HomeSupportArticleItem>().toList();
+        // Query articles from backend
+        final artResult = await ApiService().getHomeSupportArticles();
+        if (artResult.isSuccess && artResult.data != null && artResult.data!.isNotEmpty) {
+          _homeSupportArticles = artResult.data!.map((a) {
+            if (a is Map<String, dynamic>) {
+              return HomeSupportArticleItem(
+                id: a['id']?.toString() ?? '',
+                title: a['title']?.toString() ?? 'Therapy Guide',
+                category: a['category']?.toString() ?? 'Home Practice',
+                summary: a['summary']?.toString() ?? '',
+                content: a['content']?.toString() ?? '',
+                readTimeMinutes: a['readTimeMinutes']?.toString() ?? '4 min',
+                assignedToStudentId: _selectedStudent?.id,
+              );
+            }
+            return null;
+          }).whereType<HomeSupportArticleItem>().toList();
+        }
+
+        _networkState = NetworkState.success;
+        _apiError = null;
+        _lastErrorType = null;
+      } else {
+        // Failed network request: record the exact error state and do NOT replace with mock data
+        _networkState = _mapErrorTypeToNetworkState(dashResult.errorType);
+        _lastErrorType = dashResult.errorType;
+        _apiError = dashResult.errorMessage ?? dashResult.errorType.userSafeMessage;
       }
     } catch (e) {
-      _apiError = e.toString();
+      _networkState = NetworkState.error;
+      _lastErrorType = ApiErrorType.unknown;
+      _apiError = 'Error loading clinical records: $e';
       debugPrint('[AppState] loadParentData error: $e');
     } finally {
       _isLoading = false;

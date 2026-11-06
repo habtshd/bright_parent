@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import '../../core/network/api_result.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/app_state.dart';
 import '../../widgets/brightside_logo.dart';
@@ -159,6 +160,62 @@ class ParentHomeView extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
                   children: [
+                    // Network Status / Offline Banner
+                    if (appState.hasNetworkError && appState.apiError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: isDark ? const Color(0xFF2D1619) : const Color(0xFFFEF2F2),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isDark ? const Color(0xFF5B2228) : const Color(0xFFFECACA),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                appState.networkState == NetworkState.noInternet
+                                    ? Icons.wifi_off_rounded
+                                    : appState.networkState == NetworkState.timeout
+                                        ? Icons.timer_outlined
+                                        : Icons.cloud_off_rounded,
+                                size: 18,
+                                color: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  appState.apiError!,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark ? const Color(0xFFFECACA) : const Color(0xFF991B1B),
+                                  ),
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () => appState.loadParentData(),
+                                borderRadius: BorderRadius.circular(8),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                  child: Text(
+                                    'Retry',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: accentCol,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
                     // Header text: YOUR FAMILY SPACE / Good morning.
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
