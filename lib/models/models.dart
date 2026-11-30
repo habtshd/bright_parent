@@ -738,16 +738,22 @@ class TherapySession {
   final String studentName;
   final String studentCode;
   final String therapistName;
+  final String therapistSpecialization;
   final String therapyType;
   final String dayOfWeek;
   final String time;
   final String room;
+  final DateTime? scheduledAt;
+  final int durationMinutes;
   final bool isCompleted;
   final String status; // 'scheduled', 'checked_in', 'in_progress', 'completed', 'postponed', 'cancelled'
-  
+  final String parentConfirmationStatus;
+
   // Therapist execution metadata
   final String preparationStatus; // 'not_started', 'draft', 'prepared'
   final bool hasReport;
+  final String? reportId;
+  final String? reportSummary;
   final String reportStatus; // 'none', 'draft', 'submitted', 'approved'
   final String? actualStartTime;
   final String? actualEndTime;
@@ -761,14 +767,20 @@ class TherapySession {
     required this.studentName,
     required this.studentCode,
     required this.therapistName,
+    this.therapistSpecialization = 'Pediatric Specialist',
     required this.therapyType,
     required this.dayOfWeek,
     required this.time,
     required this.room,
+    this.scheduledAt,
+    this.durationMinutes = 60,
     this.isCompleted = false,
     this.status = 'scheduled',
+    this.parentConfirmationStatus = 'PENDING',
     this.preparationStatus = 'not_started',
     this.hasReport = false,
+    this.reportId,
+    this.reportSummary,
     this.reportStatus = 'none',
     this.actualStartTime,
     this.actualEndTime,
@@ -777,20 +789,103 @@ class TherapySession {
     this.notifyParent = false,
   });
 
+  factory TherapySession.fromJson(
+    Map<String, dynamic> json, {
+    String fallbackStudentId = '',
+    String fallbackStudentName = 'Child',
+    String fallbackStudentCode = 'STU-001',
+  }) {
+    final studentMap = json['student'] is Map ? json['student'] as Map : null;
+    final therapistMap = json['therapist'] is Map ? json['therapist'] as Map : null;
+    final noteMap = json['sessionNote'] is Map ? json['sessionNote'] as Map : null;
+
+    final rawDate = json['scheduledAt']?.toString() ??
+        json['sessionDate']?.toString() ??
+        json['date']?.toString() ??
+        '';
+    final parsedDate = DateTime.tryParse(rawDate)?.toLocal();
+
+    const weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+    final resolvedDay = json['dayOfWeek']?.toString() ??
+        (parsedDate != null ? weekdays[parsedDate.weekday - 1] : 'Upcoming');
+
+    final rawStatus = (json['status'] ?? json['attendanceStatus'] ?? 'scheduled')
+        .toString();
+    final normStatus = rawStatus.toLowerCase();
+
+    return TherapySession(
+      id: json['id']?.toString() ?? '',
+      studentId: json['studentId']?.toString() ??
+          studentMap?['id']?.toString() ??
+          fallbackStudentId,
+      studentName: studentMap?['fullName']?.toString() ??
+          studentMap?['name']?.toString() ??
+          fallbackStudentName,
+      studentCode: studentMap?['systemId']?.toString() ?? fallbackStudentCode,
+      therapistName: json['therapistName']?.toString() ??
+          therapistMap?['fullName']?.toString() ??
+          therapistMap?['name']?.toString() ??
+          'Assigned Therapist',
+      therapistSpecialization:
+          therapistMap?['specialization']?.toString() ??
+              therapistMap?['specialty']?.toString() ??
+              'Pediatric Specialist',
+      therapyType: json['serviceName']?.toString() ??
+          json['sessionType']?.toString() ??
+          json['therapyType']?.toString() ??
+          json['type']?.toString() ??
+          'Therapy Session',
+      dayOfWeek: resolvedDay,
+      time: json['formattedTime']?.toString() ??
+          json['time']?.toString() ??
+          '09:00 AM',
+      room: json['location']?.toString() ??
+          json['room']?.toString() ??
+          'Brightside Therapy Suite',
+      scheduledAt: parsedDate,
+      durationMinutes: (json['duration'] as num?)?.toInt() ?? 60,
+      isCompleted: normStatus == 'completed',
+      status: rawStatus,
+      parentConfirmationStatus:
+          json['parentConfirmationStatus']?.toString() ?? 'PENDING',
+      hasReport: noteMap != null || json['hasReport'] == true,
+      reportId: noteMap?['id']?.toString() ?? json['reportId']?.toString(),
+      reportSummary: noteMap?['parentSafeSummary']?.toString() ??
+          noteMap?['summary']?.toString() ??
+          json['parentSafeNote']?.toString(),
+      reportStatus: noteMap?['status']?.toString() ??
+          (noteMap != null ? 'approved' : 'none'),
+    );
+  }
+
   TherapySession copyWith({
     String? id,
     String? studentId,
     String? studentName,
     String? studentCode,
     String? therapistName,
+    String? therapistSpecialization,
     String? therapyType,
     String? dayOfWeek,
     String? time,
     String? room,
+    DateTime? scheduledAt,
+    int? durationMinutes,
     bool? isCompleted,
     String? status,
+    String? parentConfirmationStatus,
     String? preparationStatus,
     bool? hasReport,
+    String? reportId,
+    String? reportSummary,
     String? reportStatus,
     String? actualStartTime,
     String? actualEndTime,
@@ -804,14 +899,22 @@ class TherapySession {
       studentName: studentName ?? this.studentName,
       studentCode: studentCode ?? this.studentCode,
       therapistName: therapistName ?? this.therapistName,
+      therapistSpecialization:
+          therapistSpecialization ?? this.therapistSpecialization,
       therapyType: therapyType ?? this.therapyType,
       dayOfWeek: dayOfWeek ?? this.dayOfWeek,
       time: time ?? this.time,
       room: room ?? this.room,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
       isCompleted: isCompleted ?? this.isCompleted,
       status: status ?? this.status,
+      parentConfirmationStatus:
+          parentConfirmationStatus ?? this.parentConfirmationStatus,
       preparationStatus: preparationStatus ?? this.preparationStatus,
       hasReport: hasReport ?? this.hasReport,
+      reportId: reportId ?? this.reportId,
+      reportSummary: reportSummary ?? this.reportSummary,
       reportStatus: reportStatus ?? this.reportStatus,
       actualStartTime: actualStartTime ?? this.actualStartTime,
       actualEndTime: actualEndTime ?? this.actualEndTime,

@@ -1301,29 +1301,11 @@ class AppState extends ChangeNotifier {
                 sessResult.data!.isNotEmpty) {
               _sessions = sessResult.data!.map((s) {
                 if (s is Map<String, dynamic>) {
-                  return TherapySession(
-                    id: s['id']?.toString() ?? '',
-                    studentId:
-                        s['studentId']?.toString() ?? _selectedStudent?.id ?? '',
-                    studentName: _selectedStudent?.name ?? 'Child',
-                    studentCode: _selectedStudent?.code ?? 'STU-001',
-                    therapistName: s['therapistName']?.toString() ??
-                        (s['therapist'] is Map
-                            ? (s['therapist']['fullName'] ??
-                                    s['therapist']['name'])
-                                ?.toString()
-                            : null) ??
-                        'Therapist',
-                    therapyType: s['serviceName']?.toString() ??
-                        s['therapyType']?.toString() ??
-                        s['sessionType']?.toString() ??
-                        'Therapy Session',
-                    room: s['location']?.toString() ?? 'Suite',
-                    dayOfWeek: s['dayOfWeek']?.toString() ?? 'Monday',
-                    time: s['formattedTime']?.toString() ??
-                        s['time']?.toString() ??
-                        '09:00 AM',
-                    status: s['status']?.toString() ?? 'scheduled',
+                  return TherapySession.fromJson(
+                    s,
+                    fallbackStudentId: _selectedStudent?.id ?? '',
+                    fallbackStudentName: _selectedStudent?.name ?? 'Child',
+                    fallbackStudentCode: _selectedStudent?.code ?? 'STU-001',
                   );
                 }
                 return null;

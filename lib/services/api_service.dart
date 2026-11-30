@@ -582,6 +582,7 @@ class ApiService {
       'parent/me/sessions',
       parser: (json) {
         if (json is List) return json;
+        if (json is Map && json['sessions'] is List) return json['sessions'] as List;
         if (json is Map && json['data'] is List) return json['data'] as List;
         return [];
       },
@@ -594,6 +595,7 @@ class ApiService {
         'parent-portal/sessions',
         parser: (json) {
           if (json is List) return json;
+          if (json is Map && json['sessions'] is List) return json['sessions'] as List;
           if (json is Map && json['data'] is List) return json['data'] as List;
           return [];
         },
