@@ -111,14 +111,24 @@ class _ParentMessagesViewState extends State<ParentMessagesView> {
 
     return Scaffold(
       backgroundColor: bgCol,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            // ── Static Header (Does not scroll) ───────────────────────────
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-              color: bgCol,
+      body: Container(
+        decoration: isDark
+            ? const BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(-0.85, -0.85),
+                  radius: 1.35,
+                  colors: [AppColors.darkBg2, AppColors.darkBg],
+                ),
+              )
+            : null,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              // ── Static Header (Does not scroll) ───────────────────────────
+              Container(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                color: Colors.transparent,
               child: Row(
                 children: [
                   if (Navigator.canPop(context)) ...[
@@ -187,7 +197,7 @@ class _ParentMessagesViewState extends State<ParentMessagesView> {
             // ── Static Sub-bar: Child Context + Search + Filter Pills ─────
             Container(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-              color: bgCol,
+              color: Colors.transparent,
               child: Column(
                 children: [
                   // Search Bar
@@ -505,7 +515,9 @@ class _ParentMessagesViewState extends State<ParentMessagesView> {
                                           overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.plusJakartaSans(
                                             fontSize: 12.5,
-                                            color: const Color(0xFFD2D7E5),
+                                            color: isDark
+                                                ? AppColors.darkTextSecondary
+                                                : AppColors.lightTextSecondary,
                                             height: 1.35,
                                           ),
                                         ),
@@ -525,6 +537,7 @@ class _ParentMessagesViewState extends State<ParentMessagesView> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
