@@ -224,6 +224,106 @@ class SessionNote {
     this.rawMetrics,
   });
 
+  factory SessionNote.fromJson(
+    Map<String, dynamic> json, {
+    String fallbackStudentId = '',
+  }) {
+    final therapistMap = json['therapist'] is Map ? json['therapist'] as Map : null;
+    final rawDate = json['date']?.toString() ??
+        json['generatedDate']?.toString() ??
+        json['createdAt']?.toString() ??
+        '';
+    final shortDate = rawDate.length >= 10 ? rawDate.substring(0, 10) : rawDate;
+
+    List<String> recommendations = const [];
+    if (json['parentRecommendations'] is List) {
+      recommendations = (json['parentRecommendations'] as List)
+          .map((e) => e.toString().trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    } else {
+      final guidance = json['parentGuidance']?.toString() ??
+          json['parentRecommendations']?.toString() ??
+          json['recommendations']?.toString() ??
+          '';
+      if (guidance.trim().isNotEmpty) {
+        recommendations = guidance
+            .split(RegExp(r'\r?\n'))
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }
+    }
+
+    final activities = json['activitiesCompleted'] is List
+        ? (json['activitiesCompleted'] as List)
+            .map((e) => e.toString())
+            .where((e) => e.isNotEmpty)
+            .toList()
+        : const ['Clinical Intervention', 'Engagement Exercises'];
+
+    String progress = json['overallProgress']?.toString() ?? '';
+    if (progress.isEmpty) {
+      final score = (json['progressScore'] as num?)?.toDouble();
+      if (score != null) {
+        progress = score >= 75
+            ? 'improved'
+            : score < 50
+                ? 'needs_attention'
+                : 'stable';
+      } else {
+        progress = 'improved';
+      }
+    }
+
+    final statusStr = (json['approvalStatus'] ?? json['status'] ?? 'approved')
+        .toString()
+        .toLowerCase();
+    final isVisible = json['parentVisible'] == false
+        ? false
+        : !(statusStr == 'draft' ||
+            statusStr == 'rejected' ||
+            statusStr == 'submitted' ||
+            statusStr == 'under_review');
+
+    return SessionNote(
+      id: json['id']?.toString() ?? '',
+      sessionId: json['sessionId']?.toString() ?? '',
+      studentId: json['studentId']?.toString() ?? fallbackStudentId,
+      date: shortDate.isNotEmpty ? shortDate : 'Recent',
+      time: json['time']?.toString() ?? '',
+      durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 45,
+      therapistName: json['authorName']?.toString() ??
+          json['therapistName']?.toString() ??
+          therapistMap?['fullName']?.toString() ??
+          therapistMap?['name']?.toString() ??
+          'Clinician',
+      therapistSpecialization:
+          therapistMap?['specialization']?.toString() ?? 'Pediatric Clinician',
+      discipline: json['therapyType']?.toString() ??
+          json['discipline']?.toString() ??
+          json['type']?.toString() ??
+          'Developmental Therapy',
+      room: json['room']?.toString() ?? 'Therapy Suite',
+      summary: json['parentSafeSummary']?.toString() ??
+          json['summary']?.toString() ??
+          'Session targets, engagement, and practice notes were completed during this session.',
+      activitiesCompleted: activities,
+      studentResponse: json['studentResponse']?.toString() ??
+          json['strengths']?.toString() ??
+          'Active participation during session activities.',
+      behaviorObservations: json['behaviorObservations']?.toString() ??
+          'Positive engagement and regulation.',
+      parentRecommendations: recommendations,
+      nextSessionFocus: json['nextSessionFocus']?.toString() ??
+          'Continued goal progression',
+      overallProgress: progress,
+      skillsTargets: const [],
+      status: statusStr,
+      parentVisible: isVisible,
+    );
+  }
+
   SessionNote copyWith({
     String? id,
     String? sessionId,

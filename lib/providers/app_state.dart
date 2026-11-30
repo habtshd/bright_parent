@@ -248,6 +248,9 @@ class AppState extends ChangeNotifier {
   List<SessionNote> _sessionNotes = [];
   List<SessionNote> get sessionNotes => _sessionNotes;
 
+  List<SessionNote> get allApprovedNotes =>
+      _sessionNotes.where((note) => note.parentVisible).toList();
+
   List<SessionNote> get approvedNotesForSelectedChild =>
       !hasChild ? const [] : _sessionNotes.where((note) => note.studentId == selectedStudent.id && note.parentVisible).toList();
 
@@ -1316,58 +1319,15 @@ class AppState extends ChangeNotifier {
             if (repResult.isSuccess &&
                 repResult.data != null &&
                 repResult.data!.isNotEmpty) {
-              _sessionNotes = repResult.data!.map((r) {
-                if (r is Map<String, dynamic>) {
-                  return SessionNote(
-                    id: r['id']?.toString() ?? '',
-                    sessionId: r['sessionId']?.toString() ?? '',
-                    studentId:
-                        r['studentId']?.toString() ?? _selectedStudent?.id ?? '',
-                    date: r['date']?.toString() ??
-                        r['generatedDate']?.toString() ??
-                        '',
-                    time: r['time']?.toString() ?? '',
-                    durationMinutes: 45,
-                    therapistName: r['authorName']?.toString() ??
-                        r['therapistName']?.toString() ??
-                        (r['therapist'] is Map
-                            ? (r['therapist']['fullName'] ??
-                                    r['therapist']['name'])
-                                ?.toString()
-                            : null) ??
-                        'Clinician',
-                    therapistSpecialization: 'Pediatric Clinician',
-                    discipline: r['therapyType']?.toString() ??
-                        r['type']?.toString() ??
-                        'Developmental Therapy',
-                    room: 'Therapy Suite',
-                    summary: r['summary']?.toString() ??
-                        r['parentSafeSummary']?.toString() ??
-                        '',
-                    activitiesCompleted: const [
-                      'Clinical Intervention',
-                      'Engagement Exercises'
-                    ],
-                    studentResponse:
-                        r['studentResponse']?.toString() ?? 'Active participation',
-                    behaviorObservations:
-                        r['behaviorObservations']?.toString() ??
-                            'Positive engagement',
-                    parentRecommendations: (r['parentRecommendations'] is List)
-                        ? (r['parentRecommendations'] as List)
-                            .map((e) => e.toString())
-                            .toList()
-                        : const ['Practice recommended routine at home.'],
-                    nextSessionFocus: r['nextSessionFocus']?.toString() ??
-                        'Continued goal progression',
-                    overallProgress:
-                        r['overallProgress']?.toString() ?? 'improved',
-                    skillsTargets: const [],
-                    status: r['status']?.toString() ?? 'approved',
-                  );
-                }
-                return null;
-              }).whereType<SessionNote>().toList();
+              _sessionNotes = repResult.data!
+                  .whereType<Map<String, dynamic>>()
+                  .map(
+                    (r) => SessionNote.fromJson(
+                      r,
+                      fallbackStudentId: _selectedStudent?.id ?? '',
+                    ),
+                  )
+                  .toList();
             }
           }),
           ApiService().getHomeSupportArticles().then((artResult) {

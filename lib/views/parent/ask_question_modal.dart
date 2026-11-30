@@ -150,79 +150,154 @@ class _AskQuestionModalState extends State<AskQuestionModal> {
 
               // Title Header
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Ask a Question / Send Note',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: textPrim,
-                        ),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.brandYellow.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.brandYellow.withValues(alpha: 0.30),
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'Session on ${widget.sessionNote.date} • ${widget.sessionNote.therapistName}',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          color: textMuted,
+                    ),
+                    child: Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 19,
+                      color: isDark ? AppColors.brandYellow : AppColors.lightAccentInk,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ask a Question',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: textPrim,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        Text(
+                          'Regarding session on ${widget.sessionNote.date}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            color: textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(Icons.close_rounded, size: 20),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
 
-              // Topic selection
+              // Info Hint
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : AppColors.lightSurface2,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: borderCol),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.help_outline_rounded,
+                      size: 17,
+                      color: isDark ? AppColors.brandYellow : AppColors.lightAccentInk,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        'Your note will be sent directly to ${widget.sessionNote.therapistName} for this session report.',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: textPrim.withValues(alpha: 0.85),
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Topic selection (2-column grid matching AskReportQuestionModal)
               Text(
-                'Related Section',
+                'What is this question about?',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
                   color: textPrim,
                 ),
               ),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _topics.map((topic) {
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _topics.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 3.1,
+                ),
+                itemBuilder: (context, idx) {
+                  final topic = _topics[idx];
                   final isSelected = _selectedTopic == topic;
-                  return ChoiceChip(
-                    label: Text(topic),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      if (selected) setState(() => _selectedTopic = topic);
-                    },
-                    selectedColor: AppColors.accent.withValues(alpha: 0.18),
-                    side: BorderSide(
-                      color: isSelected ? AppColors.accentDark : borderCol,
-                      width: 1.2,
-                    ),
-                    labelStyle: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? AppColors.accentDark : textMuted,
+                  return InkWell(
+                    onTap: () => setState(() => _selectedTopic = topic),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      alignment: Alignment.centerLeft,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.brandYellow.withValues(alpha: 0.18)
+                            : (isDark
+                                ? Colors.white.withValues(alpha: 0.04)
+                                : AppColors.lightSurface2),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isSelected ? AppColors.brandYellow : borderCol,
+                          width: isSelected ? 1.4 : 1,
+                        ),
+                      ),
+                      child: Text(
+                        topic,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11.5,
+                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                          color: isSelected
+                              ? (isDark ? AppColors.brandYellow : AppColors.lightAccentInk)
+                              : textMuted,
+                        ),
+                      ),
                     ),
                   );
-                }).toList(),
+                },
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
               // Note content input
               Text(
-                'Your Message or Question (Max 1,000 characters)',
+                'Your Question or Note',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
                   color: textPrim,
                 ),
               ),
@@ -231,10 +306,10 @@ class _AskQuestionModalState extends State<AskQuestionModal> {
                 controller: _textController,
                 maxLength: 1000,
                 maxLines: 4,
-                style: GoogleFonts.plusJakartaSans(color: textPrim, fontSize: 14),
+                style: GoogleFonts.plusJakartaSans(color: textPrim, fontSize: 13.5),
                 decoration: InputDecoration(
-                  hintText: 'e.g., We practiced the naming game at dinner and noticed...',
-                  hintStyle: GoogleFonts.plusJakartaSans(color: textMuted, fontSize: 13),
+                  hintText: 'e.g. Could you explain what we should practice at home with this exercise?',
+                  hintStyle: GoogleFonts.plusJakartaSans(color: textMuted, fontSize: 12.5),
                   filled: true,
                   fillColor: isDark ? AppColors.darkSurfaceSubtle : AppColors.lightSurfaceSubtle,
                   border: OutlineInputBorder(
@@ -247,64 +322,62 @@ class _AskQuestionModalState extends State<AskQuestionModal> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: AppColors.accentDark, width: 1.5),
+                    borderSide: const BorderSide(color: AppColors.brandYellow, width: 1.5),
                   ),
                   contentPadding: const EdgeInsets.all(14),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
 
-              // Privacy helper note
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurfaceSubtle : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: borderCol),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.shield_outlined, size: 18, color: AppColors.accentDark),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Direct and encrypted communication between you and your child\'s licensed care team.',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 11, color: textMuted),
+              // Actions Row (Cancel / Send Note)
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: _isSubmitting ? null : _submit,
+                      icon: _isSubmitting
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.black,
+                              ),
+                            )
+                          : const Icon(Icons.send_rounded, size: 16, color: Colors.black),
+                      label: Text(
+                        _isSubmitting ? 'Sending...' : 'Send Note',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.black,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.brandYellow,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        elevation: 0,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Submit Button
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: _isSubmitting ? null : _submit,
-                  icon: _isSubmitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accentInk),
-                        )
-                      : const Icon(Icons.send_rounded, size: 18, color: AppColors.accentInk),
-                  label: Text(
-                    _isSubmitting ? 'Sending to Care Team...' : 'Send Note to Care Team',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.accentInk,
-                    ),
                   ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    foregroundColor: AppColors.accentInk,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    elevation: 0,
-                  ),
-                ),
+                ],
               ),
             ],
           ),

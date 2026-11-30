@@ -611,13 +611,32 @@ class ApiService {
       return ApiResult.failure(errorType: ApiErrorType.unauthorized);
     }
 
+    List<dynamic> extractReports(dynamic json) {
+      if (json is List) return json;
+      if (json is Map) {
+        final combined = <dynamic>[];
+        if (json['latestReport'] is Map) {
+          combined.add(json['latestReport']);
+        }
+        if (json['reports'] is List) {
+          for (final r in json['reports'] as List) {
+            if (r is Map &&
+                json['latestReport'] is Map &&
+                r['id'] == (json['latestReport'] as Map)['id']) {
+              continue;
+            }
+            combined.add(r);
+          }
+        }
+        if (combined.isNotEmpty) return combined;
+        if (json['data'] is List) return json['data'] as List;
+      }
+      return [];
+    }
+
     final primary = await _get<List<dynamic>>(
       'parent/me/reports',
-      parser: (json) {
-        if (json is List) return json;
-        if (json is Map && json['data'] is List) return json['data'] as List;
-        return [];
-      },
+      parser: extractReports,
     );
 
     if (primary.isSuccess) return primary;
@@ -625,11 +644,7 @@ class ApiService {
     if (primary.statusCode == 404) {
       return _get<List<dynamic>>(
         'parent-portal/reports',
-        parser: (json) {
-          if (json is List) return json;
-          if (json is Map && json['data'] is List) return json['data'] as List;
-          return [];
-        },
+        parser: extractReports,
       );
     }
 
