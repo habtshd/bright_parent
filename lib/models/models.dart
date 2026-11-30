@@ -1050,15 +1050,32 @@ class ParentChildSummary {
         }
       }
     }
+    final resolvedFullName =
+        json['fullName']?.toString() ?? json['name']?.toString() ?? 'Child';
+    final nameParts = resolvedFullName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    final resolvedFirstName =
+        (json['firstName']?.toString().trim().isNotEmpty ?? false)
+            ? json['firstName'].toString().trim()
+            : (nameParts.isNotEmpty ? nameParts.first : 'Child');
+    final resolvedLastName =
+        (json['lastName']?.toString().trim().isNotEmpty ?? false)
+            ? json['lastName'].toString().trim()
+            : (nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '');
+
     return ParentChildSummary(
       id: json['id']?.toString() ?? '',
-      fullName: json['fullName']?.toString() ?? json['name']?.toString() ?? 'Child',
-      firstName: json['firstName']?.toString() ?? 'Child',
-      lastName: json['lastName']?.toString() ?? '',
+      fullName: resolvedFullName,
+      firstName: resolvedFirstName,
+      lastName: resolvedLastName,
       preferredName: json['preferredName']?.toString(),
       age: int.tryParse(json['age']?.toString() ?? '') ?? 4,
       dob: json['dob']?.toString(),
-      profilePhotoUrl: json['profilePhotoUrl']?.toString(),
+      profilePhotoUrl: json['profilePhotoUrl']?.toString() ??
+          json['avatarUrl']?.toString(),
       status: json['status']?.toString() ?? 'Active Therapy',
       progressMessage: json['progressMessage']?.toString() ?? 'Making steady progress 🌱',
       therapyFocus: focusList.isNotEmpty ? focusList : const ['Speech Therapy', 'ABA Support'],
@@ -1286,6 +1303,7 @@ class ParentDashboardData {
 
 class ParentDocumentViewModel {
   final String id;
+  final String studentId;
   final String fileName;
   final String category;
   final String dateFormatted;
@@ -1293,11 +1311,85 @@ class ParentDocumentViewModel {
 
   const ParentDocumentViewModel({
     required this.id,
+    this.studentId = '',
     required this.fileName,
     required this.category,
     required this.dateFormatted,
     this.filePath,
   });
+
+  factory ParentDocumentViewModel.fromJson(
+    Map<String, dynamic> json, {
+    String studentId = '',
+  }) {
+    final rawDate = json['dateFormatted']?.toString() ??
+        json['createdAt']?.toString() ??
+        json['uploadedAt']?.toString() ??
+        '';
+    final shortDate =
+        rawDate.length >= 10 ? rawDate.substring(0, 10) : (rawDate.isEmpty ? 'Recent' : rawDate);
+
+    return ParentDocumentViewModel(
+      id: json['id']?.toString() ?? '',
+      studentId: json['studentId']?.toString() ?? studentId,
+      fileName: json['fileName']?.toString() ??
+          json['title']?.toString() ??
+          json['name']?.toString() ??
+          'Clinical Document',
+      category: json['category']?.toString() ??
+          json['type']?.toString() ??
+          'Clinical Record',
+      dateFormatted: shortDate,
+      filePath: json['filePath']?.toString() ?? json['url']?.toString(),
+    );
+  }
+}
+
+class ParentTimelineEvent {
+  final String id;
+  final String studentId;
+  final String dateFormatted;
+  final String eventType;
+  final String title;
+  final String description;
+  final String? therapistName;
+
+  const ParentTimelineEvent({
+    required this.id,
+    this.studentId = '',
+    required this.dateFormatted,
+    required this.eventType,
+    required this.title,
+    required this.description,
+    this.therapistName,
+  });
+
+  factory ParentTimelineEvent.fromJson(
+    Map<String, dynamic> json, {
+    String studentId = '',
+  }) {
+    final rawDate = json['dateFormatted']?.toString() ??
+        json['date']?.toString() ??
+        json['createdAt']?.toString() ??
+        '';
+    final shortDate =
+        rawDate.length >= 10 ? rawDate.substring(0, 10) : (rawDate.isEmpty ? 'Recent' : rawDate);
+
+    return ParentTimelineEvent(
+      id: json['id']?.toString() ?? '',
+      studentId: json['studentId']?.toString() ?? studentId,
+      dateFormatted: shortDate,
+      eventType: (json['eventType'] ?? json['type'] ?? json['category'] ?? 'MILESTONE')
+          .toString()
+          .toUpperCase(),
+      title: json['title']?.toString() ?? 'Care Update',
+      description: json['description']?.toString() ??
+          json['summary']?.toString() ??
+          '',
+      therapistName: json['therapistName']?.toString() ??
+          json['authorName']?.toString(),
+    );
+  }
 }
 
 // ── Messaging Domain Models ──────────────────────────────────────────────────

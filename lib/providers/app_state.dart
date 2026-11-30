@@ -323,6 +323,22 @@ class AppState extends ChangeNotifier {
   ParentDashboardData? _dashboardData;
   ParentDashboardData? get dashboardData => _dashboardData;
 
+  List<ParentTimelineEvent> _timelineEvents = [];
+  List<ParentTimelineEvent> get timelineEvents => _timelineEvents;
+  List<ParentTimelineEvent> get timelineEventsForSelectedChild => !hasChild
+      ? const []
+      : _timelineEvents
+          .where((e) => e.studentId.isEmpty || e.studentId == selectedStudent.id)
+          .toList();
+
+  List<ParentDocumentViewModel> _childDocuments = [];
+  List<ParentDocumentViewModel> get childDocuments => _childDocuments;
+  List<ParentDocumentViewModel> get documentsForSelectedChild => !hasChild
+      ? const []
+      : _childDocuments
+          .where((d) => d.studentId.isEmpty || d.studentId == selectedStudent.id)
+          .toList();
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
@@ -581,6 +597,8 @@ class AppState extends ChangeNotifier {
     _conversationsError = null;
     _announcements.clear();
     _dashboardData = null;
+    _timelineEvents = [];
+    _childDocuments = [];
     _checkedHomePractice.clear();
     _lastNotification = null;
     _practicedSpeechWordIds.clear();
@@ -1233,151 +1251,225 @@ class AppState extends ChangeNotifier {
           _selectedStudent = st;
         }
 
-        // Query sessions from backend
-        final sessResult = await ApiService().getParentSessions();
-        if (sessResult.isSuccess && sessResult.data != null && sessResult.data!.isNotEmpty) {
-          _sessions = sessResult.data!.map((s) {
-            if (s is Map<String, dynamic>) {
-              return TherapySession(
-                id: s['id']?.toString() ?? '',
-                studentId: s['studentId']?.toString() ?? _selectedStudent?.id ?? '',
-                studentName: _selectedStudent?.name ?? 'Child',
-                studentCode: _selectedStudent?.code ?? 'STU-001',
-                therapistName: s['therapistName']?.toString() ??
-                    (s['therapist'] is Map ? (s['therapist']['fullName'] ?? s['therapist']['name'])?.toString() : null) ??
-                    'Therapist',
-                therapyType: s['serviceName']?.toString() ??
-                    s['therapyType']?.toString() ??
-                    s['sessionType']?.toString() ??
-                    'Therapy Session',
-                room: s['location']?.toString() ?? 'Suite',
-                dayOfWeek: s['dayOfWeek']?.toString() ?? 'Monday',
-                time: s['formattedTime']?.toString() ?? s['time']?.toString() ?? '09:00 AM',
-                status: s['status']?.toString() ?? 'scheduled',
-              );
-            }
-            return null;
-          }).whereType<TherapySession>().toList();
+        // Hydrate notifications & announcements already returned inside dashboard payload
+        if (dashJson['notifications'] is List) {
+          _notifications = (dashJson['notifications'] as List)
+              .whereType<Map<String, dynamic>>()
+              .map(ParentNotificationItem.fromJson)
+              .toList();
+        }
+        if (dashJson['announcements'] is List) {
+          _announcements
+            ..clear()
+            ..addAll(
+              (dashJson['announcements'] as List)
+                  .whereType<Map<String, dynamic>>()
+                  .map(CenterAnnouncement.fromJson),
+            );
+        }
+        if (dashJson['timeline'] is List) {
+          _timelineEvents = (dashJson['timeline'] as List)
+              .whereType<Map<String, dynamic>>()
+              .map((t) => ParentTimelineEvent.fromJson(
+                    t,
+                    studentId: t['studentId']?.toString() ?? '',
+                  ))
+              .toList();
+        }
+        if (dashJson['documents'] is List) {
+          _childDocuments = (dashJson['documents'] as List)
+              .whereType<Map<String, dynamic>>()
+              .map((d) => ParentDocumentViewModel.fromJson(
+                    d,
+                    studentId: d['studentId']?.toString() ?? '',
+                  ))
+              .toList();
         }
 
-        // Query reports from backend
-        final repResult = await ApiService().getParentReports();
-        if (repResult.isSuccess && repResult.data != null && repResult.data!.isNotEmpty) {
-          _sessionNotes = repResult.data!.map((r) {
-            if (r is Map<String, dynamic>) {
-              return SessionNote(
-                id: r['id']?.toString() ?? '',
-                sessionId: r['sessionId']?.toString() ?? '',
-                studentId: r['studentId']?.toString() ?? _selectedStudent?.id ?? '',
-                date: r['date']?.toString() ?? r['generatedDate']?.toString() ?? '',
-                time: r['time']?.toString() ?? '',
-                durationMinutes: 45,
-                therapistName: r['authorName']?.toString() ??
-                    r['therapistName']?.toString() ??
-                    (r['therapist'] is Map ? (r['therapist']['fullName'] ?? r['therapist']['name'])?.toString() : null) ??
-                    'Clinician',
-                therapistSpecialization: 'Pediatric Clinician',
-                discipline: r['therapyType']?.toString() ?? r['type']?.toString() ?? 'Developmental Therapy',
-                room: 'Therapy Suite',
-                summary: r['summary']?.toString() ?? r['parentSafeSummary']?.toString() ?? '',
-                activitiesCompleted: const ['Clinical Intervention', 'Engagement Exercises'],
-                studentResponse: r['studentResponse']?.toString() ?? 'Active participation',
-                behaviorObservations: r['behaviorObservations']?.toString() ?? 'Positive engagement',
-                parentRecommendations: (r['parentRecommendations'] is List)
-                    ? (r['parentRecommendations'] as List).map((e) => e.toString()).toList()
-                    : const ['Practice recommended routine at home.'],
-                nextSessionFocus: r['nextSessionFocus']?.toString() ?? 'Continued goal progression',
-                overallProgress: r['overallProgress']?.toString() ?? 'improved',
-                skillsTargets: const [],
-                status: r['status']?.toString() ?? 'approved',
-              );
-            }
-            return null;
-          }).whereType<SessionNote>().toList();
-        }
-
-        // Query articles from backend
-        final artResult = await ApiService().getHomeSupportArticles();
-        if (artResult.isSuccess && artResult.data != null && artResult.data!.isNotEmpty) {
-          _homeSupportArticles = artResult.data!.map((a) {
-            if (a is Map<String, dynamic>) {
-              return HomeSupportArticleItem(
-                id: a['id']?.toString() ?? '',
-                title: a['title']?.toString() ?? 'Therapy Guide',
-                category: a['category']?.toString() ?? 'Home Practice',
-                summary: a['summary']?.toString() ?? '',
-                content: a['content']?.toString() ?? '',
-                readTimeMinutes: a['readTimeMinutes']?.toString() ?? '4 min',
-                assignedToStudentId: _selectedStudent?.id,
-              );
-            }
-            return null;
-          }).whereType<HomeSupportArticleItem>().toList();
-        }
-
-        // Query detailed clinical review dossier for selected child
-        if (_selectedStudent != null) {
-          final revResult = await ApiService().getChildReview(_selectedStudent!.id);
-          if (revResult.isSuccess && revResult.data != null) {
-            _applyChildReview(_selectedStudent!.id, revResult.data!);
-          }
-        }
-
-        // Query invoices and statements from backend
-        final invResult = await ApiService().getParentInvoices();
-        if (invResult.isSuccess && invResult.data != null && invResult.data!.isNotEmpty) {
-          _invoices = invResult.data!.map((inv) {
-            if (inv is Map<String, dynamic>) {
-              return InvoiceItem.fromJson(inv);
-            }
-            return null;
-          }).whereType<InvoiceItem>().toList();
-        }
-
-        // Query notifications from backend
-        final notifResult = await ApiService().getNotifications();
-        if (notifResult.isSuccess && notifResult.data != null && notifResult.data!.isNotEmpty) {
-          _notifications = notifResult.data!.map((n) {
-            if (n is Map<String, dynamic>) {
-              return ParentNotificationItem.fromJson(n);
-            }
-            return null;
-          }).whereType<ParentNotificationItem>().toList();
-        }
-
-        // Query announcements from backend
-        final annResult = await ApiService().getAnnouncements();
-        if (annResult.isSuccess && annResult.data != null && annResult.data!.isNotEmpty) {
-          _announcements.clear();
-          _announcements.addAll(annResult.data!.map((a) {
-            if (a is Map<String, dynamic>) {
-              return CenterAnnouncement.fromJson(a);
-            }
-            return null;
-          }).whereType<CenterAnnouncement>());
-        }
-
-        // Query parent profile settings from backend
-        final setRes = await ApiService().getParentSettings();
-        if (setRes.isSuccess && setRes.data != null) {
-          final settings = setRes.data!;
-          if (settings['fullName'] != null && settings['fullName'].toString().isNotEmpty) {
-            _parentName = settings['fullName'].toString();
-          }
-          if (settings['email'] != null && settings['email'].toString().isNotEmpty) {
-            _parentEmail = settings['email'].toString();
-          }
-          if (settings['phone'] != null && settings['phone'].toString().isNotEmpty) {
-            _parentPhone = settings['phone'].toString();
-          }
-        }
-
-        // Pre-fetch parent conversations silently in the background
-        loadConversations(silent: true);
-
+        // Dashboard is ready: render immediately while secondary datasets load in parallel
         _networkState = NetworkState.success;
         _apiError = null;
         _lastErrorType = null;
+        _isLoading = false;
+        notifyListeners();
+
+        // Fetch secondary datasets concurrently in the background
+        await Future.wait([
+          ApiService().getParentSessions().then((sessResult) {
+            if (sessResult.isSuccess &&
+                sessResult.data != null &&
+                sessResult.data!.isNotEmpty) {
+              _sessions = sessResult.data!.map((s) {
+                if (s is Map<String, dynamic>) {
+                  return TherapySession(
+                    id: s['id']?.toString() ?? '',
+                    studentId:
+                        s['studentId']?.toString() ?? _selectedStudent?.id ?? '',
+                    studentName: _selectedStudent?.name ?? 'Child',
+                    studentCode: _selectedStudent?.code ?? 'STU-001',
+                    therapistName: s['therapistName']?.toString() ??
+                        (s['therapist'] is Map
+                            ? (s['therapist']['fullName'] ??
+                                    s['therapist']['name'])
+                                ?.toString()
+                            : null) ??
+                        'Therapist',
+                    therapyType: s['serviceName']?.toString() ??
+                        s['therapyType']?.toString() ??
+                        s['sessionType']?.toString() ??
+                        'Therapy Session',
+                    room: s['location']?.toString() ?? 'Suite',
+                    dayOfWeek: s['dayOfWeek']?.toString() ?? 'Monday',
+                    time: s['formattedTime']?.toString() ??
+                        s['time']?.toString() ??
+                        '09:00 AM',
+                    status: s['status']?.toString() ?? 'scheduled',
+                  );
+                }
+                return null;
+              }).whereType<TherapySession>().toList();
+            }
+          }),
+          ApiService().getParentReports().then((repResult) {
+            if (repResult.isSuccess &&
+                repResult.data != null &&
+                repResult.data!.isNotEmpty) {
+              _sessionNotes = repResult.data!.map((r) {
+                if (r is Map<String, dynamic>) {
+                  return SessionNote(
+                    id: r['id']?.toString() ?? '',
+                    sessionId: r['sessionId']?.toString() ?? '',
+                    studentId:
+                        r['studentId']?.toString() ?? _selectedStudent?.id ?? '',
+                    date: r['date']?.toString() ??
+                        r['generatedDate']?.toString() ??
+                        '',
+                    time: r['time']?.toString() ?? '',
+                    durationMinutes: 45,
+                    therapistName: r['authorName']?.toString() ??
+                        r['therapistName']?.toString() ??
+                        (r['therapist'] is Map
+                            ? (r['therapist']['fullName'] ??
+                                    r['therapist']['name'])
+                                ?.toString()
+                            : null) ??
+                        'Clinician',
+                    therapistSpecialization: 'Pediatric Clinician',
+                    discipline: r['therapyType']?.toString() ??
+                        r['type']?.toString() ??
+                        'Developmental Therapy',
+                    room: 'Therapy Suite',
+                    summary: r['summary']?.toString() ??
+                        r['parentSafeSummary']?.toString() ??
+                        '',
+                    activitiesCompleted: const [
+                      'Clinical Intervention',
+                      'Engagement Exercises'
+                    ],
+                    studentResponse:
+                        r['studentResponse']?.toString() ?? 'Active participation',
+                    behaviorObservations:
+                        r['behaviorObservations']?.toString() ??
+                            'Positive engagement',
+                    parentRecommendations: (r['parentRecommendations'] is List)
+                        ? (r['parentRecommendations'] as List)
+                            .map((e) => e.toString())
+                            .toList()
+                        : const ['Practice recommended routine at home.'],
+                    nextSessionFocus: r['nextSessionFocus']?.toString() ??
+                        'Continued goal progression',
+                    overallProgress:
+                        r['overallProgress']?.toString() ?? 'improved',
+                    skillsTargets: const [],
+                    status: r['status']?.toString() ?? 'approved',
+                  );
+                }
+                return null;
+              }).whereType<SessionNote>().toList();
+            }
+          }),
+          ApiService().getHomeSupportArticles().then((artResult) {
+            if (artResult.isSuccess &&
+                artResult.data != null &&
+                artResult.data!.isNotEmpty) {
+              _homeSupportArticles = artResult.data!.map((a) {
+                if (a is Map<String, dynamic>) {
+                  return HomeSupportArticleItem(
+                    id: a['id']?.toString() ?? '',
+                    title: a['title']?.toString() ?? 'Therapy Guide',
+                    category: a['category']?.toString() ?? 'Home Practice',
+                    summary: a['summary']?.toString() ?? '',
+                    content: a['content']?.toString() ?? '',
+                    readTimeMinutes: a['readTimeMinutes']?.toString() ?? '4 min',
+                    assignedToStudentId: _selectedStudent?.id,
+                  );
+                }
+                return null;
+              }).whereType<HomeSupportArticleItem>().toList();
+            }
+          }),
+          if (_selectedStudent != null)
+            ApiService().getChildReview(_selectedStudent!.id).then((revResult) {
+              if (revResult.isSuccess && revResult.data != null) {
+                _applyChildReview(_selectedStudent!.id, revResult.data!);
+              }
+            }),
+          ApiService().getParentInvoices().then((invResult) {
+            if (invResult.isSuccess &&
+                invResult.data != null &&
+                invResult.data!.isNotEmpty) {
+              _invoices = invResult.data!.map((inv) {
+                if (inv is Map<String, dynamic>) {
+                  return InvoiceItem.fromJson(inv);
+                }
+                return null;
+              }).whereType<InvoiceItem>().toList();
+            }
+          }),
+          ApiService().getNotifications().then((notifResult) {
+            if (notifResult.isSuccess &&
+                notifResult.data != null &&
+                notifResult.data!.isNotEmpty) {
+              _notifications = notifResult.data!.map((n) {
+                if (n is Map<String, dynamic>) {
+                  return ParentNotificationItem.fromJson(n);
+                }
+                return null;
+              }).whereType<ParentNotificationItem>().toList();
+            }
+          }),
+          ApiService().getAnnouncements().then((annResult) {
+            if (annResult.isSuccess &&
+                annResult.data != null &&
+                annResult.data!.isNotEmpty) {
+              _announcements.clear();
+              _announcements.addAll(annResult.data!.map((a) {
+                if (a is Map<String, dynamic>) {
+                  return CenterAnnouncement.fromJson(a);
+                }
+                return null;
+              }).whereType<CenterAnnouncement>());
+            }
+          }),
+          ApiService().getParentSettings().then((setRes) {
+            if (setRes.isSuccess && setRes.data != null) {
+              final settings = setRes.data!;
+              if (settings['fullName'] != null &&
+                  settings['fullName'].toString().isNotEmpty) {
+                _parentName = settings['fullName'].toString();
+              }
+              if (settings['email'] != null &&
+                  settings['email'].toString().isNotEmpty) {
+                _parentEmail = settings['email'].toString();
+              }
+              if (settings['phone'] != null &&
+                  settings['phone'].toString().isNotEmpty) {
+                _parentPhone = settings['phone'].toString();
+              }
+            }
+          }),
+          loadConversations(silent: true),
+        ]);
       } else {
         // Failed network request: record the exact error state and do NOT replace with mock data
         _networkState = _mapErrorTypeToNetworkState(dashResult.errorType);
@@ -1423,6 +1515,32 @@ class AppState extends ChangeNotifier {
         }
         return null;
       }).whereType<TherapistAdviceItem>().toList();
+    }
+
+    // 3.5 Timeline Events & Documents (if provided by child review)
+    if (review['timeline'] is List) {
+      final tList = (review['timeline'] as List)
+          .whereType<Map<String, dynamic>>()
+          .map((t) => ParentTimelineEvent.fromJson(t, studentId: studentId))
+          .toList();
+      if (tList.isNotEmpty) {
+        _timelineEvents = [
+          ..._timelineEvents.where((e) => e.studentId != studentId),
+          ...tList,
+        ];
+      }
+    }
+    if (review['documents'] is List) {
+      final dList = (review['documents'] as List)
+          .whereType<Map<String, dynamic>>()
+          .map((d) => ParentDocumentViewModel.fromJson(d, studentId: studentId))
+          .toList();
+      if (dList.isNotEmpty) {
+        _childDocuments = [
+          ..._childDocuments.where((d) => d.studentId != studentId),
+          ...dList,
+        ];
+      }
     }
 
     // 4. Detailed Student Dossier Enrichment

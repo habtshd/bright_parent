@@ -504,6 +504,7 @@ class ApiService {
 
     final primary = await _get<Map<String, dynamic>>(
       'parent/me/dashboard',
+      timeout: const Duration(seconds: 45),
       parser: (json) => json as Map<String, dynamic>,
     );
 
@@ -512,6 +513,15 @@ class ApiService {
     if (primary.statusCode == 404) {
       return _get<Map<String, dynamic>>(
         'parent-portal/dashboard',
+        timeout: const Duration(seconds: 45),
+        parser: (json) => json as Map<String, dynamic>,
+      );
+    }
+
+    if (primary.errorType == ApiErrorType.timeout) {
+      return _get<Map<String, dynamic>>(
+        'parent/me/dashboard',
+        timeout: const Duration(seconds: 45),
         parser: (json) => json as Map<String, dynamic>,
       );
     }

@@ -53,7 +53,7 @@ class ApiConfig {
 
   static const int _definedTimeoutSeconds = int.fromEnvironment(
     'API_TIMEOUT_SECONDS',
-    defaultValue: 15,
+    defaultValue: 35,
   );
 
   // Runtime override for testing/debugging

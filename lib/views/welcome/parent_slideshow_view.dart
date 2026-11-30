@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
-import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../main_shell.dart';
 import '../auth/parent_login_view.dart';
@@ -51,225 +50,14 @@ class _ParentSlideshowViewState extends State<ParentSlideshowView> {
     super.dispose();
   }
 
-  void _showLanguageSelector(BuildContext context) {
+  void _continueToApp(BuildContext context) {
     final appState = Provider.of<AppState>(context, listen: false);
-    AppLanguage selectedLang = appState.language;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        final surfaceCol = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-        final borderCol = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-        final textPrim = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-        final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
-
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            return Material(
-              color: surfaceCol,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: borderCol,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      'Choose Your Language\nቋንቋዎን ይምረጡ',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: textPrim,
-                        height: 1.25,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Select the language you want to experience Brightside with.',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        color: textMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Language Option: English
-                    _buildLanguageCard(
-                      title: 'English',
-                      subtitle: 'Continue in English',
-                      badge: 'EN',
-                      isSelected: selectedLang == AppLanguage.english,
-                      surfaceCol: surfaceCol,
-                      borderCol: borderCol,
-                      textPrim: textPrim,
-                      textMuted: textMuted,
-                      onTap: () {
-                        setModalState(() {
-                          selectedLang = AppLanguage.english;
-                        });
-                      },
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // Language Option: Amharic
-                    _buildLanguageCard(
-                      title: 'አማርኛ (Amharic)',
-                      subtitle: 'በአማርኛ ቋንቋ ይቀጥሉ',
-                      badge: 'አማ',
-                      isSelected: selectedLang == AppLanguage.amharic,
-                      surfaceCol: surfaceCol,
-                      borderCol: borderCol,
-                      textPrim: textPrim,
-                      textMuted: textMuted,
-                      onTap: () {
-                        setModalState(() {
-                          selectedLang = AppLanguage.amharic;
-                        });
-                      },
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Continue button
-                    SizedBox(
-                      width: double.infinity,
-                      height: 54,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          appState.setLanguage(selectedLang);
-                          Navigator.pop(ctx);
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => appState.isAuthenticated
-                                  ? const MainShell()
-                                  : const ParentLoginView(),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.accent,
-                          foregroundColor: Colors.black,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        child: Text(
-                          selectedLang == AppLanguage.amharic
-                              ? 'አረጋግጥ እና መተግበሪያውን ክፈት'
-                              : 'Confirm & Open App',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildLanguageCard({
-    required String title,
-    required String subtitle,
-    required String badge,
-    required bool isSelected,
-    required Color surfaceCol,
-    required Color borderCol,
-    required Color textPrim,
-    required Color textMuted,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.accent.withValues(alpha: 0.12)
-              : surfaceCol,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? AppColors.accent : borderCol,
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.accent
-                    : borderCol.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Center(
-                child: Text(
-                  badge,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: isSelected ? Colors.black : textPrim,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: textPrim,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      color: textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (isSelected)
-              const Icon(Icons.check_circle, color: AppColors.accent, size: 22)
-            else
-              Icon(Icons.radio_button_unchecked, color: textMuted, size: 22),
-          ],
-        ),
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => appState.isAuthenticated
+            ? const MainShell()
+            : const ParentLoginView(),
       ),
     );
   }
@@ -317,7 +105,7 @@ class _ParentSlideshowViewState extends State<ParentSlideshowView> {
                     ],
                   ),
                   TextButton(
-                    onPressed: () => _showLanguageSelector(context),
+                    onPressed: () => _continueToApp(context),
                     child: Text(
                       'Skip',
                       style: GoogleFonts.plusJakartaSans(
@@ -477,7 +265,7 @@ class _ParentSlideshowViewState extends State<ParentSlideshowView> {
                             curve: Curves.easeInOut,
                           );
                         } else {
-                          _showLanguageSelector(context);
+                          _continueToApp(context);
                         }
                       },
                       style: ElevatedButton.styleFrom(
