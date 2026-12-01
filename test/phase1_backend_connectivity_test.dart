@@ -44,6 +44,27 @@ void main() {
       ApiConfig.setRuntimeBaseUrl('https://custom-testing.brightside.org/api/');
       expect(ApiConfig.baseUrl, 'https://custom-testing.brightside.org/api');
     });
+
+    test('normalizeBaseUrl adds scheme and /api suffix when needed', () {
+      expect(ApiConfig.normalizeBaseUrl('192.168.1.50:3005'), 'http://192.168.1.50:3005/api');
+      expect(ApiConfig.normalizeBaseUrl('https://clinic.example.com/'), 'https://clinic.example.com/api');
+      expect(ApiConfig.normalizeBaseUrl('http://localhost:3005/api/'), 'http://localhost:3005/api');
+      expect(ApiConfig.normalizeBaseUrl('   '), '');
+    });
+
+    test('saveRuntimeBaseUrl and loadPersistedBaseUrl persist override', () async {
+      await ApiConfig.saveRuntimeBaseUrl('10.0.2.2:3005');
+      expect(ApiConfig.baseUrl, 'http://10.0.2.2:3005/api');
+
+      ApiConfig.setRuntimeBaseUrl(null);
+      expect(ApiConfig.baseUrl, ApiConfig.defaultBaseUrl);
+
+      await ApiConfig.loadPersistedBaseUrl();
+      expect(ApiConfig.baseUrl, 'http://10.0.2.2:3005/api');
+
+      await ApiConfig.saveRuntimeBaseUrl(null);
+      expect(ApiConfig.baseUrl, ApiConfig.defaultBaseUrl);
+    });
   });
 
   group('ApiResult and NetworkState Tests', () {

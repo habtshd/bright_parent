@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import '../../core/config/api_config.dart';
+import '../../core/network/api_result.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/models.dart';
 import '../../providers/app_state.dart';
 import '../main_shell.dart';
+import '../../services/api_service.dart';
 import '../../services/biometric_service.dart';
 import '../../services/secure_storage_service.dart';
 
@@ -69,6 +72,151 @@ class _ParentLoginViewState extends State<ParentLoginView> {
     super.dispose();
   }
 
+  void _showAuthErrorSnackBar(AppState appState, String fallback) {
+    final isConnectionFailure = appState.networkState == NetworkState.noInternet ||
+        appState.networkState == NetworkState.timeout ||
+        appState.networkState == NetworkState.serverUnavailable;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(appState.apiError ?? fallback),
+        backgroundColor: const Color(0xFFBE123C),
+        action: isConnectionFailure
+            ? SnackBarAction(
+                label: 'Server',
+                textColor: Colors.white,
+                onPressed: _showServerSettingsDialog,
+              )
+            : null,
+      ),
+    );
+  }
+
+  Future<void> _showServerSettingsDialog() async {
+    final controller = TextEditingController(
+      text: ApiConfig.hasCustomBaseUrl ? ApiConfig.baseUrl : '',
+    );
+    String? statusText;
+    bool statusOk = false;
+    bool isTesting = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: Text(
+                'Brightside Server Connection',
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 16),
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Active URL: ${ApiConfig.baseUrl}',
+                      style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Default: ${ApiConfig.defaultBaseUrl}',
+                      style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: controller,
+                      decoration: InputDecoration(
+                        labelText: 'Custom Server URL (optional)',
+                        hintText: ApiConfig.defaultBaseUrl,
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    if (statusText != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        statusText!,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: statusOk ? const Color(0xFF15803D) : const Color(0xFFBE123C),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isTesting
+                      ? null
+                      : () async {
+                          await ApiConfig.saveRuntimeBaseUrl(null);
+                          controller.clear();
+                          setDialogState(() {
+                            statusOk = true;
+                            statusText = 'Reset to ${ApiConfig.baseUrl}';
+                          });
+                        },
+                  child: const Text('Reset Default'),
+                ),
+                TextButton(
+                  onPressed: isTesting
+                      ? null
+                      : () async {
+                          setDialogState(() {
+                            isTesting = true;
+                            statusText = 'Testing connection...';
+                            statusOk = false;
+                          });
+                          final previous = ApiConfig.hasCustomBaseUrl ? ApiConfig.baseUrl : null;
+                          final input = controller.text.trim();
+                          if (input.isNotEmpty) {
+                            ApiConfig.setRuntimeBaseUrl(ApiConfig.normalizeBaseUrl(input));
+                          }
+                          final res = await ApiService().checkHealth();
+                          if (input.isNotEmpty && previous != null) {
+                            ApiConfig.setRuntimeBaseUrl(previous);
+                          } else if (input.isNotEmpty) {
+                            ApiConfig.setRuntimeBaseUrl(null);
+                          }
+                          setDialogState(() {
+                            isTesting = false;
+                            if (res.isSuccess) {
+                              statusOk = true;
+                              final db = res.data?['database'] ?? 'ok';
+                              statusText = 'Connected (database: $db)';
+                            } else {
+                              statusOk = false;
+                              statusText = res.errorMessage ?? 'Connection failed';
+                            }
+                          });
+                        },
+                  child: Text(isTesting ? 'Testing...' : 'Test'),
+                ),
+                ElevatedButton(
+                  onPressed: isTesting
+                      ? null
+                      : () async {
+                          final input = controller.text.trim();
+                          await ApiConfig.saveRuntimeBaseUrl(input.isEmpty ? null : input);
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop();
+                          }
+                        },
+                  child: const Text('Save'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    controller.dispose();
+  }
+
   void _submitLogin() async {
     final identifier = _identifierController.text.trim();
     final password = _passwordController.text.trim();
@@ -94,11 +242,9 @@ class _ParentLoginViewState extends State<ParentLoginView> {
           MaterialPageRoute(builder: (_) => const MainShell()),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(appState.apiError ?? 'Unable to connect to clinic server. Please check your credentials.'),
-            backgroundColor: const Color(0xFFBE123C),
-          ),
+        _showAuthErrorSnackBar(
+          appState,
+          'Unable to connect to clinic server. Please check your credentials.',
         );
       }
     }
@@ -117,12 +263,7 @@ class _ParentLoginViewState extends State<ParentLoginView> {
           MaterialPageRoute(builder: (_) => const MainShell()),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(appState.apiError ?? 'Unable to connect to clinic server.'),
-            backgroundColor: const Color(0xFFBE123C),
-          ),
-        );
+        _showAuthErrorSnackBar(appState, 'Unable to connect to clinic server.');
       }
     }
   }
@@ -148,28 +289,37 @@ class _ParentLoginViewState extends State<ParentLoginView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Top language switch
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        final next = appState.language == AppLanguage.english
-                            ? AppLanguage.amharic
-                            : AppLanguage.english;
-                        appState.setLanguage(next);
-                      },
-                      icon: const Icon(Icons.translate, size: 14),
-                      label: Text(
-                        appState.language == AppLanguage.english ? 'አማርኛ' : 'English',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.accentDark,
-                        side: BorderSide(color: borderCol),
+                  // Top bar: Server settings & language switch
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      IconButton(
+                        onPressed: _showServerSettingsDialog,
+                        tooltip: 'Server Connection (${ApiConfig.baseUrl})',
+                        icon: Icon(Icons.dns_outlined, size: 18, color: textMuted),
                         visualDensity: VisualDensity.compact,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                    ),
+                      const SizedBox(width: 4),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          final next = appState.language == AppLanguage.english
+                              ? AppLanguage.amharic
+                              : AppLanguage.english;
+                          appState.setLanguage(next);
+                        },
+                        icon: const Icon(Icons.translate, size: 14),
+                        label: Text(
+                          appState.language == AppLanguage.english ? 'አማርኛ' : 'English',
+                          style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.accentDark,
+                          side: BorderSide(color: borderCol),
+                          visualDensity: VisualDensity.compact,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
 

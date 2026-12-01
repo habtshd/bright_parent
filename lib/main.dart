@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'core/config/api_config.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/app_state.dart';
 import 'services/notification_service.dart';
@@ -8,6 +9,7 @@ import 'views/welcome/parent_slideshow_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ApiConfig.loadPersistedBaseUrl();
   await NotificationService().initialize();
   runApp(const BrightsideParentApp());
 }

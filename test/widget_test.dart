@@ -32,10 +32,10 @@ void main() {
       ),
     );
 
-    // Verify exact bottom navigation bar items exist
+    // Verify Mini-App bottom navigation bar items exist
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('Schedule'), findsWidgets);
-    expect(find.text('Session Notes'), findsOneWidget);
+    expect(find.text('Child'), findsWidgets);
+    expect(find.text('Reports'), findsWidgets);
     expect(find.text('Messages'), findsWidgets);
     expect(find.text('More'), findsOneWidget);
   });

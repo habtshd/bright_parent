@@ -39,7 +39,7 @@ void main() {
       appState.loadDemoFamily();
     });
 
-    testWidgets('ParentHomeView renders family space pending review hero and coming up', (tester) async {
+    testWidgets('ParentHomeView renders Mini-App dashboard hero, actions, and cards', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());
@@ -48,13 +48,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Brightside'), findsOneWidget);
-      expect(find.text('YOUR FAMILY SPACE'), findsOneWidget);
-      expect(find.text('Good morning.'), findsOneWidget);
-      expect(find.text('PENDING REVIEW'), findsOneWidget);
-      expect(find.textContaining('One step closer to'), findsOneWidget);
-      expect(find.text('View child status'), findsOneWidget);
-      expect(find.text('Coming up'), findsOneWidget);
-      expect(find.text('Nothing scheduled yet'), findsOneWidget);
+      expect(find.textContaining('Welcome,'), findsOneWidget);
+      expect(find.text('COMPANION ACTIONS'), findsOneWidget);
+      expect(find.text('View Journey'), findsOneWidget);
+      expect(find.text('View Reports'), findsOneWidget);
+      expect(find.text('Message Therapist'), findsOneWidget);
+      expect(find.text('RECENT PROGRESS 🌱'), findsOneWidget);
     });
 
     testWidgets('ParentMoreHubView renders more hub and clinical categories', (tester) async {
@@ -65,9 +64,10 @@ void main() {
       await tester.pumpWidget(_createTestWidget(const ParentMoreHubView(), appState));
       await tester.pumpAndSettle();
 
-      expect(find.text('More'), findsOneWidget);
+      expect(find.text('More & Resources'), findsOneWidget);
       expect(find.text('CLINICAL & CARE'), findsOneWidget);
-      expect(find.text('My Child Profile'), findsOneWidget);
+      expect(find.text('Therapy Schedule'), findsOneWidget);
+      expect(find.text('Clinical Profile & Dossier'), findsOneWidget);
       expect(find.text('Reports & Session Notes'), findsOneWidget);
       expect(find.text('Billing & Invoices'), findsOneWidget);
     });
@@ -96,10 +96,11 @@ void main() {
       await tester.pumpWidget(_createTestWidget(const SettingsView(), appState));
       await tester.pumpAndSettle();
 
-      expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('Active Child Profile'), findsOneWidget);
+      expect(find.text('Guardian Profile & Preferences'), findsOneWidget);
+      expect(find.text('PRIMARY GUARDIAN'), findsOneWidget);
       expect(find.text('Midnight Dark Theme'), findsOneWidget);
-      expect(find.text('Session Reminders'), findsOneWidget);
+      expect(find.text('Session & Report Alerts'), findsOneWidget);
+      expect(find.text('BRIGHTSIDE CENTER HELPDESK'), findsOneWidget);
       expect(find.text('Sign Out of Parent Portal'), findsOneWidget);
     });
 

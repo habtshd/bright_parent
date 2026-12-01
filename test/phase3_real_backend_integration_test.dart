@@ -134,7 +134,7 @@ void main() {
   });
 
   group('Phase 3: Screen UI & Empty State Rendering', () {
-    testWidgets('ParentHomeView renders empty/pending state matching screenshot 1', (tester) async {
+    testWidgets('ParentHomeView renders empty/unlinked state cleanly', (tester) async {
       final appState = AppState();
 
       await tester.pumpWidget(
@@ -147,16 +147,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verified Screenshot 1 elements:
-      expect(find.text('YOUR FAMILY SPACE'), findsOneWidget);
-      expect(find.text('Good morning.'), findsOneWidget);
-      expect(find.text("Here's what matters for your family today."), findsOneWidget);
-      expect(find.text('PENDING REVIEW'), findsOneWidget);
-      expect(find.text('One step closer to\ngetting started.'), findsOneWidget);
-      expect(find.text('View child status'), findsOneWidget);
-      expect(find.text('Coming up'), findsOneWidget);
-      expect(find.text('Nothing scheduled yet'), findsOneWidget);
-      expect(find.text('Your upcoming sessions will show here.'), findsOneWidget);
+      expect(find.text('Brightside'), findsOneWidget);
+      expect(find.text('Welcome to BrightSide Parent Portal'), findsOneWidget);
+      expect(find.textContaining('Welcome,'), findsOneWidget);
     });
 
     testWidgets('ParentSpeechPracticeView renders matching screenshot 2', (tester) async {
@@ -221,7 +214,11 @@ void main() {
       expect(find.text('Calm-Down Corner & Breathing'), findsOneWidget);
     });
 
-    testWidgets('ScheduleView dynamically computes week days and handles empty state cleanly', (tester) async {
+    testWidgets('ScheduleView renders monthly calendar and handles empty state cleanly', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
       final appState = AppState();
 
       await tester.pumpWidget(
@@ -234,8 +231,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Schedule'), findsOneWidget);
-      expect(find.text('No sessions today'), findsOneWidget);
+      expect(find.text("My Child's Schedule"), findsOneWidget);
+      expect(find.text('No upcoming sessions.'), findsOneWidget);
+      expect(find.text('No sessions scheduled for this day.'), findsOneWidget);
     });
   });
 }

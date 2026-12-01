@@ -351,7 +351,7 @@ class ApiService {
     if (error is http.ClientException) {
       return ApiResult.failure(
         errorType: ApiErrorType.noInternet,
-        message: 'Could not connect to the Brightside server. Please verify your connection.',
+        message: 'Could not connect to the Brightside server (${ApiConfig.baseUrl}). Please verify your connection.',
       );
     }
 

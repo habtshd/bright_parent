@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Supported application environments
 enum AppEnvironment {
@@ -56,6 +57,8 @@ class ApiConfig {
     defaultValue: 35,
   );
 
+  static const String _customUrlPrefsKey = 'brightside_custom_api_url';
+
   // Runtime override for testing/debugging
   static String? _runtimeBaseUrl;
 
@@ -69,12 +72,12 @@ class ApiConfig {
   /// Whether a custom production API_URL was explicitly supplied at compile time
   static bool get hasExplicitProductionUrl => _definedApiUrl.isNotEmpty;
 
-  /// Resolves the base URL for the active environment and platform
-  static String get baseUrl {
-    if (_runtimeBaseUrl != null && _runtimeBaseUrl!.isNotEmpty) {
-      return _trimTrailingSlash(_runtimeBaseUrl!);
-    }
+  /// Whether a persisted or runtime custom server URL is currently active
+  static bool get hasCustomBaseUrl =>
+      _runtimeBaseUrl != null && _runtimeBaseUrl!.isNotEmpty;
 
+  /// Default base URL resolved without runtime override
+  static String get defaultBaseUrl {
     // 1. Explicit API_URL takes absolute precedence across all environments
     if (_definedApiUrl.isNotEmpty) {
       return _trimTrailingSlash(_definedApiUrl);
@@ -92,6 +95,61 @@ class ApiConfig {
 
       case AppEnvironment.development:
         return _resolveLocalDevelopmentUrl();
+    }
+  }
+
+  /// Resolves the base URL for the active environment and platform
+  static String get baseUrl {
+    if (_runtimeBaseUrl != null && _runtimeBaseUrl!.isNotEmpty) {
+      return _trimTrailingSlash(_runtimeBaseUrl!);
+    }
+
+    return defaultBaseUrl;
+  }
+
+  /// Normalizes a user-provided server URL (adds http:// if missing, trims trailing slash, appends /api if root)
+  static String normalizeBaseUrl(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+
+    final withScheme = trimmed.startsWith('http://') || trimmed.startsWith('https://')
+        ? trimmed
+        : 'http://$trimmed';
+    final noTrailing = _trimTrailingSlash(withScheme);
+
+    final uri = Uri.tryParse(noTrailing);
+    if (uri != null && (uri.path.isEmpty || uri.path == '/')) {
+      return '$noTrailing/api';
+    }
+    return noTrailing;
+  }
+
+  /// Loads any persisted server URL override from SharedPreferences on app startup
+  static Future<void> loadPersistedBaseUrl() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_customUrlPrefsKey);
+      if (saved != null && saved.trim().isNotEmpty) {
+        _runtimeBaseUrl = normalizeBaseUrl(saved);
+      }
+    } catch (e) {
+      debugPrint('[ApiConfig] Failed to load persisted server URL: $e');
+    }
+  }
+
+  /// Persists (or clears when null/empty) a custom runtime server URL override
+  static Future<void> saveRuntimeBaseUrl(String? url) async {
+    final normalized = url == null ? '' : normalizeBaseUrl(url);
+    _runtimeBaseUrl = normalized.isEmpty ? null : normalized;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (normalized.isEmpty) {
+        await prefs.remove(_customUrlPrefsKey);
+      } else {
+        await prefs.setString(_customUrlPrefsKey, normalized);
+      }
+    } catch (e) {
+      debugPrint('[ApiConfig] Failed to persist server URL: $e');
     }
   }
 
